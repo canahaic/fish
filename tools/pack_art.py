@@ -8,7 +8,7 @@ Run after editing anything in art/:   python3 tools/pack_art.py
 import base64, json, os
 root = os.path.join(os.path.dirname(__file__), "..")
 out = {}
-for n in ["fish_parts.png", "scene.png", "background.png"]:
+for n in ["fish_parts.png", "scene.png"]:
     out[n] = "data:image/png;base64," + base64.b64encode(open(os.path.join(root, "art", n), "rb").read()).decode()
 out["scene.json"] = json.load(open(os.path.join(root, "art", "scene.json")))
 with open(os.path.join(root, "js", "sheets.js"), "w") as f:

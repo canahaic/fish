@@ -68,6 +68,7 @@ function spawnWeights(spot, weather, forceTier) {
     let w = PART_WEIGHT[s.tail] * PART_WEIGHT[s.body] * PART_WEIGHT[s.head];
     w *= (s.biome === spot) ? 1 : 0.025;                     // anything can show up anywhere, just unlikely
     if (weather === "rain") w *= 1 + s.score * 0.05;         // rain favours rarer fish a little
+    if (typeof currentWhen === "function") { const t = currentWhen(); w *= prefMultiplier(s, t.season, t.tod); }   // favourite season & time
     return w;
   });
 }

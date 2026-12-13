@@ -9,7 +9,7 @@
 // including while you're away.
 // ============================================================
 const CAT_STAGE_AT = [0, 25, 60, 90];
-const CAT_SPOTS = [[6, 0], [30, 0], [72, 1], [88, 1]];     // x, on dock? per stage
+const CAT_SPOTS = [[0, 0], [26, 0], [44, 1], [52, 1]];     // x, on dock? per stage
 const BAIT_TYPES = {
   worm:   { name: "Worm",       icon: "bait_worm",   desc: "Ordinary bait. Never runs out." },
   grub:   { name: "Glow grub",  icon: "bait_grub",   desc: "Rarer fish take notice.", mods: { rare: 0.12 } },
@@ -29,7 +29,7 @@ class Cat {
   }
   get stage() { return catStage(this.s.trust); }
   get companion() { return this.stage >= 3; }
-  spot() { const st = this.stage, d = ART.scene.dock; const [x, onDock] = CAT_SPOTS[st]; return { x, y: onDock ? d[2] - 14 : ART.scene.surface - 23 }; }
+  spot() { const [x, onDock] = CAT_SPOTS[this.stage]; return { x, y: onDock ? SC.deck[2] - 14 : SC.grassY - 13 }; }
   // called once on load: a companion has been finding bait while you were away
   offline(now) {
     if (!this.companion) { this.s.baitAt = now; return; }

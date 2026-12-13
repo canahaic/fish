@@ -18,9 +18,10 @@ async function loadArt() {
   // Opened as a local file: use the embedded copies in js/sheets.js (browsers block reading pixels of local files).
   const http = location.protocol.startsWith("http");
   const src = n => (http ? `art/${n}` : EMBEDDED_ART[n]);
-  const [parts, scene, bg] = await Promise.all([loadImage(src("fish_parts.png")), loadImage(src("scene.png")), loadImage(src("background.png"))]);
-  ART.sceneImg = scene; ART.bg = bg;
+  const [parts, scene] = await Promise.all([loadImage(src("fish_parts.png")), loadImage(src("scene.png"))]);
+  ART.sceneImg = scene;
   ART.scene = http ? await (await fetch("art/scene.json")).json() : EMBEDDED_ART["scene.json"];
+  SC = ART.scene;
   ART.parts = decodeParts(parts);
   ART.ready = true;
 }
@@ -151,10 +152,3 @@ function drawFish(ctx, fish, x, y, opts = {}) {
 }
 function anchorWorld(fish, a, x, y, scale, facing) { return { x: x + (a.x - FW / 2) * scale * facing, y: y + (a.y - FH / 2) * scale }; }
 
-// scene sprites
-function sprite(ctx, name, x, y, flip) {
-  const r = ART.scene.sprites[name]; if (!r) return;
-  if (flip) { ctx.save(); ctx.translate(Math.round(x) + r[2], Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(ART.sceneImg, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); ctx.restore(); }
-  else ctx.drawImage(ART.sceneImg, r[0], r[1], r[2], r[3], Math.round(x), Math.round(y), r[2], r[3]);
-}
-function spriteSize(name) { const r = ART.scene.sprites[name]; return r ? { w: r[2], h: r[3] } : { w: 0, h: 0 }; }

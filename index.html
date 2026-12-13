@@ -2,99 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Quiet Waters — fishing prototype</title>
-<meta name="claude:search" content="A calm pixel-art fishing game prototype seen in side view: an angler on a dock, a lake cross-section and fish fighting on the line. Fish swim in the lake as shadows; charge a cast, hook one, reel while it rests and let go when it runs. Fish are assembled from tail, body and head sprites across 1000 species, and a skittish cat slowly learns to trust you. Includes a catch reveal, journal, tackle upgrades, bait and rain. Similar to cozy fishing and incremental games.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiet Waters</title>
+<meta name="claude:search" content="A cozy portrait pixel-art fishing game for phones: an angler on a dock beneath a big tree, fish swimming as shadows in a lake cross-section, and a skittish cat that slowly learns to trust you. Charge a cast, reel while the fish rests and let go when it runs. Days turn to night and seasons change; donate catches to a museum to make the dock cozier.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <div id="app">
-  <header class="bar">
-    <div class="left">
-      <span id="coins" class="coins" title="Coin jar">0</span>
-      <select id="spotSelect" title="Fishing spot"></select>
-      <button id="weatherBtn" class="chip" title="Weather">Clear</button>
-      <select id="baitSelect" title="Bait"></select>
-    </div>
-    <div class="right">
-      <button id="tackleBtn">Tackle</button>
-      <button id="journalBtn">Journal</button>
-      <button id="settingsBtn" title="Settings">⚙</button>
-    </div>
-  </header>
-
   <div id="stage">
-    <canvas id="view" width="384" height="216"></canvas>
+    <canvas id="view" width="216" height="384"></canvas>
+    <div class="hud top">
+      <span id="coins" class="pill coins">0</span>
+      <span id="clock" class="pill"></span>
+    </div>
+    <div class="hud bottom"><div id="status" class="pill status">Loading…</div></div>
   </div>
-  <div id="status" class="status">Loading…</div>
-  <div class="hint">Hold <b>mouse</b>, <b>finger</b> or <b>space</b>: charge a cast, then reel while the fish rests · let go when it runs</div>
+  <nav id="nav">
+    <button id="tackleBtn"><span class="ico">⚓</span>Tackle</button>
+    <button id="journalBtn"><span class="ico">✎</span>Journal</button>
+    <button id="museumBtn"><span class="ico">⌂</span>Museum</button>
+    <button id="moreBtn"><span class="ico">☰</span>More</button>
+  </nav>
 </div>
 
 <!-- Catch reveal -->
-<div id="reveal" class="modal hidden">
+<div id="reveal" class="sheet hidden">
   <div class="card">
     <canvas id="revealCanvas" width="256" height="160"></canvas>
     <h2 id="rvName"></h2>
     <div id="rvMeta" class="meta"></div>
     <div id="rvTraits" class="traits"></div>
     <div id="rvBuyer" class="buyer"></div>
+    <div id="rvMuseum" class="curator"></div>
     <div id="rvNotes" class="notes"></div>
-    <div class="row">
+    <div class="btns">
       <button id="sellBtn" class="primary"></button>
       <button id="releaseBtn">Release</button>
+      <button id="donateBtn">Donate</button>
       <button id="feedBtn" class="hidden">Give to the cat</button>
     </div>
   </div>
 </div>
 
-<!-- Tackle -->
-<div id="tackle" class="modal hidden">
-  <div class="card wide">
-    <div class="row space"><h2>Tackle</h2><button class="close" data-close="tackle">✕</button></div>
-    <div id="tackleList"></div>
-  </div>
-</div>
+<div id="tackle" class="sheet hidden"><div class="card">
+  <div class="head"><h2>Tackle</h2><button class="close" data-close="tackle">✕</button></div>
+  <div id="tackleList"></div>
+</div></div>
 
-<!-- Journal -->
-<div id="journal" class="modal hidden">
-  <div class="card wide">
-    <div class="row space"><h2>Journal <span id="jCount" class="muted"></span></h2><button class="close" data-close="journal">✕</button></div>
-    <div id="jTabs" class="tabs"></div>
-    <div class="jbody">
-      <div id="jGrid" class="grid"></div>
-      <div id="jDetail" class="detail"></div>
-    </div>
-  </div>
-</div>
+<div id="journal" class="sheet hidden"><div class="card">
+  <div class="head"><h2>Journal <span id="jCount" class="muted"></span></h2><button class="close" data-close="journal">✕</button></div>
+  <div id="jTabs" class="tabs"></div>
+  <div id="jDetail" class="detail"></div>
+  <div id="jGrid" class="grid"></div>
+</div></div>
 
-<!-- Settings -->
-<div id="settings" class="modal hidden">
-  <div class="card">
-    <div class="row space"><h2>Settings</h2><button class="close" data-close="settings">✕</button></div>
-    <label class="opt"><input type="checkbox" id="optHints"> Beginner hints (spell out what the fish is doing)</label>
-    <h3>Prototype tools</h3>
-    <label class="opt"><input type="checkbox" id="optDebug"> Show fight numbers</label>
-    <label class="opt">Only hook: <select id="optTier">
-      <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
-      <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
-    <div class="row">
-      <button id="devCoins">+500 coins</button>
-      <button id="devMax">Max all gear</button>
-      <button id="devCat">+25 cat trust</button>
-      <button id="devBait">+3 of each bait</button>
-      <button id="devReset" class="danger">Reset save</button>
-    </div>
+<div id="museum" class="sheet hidden"><div class="card">
+  <div class="head"><h2>Museum <span id="mCount" class="muted"></span></h2><button class="close" data-close="museum">✕</button></div>
+  <div id="mNext" class="muted"></div>
+  <div id="mTabs" class="tabs"></div>
+  <div id="mDetail" class="detail"></div>
+  <div id="mGrid" class="grid"></div>
+</div></div>
+
+<div id="more" class="sheet hidden"><div class="card">
+  <div class="head"><h2>More</h2><button class="close" data-close="more">✕</button></div>
+  <label class="opt">Fishing spot <select id="spotSelect"></select></label>
+  <label class="opt">Bait <select id="baitSelect"></select></label>
+  <label class="opt">Weather <button id="weatherBtn">Clear</button></label>
+  <label class="opt"><input type="checkbox" id="optHints"> Beginner hints</label>
+  <h3>Prototype tools</h3>
+  <label class="opt"><input type="checkbox" id="optDebug"> Show fight numbers</label>
+  <label class="opt">Only hook <select id="optTier">
+    <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
+    <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
+  <div class="btnrow">
+    <button id="devTime">+3 hours</button><button id="devSeason">Next season</button>
+    <button id="devCoins">+500 coins</button><button id="devMax">Max gear</button>
+    <button id="devCat">+25 cat trust</button><button id="devBait">+3 bait each</button>
+    <button id="devDonate">+5 museum</button><button id="devReset" class="danger">Reset save</button>
   </div>
-</div>
+</div></div>
 
 <script src="js/names.js"></script>
 <script src="js/sheets.js"></script>
 <script src="js/fish.js"></script>
 <script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/time.js"></script>
 <script src="js/fight.js"></script>
 <script src="js/pond.js"></script>
 <script src="js/cat.js"></script>
+<script src="js/museum.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -1,40 +1,47 @@
 // ============================================================
-// main.js — scene, camera, casting, bite, fight presentation, UI, saves
+// main.js — portrait game: camera, casting, bite, fight, clock & seasons,
+// lighting, UI sheets, saves
 // ============================================================
-const VW = 384, VH = 216;
+const VW = 216, VH = 384;
 const cv = document.getElementById("view"), ctx = cv.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 const $ = id => document.getElementById(id);
 const rnd = mulberry32((Date.now() & 0x7fffffff) ^ 0x5f3759df);
 const rand = (a, b) => a + (b - a) * rnd();
-let WW, SURF, DOCK_END, HAND, TIP0, PX_PER_M = 8, CAST_MIN = 168, CAST_MAX = 604;
+let WW, SURF, DOCK_END, HAND, TIP0, PX_PER_M = 5.2, CAST_MIN = 128, CAST_MAX = 420;
+function sprite(c, name, x, y, flip) { spr(c, ART.sceneImg, name, x, y, flip); }   // used by cat.js
+const spriteSize = n => sprSize(n);
+function mix(a, b, t) { const A = hexRGB(a), B = hexRGB(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
 
 // ---------- save ----------
-const SAVE_KEY = "quietwaters_proto_v2";
+const SAVE_KEY = "quietwaters_proto_v3";
 function freshSave() {
   return { coins: 0, up: { rod: 1, drag: 1, line: 1, hooks: 1, net: 1 }, fam: { tail: Array(10).fill(0), body: Array(10).fill(0), head: Array(10).fill(0) },
-    journal: {}, settings: { hints: true, debug: false, tier: -1 }, spot: 2, weather: "clear", catches: 0,
-    bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false } };
+    journal: {}, settings: { hints: true, debug: false, tier: -1 }, spot: 2, weather: "clear", catches: 0, clock: 6 * 60,
+    bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false },
+    museum: { specimens: {}, reached: [], decor: [] } };
 }
 let save = freshSave();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.up) save = Object.assign(freshSave(), s); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+let when = clockInfo(save.clock);
+function currentWhen() { return { season: when.season, tod: when.tod }; }
 
 // ---------- messages ----------
-let msg = "", msgT = 0, lastStatus = "";
+let msg = "", msgT = 0, lastStatus = null;
 function say(t, secs = 5) { msg = t; msgT = secs; }
 function setStatus(t) { const show = msgT > 0 ? msg : t; if (show !== lastStatus) { $("status").textContent = show; lastStatus = show; } }
 
 // ---------- input ----------
-let holding = false, justPressed = false, justReleased = false, pressWorld = null;
+let holding = false, justPressed = false, justReleased = false;
 const stage = $("stage");
 function toWorld(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW + camX, y: (e.clientY - r.top) / r.height * VH }; }
 stage.addEventListener("pointerdown", e => {
-  e.preventDefault(); if (anyModalOpen()) return;
+  e.preventDefault(); if (anyModalOpen() || !ART.ready) return;
   const w = toWorld(e);
-  if (cat && cat.hit(w.x, w.y) && phase !== "fight") { cat.onPet(); persist(); return; }
+  if (cat && cat.hit(w.x, w.y) && phase !== "fight" && phase !== "charging") { cat.onPet(); persist(); return; }
   try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-  holding = true; justPressed = true; pressWorld = w;
+  holding = true; justPressed = true;
 });
 const up = () => { if (holding) justReleased = true; holding = false; };
 stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
@@ -42,32 +49,50 @@ stage.addEventListener("contextmenu", e => e.preventDefault());
 window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); if (!anyModalOpen() && !holding) { holding = true; justPressed = true; } } });
 window.addEventListener("keyup", e => { if (e.code === "Space") up(); });
 window.addEventListener("blur", up);
-function anyModalOpen() { return [...document.querySelectorAll(".modal")].some(m => !m.classList.contains("hidden")); }
+document.addEventListener("gesturestart", e => e.preventDefault());
+function anyModalOpen() { return [...document.querySelectorAll(".sheet")].some(m => !m.classList.contains("hidden")); }
 
 // ---------- state ----------
-let phase = "loading";   // idle | charging | casting | waiting | fight | landing | reveal | reeling
-let pt = 0, camX = 0, camTarget = 0;
+let phase = "loading", pt = 0, camX = 0, camTarget = 0;
 let bobber = null, hooked = null, fight = null, nibbler = null, power = 0, waitT = 0, holdT = 0;
-let pond = null, cat = null;
-const clouds = [], birds = [], drops = [], ripples = [], bubbles = [], parts = [];
+let pond = null, cat = null, world = null, worldKey = "";
+const clouds = [], birds = [], drops = [], ripples = [], bubbles = [], parts = [], drift = [], starField = [];
 function setPhase(p) { phase = p; pt = 0; }
 function baitMods() { const b = BAIT_TYPES[save.baitSel]; return (b && b.mods) || {}; }
 function pondCtx(hook) { return { spot: save.spot, weather: save.weather, forceTier: save.settings.tier, baitMod: hook ? baitMods() : null, hook: hook || { x: 0, y: 0 } }; }
-function bedAt(x) { const b = ART.scene.bed; return b[Math.max(0, Math.min(b.length - 1, Math.round(x)))]; }
+function ensureWorld() {
+  const key = [when.seasonName, save.spot, save.museum.decor.join(",")].join("|");
+  if (key !== worldKey) { world = buildWorld(when.seasonName, save.spot, save.museum.decor); worldKey = key; }
+}
 
 // ---------- ambient ----------
 function initAmbient() {
-  for (let i = 0; i < 5; i++) clouds.push({ x: rand(0, WW), y: rand(4, 36), v: rand(1, 3), n: "cloud" + (i % 3) });
+  for (let i = 0; i < 4; i++) clouds.push({ x: rand(-40, VW), y: rand(14, 100), v: rand(1.5, 4), n: i % 2 ? "cloud_a" : "cloud_b" });
+  const sr = mulberry32(42); for (let i = 0; i < 60; i++) starField.push({ x: Math.floor(sr() * VW), y: Math.floor(sr() * (SURF - 20)), p: sr() * 6, b: sr() < 0.2 });
 }
 function splash(x, n = 10, col = "#e6f6ff") { for (let i = 0; i < n; i++) parts.push({ x, y: SURF, vx: rand(-28, 28), vy: rand(-75, -30), life: 0.9, col }); ripples.push({ x, y: SURF, r: 0, a: 0.9, s: 14 }); }
 function updateAmbient(dt) {
-  clouds.forEach(c => { c.x += c.v * dt; if (c.x > WW + 60) { c.x = -70; c.y = rand(4, 36); } });
-  if (birds.length < 3 && rnd() < dt * 0.1) { const d = rnd() < 0.5 ? 1 : -1; birds.push({ x: d > 0 ? camX - 8 : camX + VW + 8, y: rand(8, 44), v: d * rand(12, 20), p: rand(0, 6) }); }
+  clouds.forEach(c => { c.x += c.v * dt; if (c.x > VW + 10) { c.x = -60; c.y = rand(14, 100); } });
+  if (when.tod !== 3 && birds.length < 2 && rnd() < dt * 0.08) { const d = rnd() < 0.5 ? 1 : -1; birds.push({ x: d > 0 ? camX - 8 : camX + VW + 8, y: rand(20, 110), v: d * rand(12, 20), p: rand(0, 6) }); }
   for (let i = birds.length - 1; i >= 0; i--) { const b = birds[i]; b.x += b.v * dt; b.p += dt * 9; if (b.x < camX - 30 || b.x > camX + VW + 30) birds.splice(i, 1); }
-  if (save.weather === "rain") {
-    while (drops.length < 110) drops.push({ x: rand(0, VW + 40), y: rand(-VH, 0), v: rand(150, 200) });
-    drops.forEach(d => { d.y += d.v * dt; d.x -= d.v * dt * 0.15; if (d.y > SURF) { if (d.x + camX > ART.scene.bankX && rnd() < 0.3) ripples.push({ x: d.x + camX, y: SURF, r: 0, a: 0.5, s: 8 }); d.y = rand(-30, 0); d.x = rand(0, VW + 40); } });
+  // weather: rain, or snow in winter
+  const precip = save.weather === "rain" ? (when.season === 3 ? "snow" : "rain") : null;
+  if (precip) {
+    while (drops.length < (precip === "snow" ? 70 : 110)) drops.push({ x: rand(0, VW + 40), y: rand(-VH, 0), v: precip === "snow" ? rand(14, 26) : rand(170, 220), s: rand(0, 6) });
+    drops.forEach(d => { d.y += d.v * dt; d.x -= (precip === "snow" ? Math.sin(d.y * 0.05 + d.s) * 8 : d.v * 0.12) * dt;
+      if (d.y > SURF) { if (precip === "rain" && d.x + camX > 50 && rnd() < 0.3) ripples.push({ x: d.x + camX, y: SURF, r: 0, a: 0.5, s: 8 }); d.y = rand(-30, 0); d.x = rand(0, VW + 40); } });
   } else drops.length = 0;
+  // seasonal drifting bits: petals, leaves, snowflakes, fireflies
+  const kind = [when.season === 0 && "petal", when.season === 2 && "leaf", when.season === 3 && "snow", when.season === 1 && when.tod >= 2 && "firefly"].find(Boolean);
+  if (kind && drift.length < (kind === "snow" ? 40 : 14) && rnd() < dt * (kind === "snow" ? 8 : 1.6)) {
+    if (kind === "firefly") drift.push({ k: kind, x: rand(0, 140), y: rand(100, SURF - 4), vx: 0, vy: 0, p: rand(0, 6), life: rand(6, 12) });
+    else if (kind === "snow") drift.push({ k: kind, x: rand(-20, WW), y: -4, vx: rand(-4, 4), vy: rand(10, 18), p: rand(0, 6), life: 30 });
+    else drift.push({ k: kind, x: rand(-10, 80), y: rand(10, 70), vx: rand(4, 12), vy: rand(8, 14), p: rand(0, 6), life: 20 });
+  }
+  for (let i = drift.length - 1; i >= 0; i--) { const d = drift[i]; d.p += dt; d.life -= dt;
+    if (d.k === "firefly") { d.x += Math.sin(d.p * 1.3) * dt * 6; d.y += Math.cos(d.p * 0.9) * dt * 4; }
+    else { d.x += (d.vx + Math.sin(d.p * 2) * 6) * dt; d.y += d.vy * dt; }
+    if (d.life <= 0 || d.y > (d.k === "snow" ? SURF : SURF + 1)) { if (d.k !== "firefly" && d.y > SURF - 1 && d.x > 50) ripples.push({ x: d.x, y: SURF, r: 0, a: 0.4, s: 6 }); drift.splice(i, 1); } }
   for (let i = ripples.length - 1; i >= 0; i--) { const r = ripples[i]; r.r += (r.s || 10) * dt; r.a -= dt * 0.9; if (r.a <= 0) ripples.splice(i, 1); }
   for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; b.y -= b.v * dt; b.x += Math.sin(b.y * 0.3) * dt * 3; b.life -= dt; if (b.y <= SURF + 1 || b.life <= 0) bubbles.splice(i, 1); }
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.life -= dt; if (p.life <= 0 || (p.y > SURF && p.vy > 0)) parts.splice(i, 1); }
@@ -83,40 +108,72 @@ function pquad(x0, y0, cx, cy, x1, y1, col, segs = 24, wFn) {
   for (let i = 1; i <= segs; i++) { const t = i / segs, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
     pline(px, py, x, y, col, wFn ? wFn(t) : 1); px = x; py = y; }
 }
-function mix(a, b, t) { const A = hexRGB(a), B = hexRGB(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
-function rodTip(tension) { return { x: TIP0.x - tension * 6, y: TIP0.y + tension * 18 }; }
+function rodTip(tension) { return { x: TIP0.x - tension * 6, y: TIP0.y + tension * 20 }; }
 function drawRod(tip) {
   const hx = HAND.x - camX, hy = HAND.y, tx = tip.x - camX;
-  pquad(hx, hy, (hx + tx) / 2 - 2, (hy + tip.y) / 2 - 8 + (tip.y - TIP0.y) * 0.3, tx, tip.y, "#5a3418", 18, t => (t < 0.3 ? 2 : 1));
+  pquad(hx, hy, (hx + tx) / 2 - 3, (hy + tip.y) / 2 - 8 + (tip.y - TIP0.y) * 0.3, tx, tip.y, "#5a3418", 20, t => (t < 0.3 ? 2 : 1));
   ctx.fillStyle = "#d6b27a"; ctx.fillRect(hx - 3, hy + 1, 3, 2); ctx.fillStyle = "#c9c9c9"; ctx.fillRect(hx + 1, hy - 2, 2, 2);
 }
 function drawLine(tip, to, tension) {
-  const sag = (1 - Math.min(1, tension)) * 20, col = tension > 0.75 ? mix("#eef3f6", "#ff9e80", Math.min(1, (tension - 0.75) * 4)) : "#e2eaef";
+  const sag = (1 - Math.min(1, tension)) * 22, col = tension > 0.75 ? mix("#eef3f6", "#ff9e80", Math.min(1, (tension - 0.75) * 4)) : "#e2eaef";
   const a = { x: tip.x - camX, y: tip.y }, b = { x: to.x - camX, y: to.y }, sh = tension > 0.85 ? (rnd() - 0.5) * 1.5 : 0;
   pquad(a.x, a.y, (a.x + b.x) / 2 + sh, (a.y + b.y) / 2 + sag + sh, b.x, b.y, col, 34);
 }
 function drawWeeds(time) {
-  const pal = BIOMES[save.spot].pal, c1 = mix(pal[3], "#2f7a3a", 0.55), c2 = mix(pal[4], "#4fa04a", 0.5);
-  ART.scene.weeds.forEach((wx, k) => {
-    const x0 = wx - camX; if (x0 < -10 || x0 > VW + 10) return;
-    const h = 12 + (k * 13 % 22), base = bedAt(wx);
-    for (let i = 0; i < h; i++) { ctx.fillStyle = i % 4 < 2 ? c1 : c2; ctx.fillRect(Math.round(x0 + Math.sin(time * 1.1 + k + i * 0.22) * (i / h) * 3.5), base - i, 1, 1);
-      if (i % 5 === 2) ctx.fillRect(Math.round(x0 + Math.sin(time * 1.1 + k + i * 0.22) * (i / h) * 3.5) + (k % 2 ? 1 : -1), base - i, 1, 1); }
+  SC.layout.weeds.forEach(([wx, n], k) => {
+    const r = SC.sprites[n], x0 = wx - camX; if (!r || x0 < -10 || x0 > VW + 10) return;
+    const base = bedY(wx + 2);
+    for (let row = 0; row < r[3]; row++) { const k2 = 1 - row / r[3], off = Math.round(Math.sin(time * 1.1 + k + row * 0.22) * k2 * 2.5);
+      ctx.drawImage(ART.sceneImg, r[0], r[1] + row, r[2], 1, Math.round(x0 + off), base - r[3] + row + 1, r[2], 1); }
   });
 }
 function drawSurfaceFX(time) {
-  ctx.fillStyle = "rgba(255,255,255,0.28)";
-  for (let k = 0; k < 30; k++) { const wx = ((k * 61 + time * 7) % (WW - 80)) + 70, x = wx - camX; if (x < 0 || x > VW) continue; ctx.fillRect(Math.round(x), SURF + 3 + (k % 3) * 4, 3 + (k % 3), 1); }
+  ctx.fillStyle = "rgba(255,255,255,0.25)";
+  for (let k = 0; k < 22; k++) { const wx = ((k * 41 + time * 6) % (WW - 60)) + 52, x = wx - camX; if (x < 0 || x > VW) continue; ctx.fillRect(Math.round(x), SURF + 3 + (k % 3) * 4, 3 + (k % 3), 1); }
   ripples.forEach(r => { const x = r.x - camX; if (x < -20 || x > VW + 20) return; ctx.strokeStyle = `rgba(235,248,255,${Math.max(0, r.a)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, r.y + 0.5, r.r * 1.6 + 1, r.r * 0.35 + 0.5, 0, 0, 7); ctx.stroke(); });
-  ART.scene.lily.forEach(([lx, n], i) => { const s = spriteSize(n); sprite(ctx, n, lx - camX, SURF - s.h + 2 + (Math.sin(time * 1.3 + i) > 0.6 ? 1 : 0)); });
+  SC.layout.lily.forEach(([lx, n], i) => { const s = sprSize(n); sprite(ctx, n, lx - camX, SURF - s.h + 2 + (Math.sin(time * 1.3 + i) > 0.6 ? 1 : 0)); });
+}
+function drawSky(time) {
+  const night = nightness(when.hour);
+  ctx.drawImage(skyCanvas(when.hour, VW, SURF), 0, 0);
+  if (night > 0.2) { starField.forEach(s => { const a = (night - 0.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.p)); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = "#fff8e0"; ctx.fillRect(s.x, s.y, 1, 1);
+    if (s.b) { ctx.fillRect(s.x - 1, s.y, 3, 1); ctx.fillRect(s.x, s.y - 1, 1, 3); } }); ctx.globalAlpha = 1; }
+  // sun by day, moon by night, arcing across the sky
+  const isDay = when.hour >= 5.5 && when.hour < 19.5, t = isDay ? (when.hour - 5.5) / 14 : ((when.hour + 24 - 19.5) % 24) / 10;
+  const bx = 10 + t * (VW - 30), by = 96 - Math.sin(t * Math.PI) * 74;
+  if (save.weather !== "rain") sprite(ctx, isDay ? "sun" : "moon", bx, by);
+  clouds.forEach(c => { ctx.globalAlpha = save.weather === "rain" ? 1 : 0.95; sprite(ctx, c.n, c.x, c.y); }); ctx.globalAlpha = 1;
+  if (save.weather === "rain") { ctx.fillStyle = "rgba(70,80,95,0.35)"; ctx.fillRect(0, 0, VW, SURF); }
+  ctx.fillStyle = "#33404c"; birds.forEach(b => { const up = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x - camX), y = Math.round(b.y);
+    ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + up, 1, 1); ctx.fillRect(x + 1, y + up, 1, 1); ctx.fillRect(x - 2, y + up * 2, 1, 1); ctx.fillRect(x + 2, y + up * 2, 1, 1); });
+}
+function glow(x, y, r, col, a) {   // stepped pixel-style light pool
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (let i = 3; i >= 1; i--) { ctx.globalAlpha = a * (0.22 * (4 - i)) / 3; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r * i / 3, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawLighting(time) {
+  const [r, g, b, a] = ambientTint(when.hour);
+  if (a > 0.01) { ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a})`; ctx.fillRect(0, 0, VW, VH); }
+  const night = nightness(when.hour);
+  if (night > 0.15) {
+    if (save.museum.decor.includes("lantern")) { const L = SC.layout.decor.lantern; const flick = 0.92 + 0.08 * Math.sin(time * 9) * Math.sin(time * 5.3);
+      glow(L[1] + 3 - camX, L[2] + 4, 42, "#ffb85c", night * flick); ctx.fillStyle = "#ffe9a8"; ctx.fillRect(L[1] + 2 - camX, L[2] + 2, 3, 3); }
+    else glow(HAND.x - 6 - camX, HAND.y, 16, "#ffcf87", night * 0.5);
+  }
+  drift.forEach(d => { if (d.k !== "firefly") return; const on = Math.sin(d.p * 3) > 0; if (!on) return; ctx.fillStyle = "#f6ff9a"; ctx.fillRect(Math.round(d.x - camX), Math.round(d.y), 1, 1); glow(d.x - camX, d.y, 4, "#e8ff70", 0.6); });
+  if (hooked && (phase === "fight" || phase === "landing")) { const a2 = pondArt(hooked).anchors; if (a2.lure && night > 0.15) { const p = anchorWorld(hooked, a2.lure, hooked.x, hooked.y, hooked.scale, hooked.facing); glow(p.x - camX, p.y, 8, "#fff3a0", night); } }
+}
+function drawDrift() {
+  drift.forEach(d => { if (d.k === "firefly") return; const x = Math.round(d.x - camX), y = Math.round(d.y);
+    ctx.fillStyle = d.k === "petal" ? "#f8b8d0" : d.k === "leaf" ? (d.p % 2 > 1 ? "#e59a3c" : "#c86a26") : "#ffffff"; ctx.fillRect(x, y, d.k === "snow" ? 1 : 2, 1); });
 }
 
 // ---------- casting ----------
 function castX(p) { return CAST_MIN + p * (CAST_MAX - CAST_MIN); }
-function startCharge() { setPhase("charging"); power = 0; }
 function releaseCast() {
   const x = castX(power);
-  bobber = { x0: TIP0.x, y0: TIP0.y, x1: x, x: TIP0.x, y: TIP0.y, dip: 0, hookY: SURF + Math.max(14, (bedAt(x) - SURF) * 0.5) };
+  bobber = { x0: TIP0.x, y0: TIP0.y, x1: x, x: TIP0.x, y: TIP0.y, dip: 0, hookY: SURF + Math.max(14, (bedY(x) - SURF) * 0.5) };
   setPhase("casting");
 }
 function hookPos() { return { x: bobber.x, y: bobber.hookY }; }
@@ -128,12 +185,12 @@ function nibblePlan(f) {
 
 // ---------- fight presentation ----------
 function famOf(kind, idx) { return famLevel(save.fam[kind][idx]); }
-const HINT = { rest: "It's resting. Hold to reel.", tell: "Something's about to happen…", pull: "It's running! Let go.", dig: "It dug in. Give it a moment.", spent: "It's spent. Reel it in!", gap: "Wait, it's not done…" };
-const PLAIN = { rest: " ", tell: " ", pull: " ", dig: "It dug in.", spent: "It's tiring. Bring it in.", gap: " " };
+const HINT = { rest: "Resting. Hold to reel.", tell: "Something's about to happen…", pull: "It's running! Let go.", dig: "It dug in. Give it a moment.", spent: "It's spent. Reel it in!", gap: "Wait, it's not done…" };
+const PLAIN = { rest: "", tell: "", pull: "", dig: "It dug in.", spent: "It's tiring. Bring it in.", gap: "" };
 function fishTarget(f) {
-  const x = Math.min(WW - 20, DOCK_END + 8 + f.D * PX_PER_M), bed = bedAt(x);
+  const x = Math.min(WW - 14, DOCK_END + 8 + f.D * PX_PER_M), bed = bedY(x);
   let y = SURF + (bed - SURF) * 0.45;
-  if (f.state === "dig") y = bed - 10; else if (f.state === "spent") y = SURF + 7; else if (f.state === "pull") y = SURF + (bed - SURF) * 0.55;
+  if (f.state === "dig") y = bed - 10; else if (f.state === "spent") y = SURF + 7; else if (f.state === "pull") y = SURF + (bed - SURF) * 0.6;
   return { x, y };
 }
 function updateHooked(h, dt, f) {
@@ -172,13 +229,20 @@ function drawHookedExtras(h, f) {
 function mouthOf(f) { return anchorWorld(f, pondArt(f).anchors.mouth, f.x, f.y, f.scale, f.facing); }
 
 // ---------- main loop ----------
-let last = performance.now();
+let last = performance.now(), saveT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (!ART.ready) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now; pt += dt; msgT -= dt;
   const time = now / 1000;
-  const pressed = justPressed, released = justReleased; justPressed = justReleased = false;
+  // clock: 1 real second = 1 in-game minute
+  const prevSeason = when.season; save.clock += dt; when = clockInfo(save.clock);
+  if (when.season !== prevSeason) say(["Spring has come to the lake.", "Summer. The water's warm.", "Autumn. The tree's turning.", "Winter. Your breath shows."][when.season], 5);
+  saveT += dt; if (saveT > 10) { saveT = 0; persist(); }
+  $("clock").textContent = `Day ${when.day} · ${when.seasonName[0].toUpperCase() + when.seasonName.slice(1)} · ${when.label}`;
+  ensureWorld();
+
+  const pressed = justPressed; justPressed = justReleased = false;
   const hold = holding && !anyModalOpen();
   let tension = 0, lineTo = null;
   updateAmbient(dt);
@@ -187,62 +251,51 @@ function frame(now) {
   cat.update(dt, busy, fight && phase === "fight" ? { resting: fight.state === "rest" && fight.tell !== "gap", timeToTell: fight.t } : null);
 
   switch (phase) {
-    case "idle":
-      camTarget = 0; setStatus("Hold to charge a cast, release to throw.");
-      if (pressed) startCharge();
-      break;
-    case "charging": {
-      power = 1 - Math.abs(((pt / 1.7) % 2) - 1);       // swings 0 → 1 → 0
-      camTarget = castX(power) - VW * 0.62; setStatus("Release to cast.");
-      if (!hold) releaseCast();
-      break; }
+    case "idle": camTarget = 0; setStatus("Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
+    case "charging": power = 1 - Math.abs(((pt / 1.7) % 2) - 1); camTarget = castX(power) - VW * 0.6; setStatus("Let go to cast"); if (!hold) releaseCast(); break;
     case "casting": {
-      const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 900));
+      const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 700));
       bobber.x = bobber.x0 + (bobber.x1 - bobber.x0) * t; bobber.y = bobber.y0 + (SURF - 1 - bobber.y0) * t - Math.sin(t * Math.PI) * 40;
-      lineTo = bobber; camTarget = bobber.x - VW * 0.62;
-      if (t >= 1) { splash(bobber.x, 6); bobber.y = SURF - 1; pond.scare(bobber.x, 26); setPhase("waiting"); waitT = 0; holdT = 0; nibbler = null; }
+      lineTo = bobber; camTarget = bobber.x - VW * 0.6; setStatus("");
+      if (t >= 1) { splash(bobber.x, 6); bobber.y = SURF - 1; pond.scare(bobber.x, 22); setPhase("waiting"); waitT = 0; holdT = 0; nibbler = null; }
       break; }
     case "waiting": {
-      lineTo = bobber; camTarget = bobber.x - VW * 0.62; waitT += dt;
+      lineTo = bobber; camTarget = bobber.x - VW * 0.6; waitT += dt;
       const hook = hookPos(), mods = baitMods();
-      if (!nibbler) {
-        nibbler = pond.tryInterest(dt, hook, mods);
-        if (!nibbler && waitT > 14 / (mods.speed || 1)) { nibbler = pond.bringNewcomer(pondCtx(hook)); }
-        if (nibbler) nibbler.plan = null;
-      }
+      if (!nibbler) { nibbler = pond.tryInterest(dt, hook, mods); if (!nibbler && waitT > 14 / (mods.speed || 1)) nibbler = pond.bringNewcomer(pondCtx(hook)); }
       bobber.dip = 0;
       if (nibbler && nibbler.state === "approach" && Math.hypot(mouthOf(nibbler).x - hook.x, mouthOf(nibbler).y - hook.y) < 5) { nibbler.state = "nibble"; nibbler.plan = nibblePlan(nibbler); nibbler.pt = 0; }
       if (nibbler && nibbler.state === "nibble") {
         const plan = nibbler.plan; nibbler.pt += dt; const t = nibbler.pt;
         plan.times.forEach(t0 => { if (t > t0 && t < t0 + 0.22) bobber.dip = 2; });
         const dunk = t > plan.dunkAt && t < plan.dunkAt + plan.window;
-        if (dunk) { bobber.dip = 6; if (!plan.splashed) { plan.splashed = true; ripples.push({ x: bobber.x, y: SURF, r: 0, a: 0.9, s: 12 }); } }
-        setStatus(dunk ? "Now!" : t < plan.dunkAt ? "Something's nibbling…" : "It let go. It'll try again.");
+        if (dunk) { bobber.dip = 6; if (!plan.splashed) { plan.splashed = true; ripples.push({ x: bobber.x, y: SURF, r: 0, a: 0.9, s: 12 }); if (navigator.vibrate) try { navigator.vibrate(40); } catch (_) {} } }
+        setStatus(dunk ? "Now! Tap!" : t < plan.dunkAt ? "Something's nibbling…" : "It let go. It'll try again.");
         if (pressed) {
           if (dunk) { hookFish(nibbler); break; }
-          if (t < plan.dunkAt) { nibbler.state = "flee"; nibbler.cool = 5; nibbler.tx = nibbler.x + (nibbler.x > hook.x ? 70 : -70); nibbler.ty = nibbler.y + 20; nibbler = null; say("Too soon. It startled.", 2.5); }
+          if (t < plan.dunkAt) { nibbler.state = "flee"; nibbler.cool = 5; nibbler.tx = nibbler.x + (nibbler.x > hook.x ? 60 : -60); nibbler.ty = nibbler.y + 20; nibbler = null; say("Too soon. It startled.", 2.5); }
         }
         if (nibbler && t > plan.dunkAt + plan.window + 1.2) { nibbler.pt = 0; plan.splashed = false; }
-      } else setStatus(nibbler ? "Something's coming over…" : "Waiting… (hold to reel in and recast)");
+      } else setStatus(nibbler ? "Something's coming over…" : "Waiting… (hold to reel in)");
       if (hold && (!nibbler || nibbler.state !== "nibble")) { holdT += dt; if (holdT > 0.6) { if (nibbler) { nibbler.state = "wander"; nibbler = null; } setPhase("reeling"); } } else holdT = 0;
       break; }
-    case "reeling": {
+    case "reeling":
       bobber.x += (TIP0.x - bobber.x) * Math.min(1, dt * 4); bobber.y += (TIP0.y - bobber.y) * Math.min(1, dt * 4);
       lineTo = bobber; camTarget = 0; setStatus("Reeling in…");
       if (Math.abs(bobber.x - TIP0.x) < 4) { bobber = null; setPhase("idle"); }
-      break; }
+      break;
     case "fight": {
       const f = fight; stepFight(f, dt, hold);
-      f.events.forEach(e => { if (e === "dig") { splash(hooked.x, 6, "#bfe3ff"); for (let i = 0; i < 8; i++) bubbles.push({ x: hooked.x + rand(-8, 8), y: hooked.y, v: rand(10, 30), life: 2 }); pond.scare(hooked.x, 70); cat.onDig(); } });
+      f.events.forEach(e => { if (e === "dig") { splash(hooked.x, 6, "#bfe3ff"); for (let i = 0; i < 8; i++) bubbles.push({ x: hooked.x + rand(-8, 8), y: hooked.y, v: rand(10, 30), life: 2 }); pond.scare(hooked.x, 60); cat.onDig(); } });
       f.events.length = 0; updateHooked(hooked, dt, f);
-      tension = f.tension; lineTo = mouthOf(hooked); camTarget = hooked.x - VW * 0.6;
-      setStatus((save.settings.hints ? HINT : PLAIN)[f.state === "rest" && f.tell === "gap" ? "gap" : f.state] || " ");
+      tension = f.tension; lineTo = mouthOf(hooked); camTarget = hooked.x - VW * 0.55;
+      setStatus((save.settings.hints ? HINT : PLAIN)[f.state === "rest" && f.tell === "gap" ? "gap" : f.state] || "");
       if (f.state === "landed") { setPhase("landing"); splash(hooked.x, 14); }
       break; }
     case "landing": {
       const t = Math.min(1, pt / 0.6);
-      hooked.x += (DOCK_END - 6 - hooked.x) * Math.min(1, dt * 8); hooked.y = SURF + 4 - Math.sin(t * Math.PI) * 26 - t * 10; hooked.tilt = -0.6; hooked.phase += dt * 10; hooked.amp = 1.5;
-      lineTo = mouthOf(hooked); tension = 0.4; camTarget = 0;
+      hooked.x += (DOCK_END - 4 - hooked.x) * Math.min(1, dt * 8); hooked.y = SURF + 4 - Math.sin(t * Math.PI) * 26 - t * 10; hooked.tilt = -0.6; hooked.phase += dt * 10; hooked.amp = 1.5;
+      lineTo = mouthOf(hooked); tension = 0.4; camTarget = 0; setStatus("");
       if (t >= 1) { setPhase("reveal"); openReveal(); }
       break; }
     case "reveal": camTarget = 0; break;
@@ -252,54 +305,51 @@ function frame(now) {
 
   // ---- draw ----
   const cx = Math.round(camX);
-  ctx.drawImage(ART.bg, cx, 0, VW, VH, 0, 0, VW, VH);
-  if (save.weather === "rain") { ctx.fillStyle = "rgba(60,70,85,0.28)"; ctx.fillRect(0, 0, VW, SURF); ctx.fillStyle = "rgba(20,30,50,0.18)"; ctx.fillRect(0, SURF, VW, VH - SURF); }
-  else { ctx.fillStyle = "#fff6b8"; const sx = 330 - cx * 0.2; ctx.fillRect(sx, 12, 10, 10); ctx.fillRect(sx - 1, 13, 12, 8); ctx.fillRect(sx + 1, 11, 8, 12); }
-  clouds.forEach(c => sprite(ctx, c.n, c.x - camX * 0.35, c.y));
-  ctx.fillStyle = "#33404c"; birds.forEach(b => { const up = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x - camX), y = Math.round(b.y);
-    ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + up, 1, 1); ctx.fillRect(x + 1, y + up, 1, 1); ctx.fillRect(x - 2, y + up * 2, 1, 1); ctx.fillRect(x + 2, y + up * 2, 1, 1); });
+  drawSky(time);
+  ctx.drawImage(world, cx, 0, VW, VH, 0, 0, VW, VH);
+  if (save.weather === "rain") { ctx.fillStyle = "rgba(20,30,50,0.15)"; ctx.fillRect(0, SURF, VW, VH - SURF); }
   drawWeeds(time);
-  // fish in the lake: shadows (deeper = fainter)
-  pond.fish.forEach(f => { if (f === hooked) return; const [t, b] = pond.waterBand(f.x); const k = (f.y - t) / Math.max(1, b - t); drawPondFish(f, 0.62 - 0.32 * k); });
+  pond.fish.forEach(f => { if (f === hooked) return; const [t, b] = pond.waterBand(f.x); const k = (f.y - t) / Math.max(1, b - t); drawPondFish(f, 0.62 - 0.3 * k); });
   if (hooked && (phase === "fight" || phase === "landing")) { drawFish(ctx, pondArt(hooked), hooked.x - camX, hooked.y, { scale: hooked.scale, facing: hooked.facing, phase: hooked.phase, amp: hooked.amp, tilt: hooked.tilt, silhouette: true, alpha: 0.8 }); drawHookedExtras(hooked, fight); }
   ctx.fillStyle = "rgba(225,245,255,0.75)"; bubbles.forEach(b => ctx.fillRect(Math.round(b.x - camX), Math.round(b.y), 1, 1));
   drawSurfaceFX(time);
-  // angler, cat, rod, line, bobber
-  const A = ART.scene.angler; sprite(ctx, "angler", A.x - camX, A.y);
+  const A = SC.layout.angler; sprite(ctx, "angler", A[0] - camX, A[1]);
   cat.draw(ctx, camX);
   const tip = rodTip(tension); drawRod(tip);
   if (lineTo) drawLine(tip, lineTo, phase === "fight" || phase === "landing" ? tension : 0.15);
   if (bobber && phase !== "fight") {
     const bx = Math.round(bobber.x - camX), by = Math.round(bobber.y + (bobber.dip || 0));
-    if (phase === "waiting") { ctx.fillStyle = "rgba(230,240,245,0.5)"; for (let y = SURF + 2; y < bobber.hookY; y += 2) ctx.fillRect(bx, y, 1, 1); sprite(ctx, "bait_worm", bx - 3, bobber.hookY - 3); }
+    if (phase === "waiting") { ctx.fillStyle = "rgba(230,240,245,0.5)"; for (let y = SURF + 2; y < bobber.hookY; y += 2) ctx.fillRect(bx, y, 1, 1); sprite(ctx, BAIT_TYPES[save.baitSel].icon, bx - 3, bobber.hookY - 3); }
     ctx.fillStyle = "#2b1d14"; ctx.fillRect(bx - 2, by - 3, 5, 5); ctx.fillStyle = "#f2f2f2"; ctx.fillRect(bx - 1, by - 2, 3, 2); ctx.fillStyle = "#d63a3a"; ctx.fillRect(bx - 1, by, 3, 2); ctx.fillStyle = "#222"; ctx.fillRect(bx, by - 4, 1, 1);
   }
-  if (phase === "charging") drawCharge();
   parts.forEach(p => { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x - camX), Math.round(p.y), 1, 1); });
-  if (save.weather === "rain") { ctx.fillStyle = "rgba(215,228,238,0.5)"; drops.forEach(d => ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 3)); }
+  drawDrift();
+  const precip = save.weather === "rain" ? (when.season === 3 ? "snow" : "rain") : null;
+  if (precip) { ctx.fillStyle = precip === "snow" ? "rgba(255,255,255,0.9)" : "rgba(215,228,238,0.5)"; drops.forEach(d => ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, precip === "snow" ? 1 : 3)); }
+  drawLighting(time);
+  if (phase === "charging") drawCharge();
   if (save.settings.hints && phase === "fight") drawHintPip(fight);
   if (save.settings.debug && fight && phase === "fight") drawDebug(fight);
 }
 function drawCharge() {
   const x = castX(power) - camX;
-  // landing marker on the water
-  ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillRect(Math.round(x) - 2, SURF - 5, 5, 1); ctx.fillRect(Math.round(x) - 1, SURF - 4, 3, 1); ctx.fillRect(Math.round(x), SURF - 3, 1, 1);
-  // power meter above the angler
-  const A = ART.scene.angler, mx = A.x - camX - 2, my = A.y - 10;
-  ctx.fillStyle = "#2b1d14"; ctx.fillRect(mx, my, 22, 5); ctx.fillStyle = "#3f4a55"; ctx.fillRect(mx + 1, my + 1, 20, 3);
-  ctx.fillStyle = power > 0.85 ? "#ffd166" : "#7ed957"; ctx.fillRect(mx + 1, my + 1, Math.round(20 * power), 3);
+  ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fillRect(Math.round(x) - 2, SURF - 6, 5, 1); ctx.fillRect(Math.round(x) - 1, SURF - 5, 3, 1); ctx.fillRect(Math.round(x), SURF - 4, 1, 1);
+  const A = SC.layout.angler, mx = A[0] - camX - 2, my = A[1] - 10;
+  ctx.fillStyle = "#2b1d14"; ctx.fillRect(mx, my, 26, 5); ctx.fillStyle = "#3f4a55"; ctx.fillRect(mx + 1, my + 1, 24, 3);
+  ctx.fillStyle = power > 0.85 ? "#ffd166" : "#7ed957"; ctx.fillRect(mx + 1, my + 1, Math.round(24 * power), 3);
 }
 function drawHintPip(f) {
   const key = f.state === "rest" && f.tell === "gap" ? "tell" : f.state, col = { rest: "#6fcf97", tell: "#f2c94c", pull: "#eb5757", dig: "#9aa5ae", spent: "#56ccf2" }[key];
-  if (!col) return; ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(VW - 14, 4, 10, 10); ctx.fillStyle = col; ctx.fillRect(VW - 12, 6, 6, 6);
+  if (!col) return; ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(VW / 2 - 5, SURF + 6, 10, 10); ctx.fillStyle = col; ctx.fillRect(VW / 2 - 3, SURF + 8, 6, 6);
 }
 function drawDebug(f) {
-  ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(2, 2, 150, 52); ctx.fillStyle = "#fff"; ctx.font = "7px monospace"; const sp = f.ind.sp;
+  ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(2, 30, 150, 52); ctx.fillStyle = "#fff"; ctx.font = "7px monospace"; const sp = f.ind.sp;
   [`${sp.name} ${TIER_NAMES[sp.tier]} (${sp.score}) ${f.ind.lengthCm}cm`, `${f.state}${f.tell ? "/" + f.tell : ""} t=${f.t.toFixed(1)}`, `stam ${f.S.toFixed(0)}/${f.S0.toFixed(0)} dist ${f.D.toFixed(1)}m`,
-   `tension ${f.tension.toFixed(2)} strain ${(f.strain || 0).toFixed(2)}`, `time ${f.elapsed.toFixed(1)}s digs ${f.mistakes}`, `cat trust ${cat.s.trust.toFixed(1)} stage ${cat.stage}`].forEach((s, i) => ctx.fillText(s, 5, 10 + i * 8));
+   `tension ${f.tension.toFixed(2)} strain ${(f.strain || 0).toFixed(2)}`, `time ${f.elapsed.toFixed(1)}s digs ${f.mistakes}`, `cat trust ${cat.s.trust.toFixed(1)} stage ${cat.stage}`].forEach((s, i) => ctx.fillText(s, 5, 38 + i * 8));
 }
 function hookFish(f) {
   splash(bobber.x, 12); pond.remove(f); f.state = "hooked"; hooked = f; nibbler = null;
+  if (navigator.vibrate) try { navigator.vibrate([20, 30, 20]); } catch (_) {}
   if (save.baitSel !== "worm") { save.bait[save.baitSel] = Math.max(0, (save.bait[save.baitSel] || 0) - 1); if (!save.bait[save.baitSel]) save.baitSel = "worm"; refreshBait(); persist(); }
   fight = startFight(f.ind, save.up, save.fam, rnd, (bobber.x - DOCK_END - 8) / PX_PER_M);
   bobber = null; setPhase("fight");
@@ -325,7 +375,8 @@ function buyerLine(ind) {
 let current = null;
 function openReveal() {
   const h = hooked, ind = h.ind, sp = ind.sp, art = pondArt(h);
-  const j = save.journal[sp.id] || (save.journal[sp.id] = { n: 0, best: 0 }); const isNew = j.n === 0; j.n++; j.best = Math.max(j.best, ind.lengthCm);
+  const j = save.journal[sp.id] || (save.journal[sp.id] = { n: 0, best: 0, seen: 0 }); const isNew = j.n === 0; j.n++; j.best = Math.max(j.best, ind.lengthCm);
+  j.seen = (j.seen || 0) | (1 << when.season) | (1 << (4 + when.tod));
   const before = { tail: famOf("tail", sp.tail), body: famOf("body", sp.body), head: famOf("head", sp.head) };
   save.fam.tail[sp.tail]++; save.fam.body[sp.body]++; save.fam.head[sp.head]++; save.catches++;
   const notes = [];
@@ -337,14 +388,16 @@ function openReveal() {
   const rc = $("revealCanvas").getContext("2d"); rc.imageSmoothingEnabled = false; rc.clearRect(0, 0, 256, 160); rc.drawImage(art.canvas, 0, 0, 64, 40, 0, 0, 256, 160);
   $("rvName").textContent = sp.name;
   const secs = fight ? fight.elapsed : 0;
-  $("rvMeta").textContent = `${BIOMES[sp.biome].spot} · ${ind.lengthCm} cm · ${ind.weightKg} kg · landed in ${secs >= 60 ? Math.floor(secs / 60) + "m " : ""}${Math.round(secs % 60)}s`;
+  $("rvMeta").textContent = `${ind.lengthCm} cm · ${ind.weightKg} kg · landed in ${secs >= 60 ? Math.floor(secs / 60) + "m " : ""}${Math.round(secs % 60)}s`;
   const traits = []; if (ind.morph !== "normal") traits.push(ind.morph); ind.mods.forEach(m => traits.push(MODIFIERS[m].label));
   $("rvTraits").textContent = `${TAIL_NAMES[sp.tail]} tail · ${BODY_NAMES[sp.body]} body · ${HEAD_NAMES[sp.head]} head` + (traits.length ? `\nNotable: ${traits.join(", ")}` : "");
   $("rvBuyer").textContent = `Buyer: "${buyerLine(ind)}"`;
+  const st = donationStatus(save.museum, ind);
+  $("rvMuseum").textContent = st === "new" ? "Museum: they don't have this one yet." : st === "finer" ? "Museum: finer than the one on display." : "Museum: they have a finer one already.";
+  $("donateBtn").disabled = st === "worse"; $("donateBtn").textContent = st === "worse" ? "Donate (have better)" : "Donate";
   $("rvNotes").innerHTML = notes.map(n => `<div>${n}</div>`).join("");
   $("sellBtn").textContent = `Sell for ${ind.value}`;
-  const canFeed = cat.present && !["flee", "walkout", "away", "fetchout"].includes(cat.mode);
-  $("feedBtn").classList.toggle("hidden", !canFeed);
+  $("feedBtn").classList.toggle("hidden", !(cat.present && !["flee", "walkout", "away", "fetchout"].includes(cat.mode)));
   $("reveal").classList.remove("hidden");
 }
 function closeReveal(action) {
@@ -352,8 +405,11 @@ function closeReveal(action) {
   const ind = current.ind, sp = ind.sp;
   if (action === "sell") { save.coins += ind.value; say("Sold.", 2); }
   else if (action === "feed") { cat.onFed(ind); say(cat.companion ? "The cat eats happily beside you." : "The cat takes the fish and eats it, watching you.", 4); }
-  else { save.fam.tail[sp.tail]++; save.fam.body[sp.body]++; save.fam.head[sp.head]++;
-    const f = current.h; f.state = "flee"; f.cool = 8; f.x = DOCK_END + 20; f.y = SURF + 12; f.tx = f.x + 120; f.ty = f.y + 30; pond.fish.push(f);
+  else if (action === "donate") {
+    const r = donate(save.museum, ind);
+    if (r.ok) { say(`Curator: ${curatorNote(ind)}`, 6); r.unlocked.forEach((m, i) => setTimeout(() => say(m.text, 6), 6200 * (i + 1))); }
+  } else { save.fam.tail[sp.tail]++; save.fam.body[sp.body]++; save.fam.head[sp.head]++;
+    const f = current.h; f.state = "flee"; f.cool = 8; f.x = DOCK_END + 20; f.y = SURF + 12; f.tx = f.x + 100; f.ty = f.y + 30; pond.fish.push(f);
     say("It swims off slowly. You watched how it moved.", 3); }
   persist(); refreshCoins(); $("reveal").classList.add("hidden");
   current = null; hooked = null; fight = null; setPhase("idle");
@@ -361,6 +417,7 @@ function closeReveal(action) {
 $("sellBtn").onclick = () => closeReveal("sell");
 $("releaseBtn").onclick = () => closeReveal("release");
 $("feedBtn").onclick = () => closeReveal("feed");
+$("donateBtn").onclick = () => closeReveal("donate");
 
 // ---------- tackle ----------
 function refreshCoins() { $("coins").textContent = save.coins.toLocaleString(); }
@@ -369,15 +426,14 @@ function renderTackle() {
   UPGRADES.forEach(u => {
     const lvl = save.up[u.key], max = lvl >= MAX_LEVEL, cost = max ? 0 : upgradeCost(u.key, lvl + 1);
     const row = document.createElement("div"); row.className = "upg";
-    row.innerHTML = `<div><div class="name">${u.name} <span class="pips">${"■".repeat(lvl)}${"□".repeat(MAX_LEVEL - lvl)}</span></div><div class="desc">${u.desc}</div></div>`;
-    const b = document.createElement("button"); b.textContent = max ? "Maxed" : `Upgrade · ${cost}`; b.disabled = max || save.coins < cost;
+    row.innerHTML = `<div><div>${u.name} <span class="pips">${"■".repeat(lvl)}${"□".repeat(MAX_LEVEL - lvl)}</span></div><div class="desc">${u.desc}</div></div>`;
+    const b = document.createElement("button"); b.textContent = max ? "Maxed" : `${cost}`; b.disabled = max || save.coins < cost;
     b.onclick = () => { if (save.coins >= cost && !max) { save.coins -= cost; save.up[u.key]++; persist(); refreshCoins(); renderTackle(); } };
     row.appendChild(b); $("tackleList").appendChild(row);
   });
   const bl = document.createElement("div"); bl.innerHTML = "<h3>Bait</h3>";
-  Object.entries(BAIT_TYPES).forEach(([k, b]) => { const n = k === "worm" ? "∞" : (save.bait[k] || 0); const d = document.createElement("div"); d.className = "upg"; d.innerHTML = `<div><div class="name">${b.name} <span class="muted">× ${n}</span></div><div class="desc">${b.desc}</div></div>`; bl.appendChild(d); });
-  const note = document.createElement("p"); note.className = "muted"; note.textContent = "Special bait can't be bought.";
-  bl.appendChild(note); $("tackleList").appendChild(bl);
+  Object.entries(BAIT_TYPES).forEach(([k, b]) => { const n = k === "worm" ? "∞" : (save.bait[k] || 0); const d = document.createElement("div"); d.className = "upg"; d.innerHTML = `<div><div>${b.name} <span class="muted">× ${n}</span></div><div class="desc">${b.desc}</div></div>`; bl.appendChild(d); });
+  const note = document.createElement("p"); note.className = "muted"; note.textContent = "Special bait can't be bought."; bl.appendChild(note); $("tackleList").appendChild(bl);
 }
 $("tackleBtn").onclick = () => { renderTackle(); $("tackle").classList.remove("hidden"); };
 
@@ -386,34 +442,40 @@ function refreshBait() {
   const sel = $("baitSelect"); sel.innerHTML = "";
   Object.entries(BAIT_TYPES).forEach(([k, b]) => { const n = k === "worm" ? null : (save.bait[k] || 0); if (n === 0 && save.baitSel !== k) return;
     const o = document.createElement("option"); o.value = k; o.textContent = n == null ? b.name : `${b.name} × ${n}`; sel.appendChild(o); });
-  sel.value = save.baitSel; sel.style.display = sel.options.length > 1 ? "" : "none";
+  sel.value = save.baitSel;
 }
-$("baitSelect").onchange = e => { save.baitSel = e.target.value; persist(); e.target.blur(); };
+$("baitSelect").onchange = e => { save.baitSel = e.target.value; persist(); };
 
 // ---------- journal ----------
 const thumbCache = {};
 function speciesThumb(sp) { return thumbCache[sp.id] || (thumbCache[sp.id] = composeFish({ sp, mods: [], morph: "normal", seed: 1 }).canvas); }
+function fishCanvas(src) { const c = document.createElement("canvas"); c.width = 64; c.height = 40; c.getContext("2d").drawImage(src, 0, 0); return c; }
+function tabs(el, active, onPick, extra) {
+  el.innerHTML = "";
+  BIOMES.forEach((b, i) => { const t = document.createElement("button"); t.textContent = b.spot; if (i === active) t.className = "on"; t.onclick = () => onPick(i); el.appendChild(t); });
+  if (extra) { const t = document.createElement("button"); t.textContent = extra; if (active === -1) t.className = "on"; t.onclick = () => onPick(-1); el.appendChild(t); }
+  const on = el.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+}
 let jBiome = 2, jSel = null;
 function renderJournal() {
-  $("jCount").textContent = `${Object.keys(save.journal).length} / 1000 species`; $("jTabs").innerHTML = "";
-  BIOMES.forEach((b, i) => { const n = SPECIES.filter(s => s.biome === i && save.journal[s.id]).length; const t = document.createElement("button"); t.textContent = `${b.spot} ${n}`;
-    if (i === jBiome) t.className = "on"; t.onclick = () => { jBiome = i; jSel = null; renderJournal(); }; $("jTabs").appendChild(t); });
-  const nb = document.createElement("button"); nb.textContent = "Field notes"; if (jBiome === -1) nb.className = "on"; nb.onclick = () => { jBiome = -1; jSel = null; renderJournal(); }; $("jTabs").appendChild(nb);
-  const grid = $("jGrid"); grid.innerHTML = "";
-  if (jBiome === -1) { grid.style.display = "block"; grid.innerHTML = fieldNotesHTML(); $("jDetail").innerHTML = "<p class='muted'>Notes fill in as you catch fish with each kind of tail, body and head. Releasing a fish teaches you a little too.</p>"; return; }
+  $("jCount").textContent = `${Object.keys(save.journal).length} / 1000`;
+  tabs($("jTabs"), jBiome, i => { jBiome = i; jSel = null; renderJournal(); }, "Field notes");
+  const grid = $("jGrid"), d = $("jDetail"); grid.innerHTML = ""; d.innerHTML = "";
+  if (jBiome === -1) { grid.style.display = "block"; grid.innerHTML = fieldNotesHTML(); return; }
   grid.style.display = "grid";
   SPECIES.filter(s => s.biome === jBiome).forEach(sp => {
     const c = document.createElement("div"), e = save.journal[sp.id]; c.className = "cell" + (e ? " found" : "") + (jSel === sp.id ? " sel" : "");
-    if (e) { const cn = document.createElement("canvas"); cn.width = 64; cn.height = 40; cn.getContext("2d").drawImage(speciesThumb(sp), 0, 0); c.appendChild(cn); c.onclick = () => { jSel = sp.id; renderJournal(); }; }
-    else c.textContent = "?"; grid.appendChild(c);
+    if (e) { c.appendChild(fishCanvas(speciesThumb(sp))); c.onclick = () => { jSel = sp.id; renderJournal(); }; } else c.textContent = "?"; grid.appendChild(c);
   });
-  const d = $("jDetail"); if (jSel == null) { d.innerHTML = "<p class='muted'>Pick a fish you've caught to read about it.</p>"; return; }
-  const sp = SPECIES[jSel], e = save.journal[sp.id]; d.innerHTML = "";
-  const big = document.createElement("canvas"); big.width = 64; big.height = 40; big.getContext("2d").drawImage(speciesThumb(sp), 0, 0); d.appendChild(big);
-  const n = (k, i) => famOf(k, i) >= 1, info = document.createElement("div");
-  info.innerHTML = `<h2>${sp.name}</h2><div class="meta">Most often in ${BIOMES[sp.biome].spot}</div><p>${TAIL_NAMES[sp.tail]} tail · ${BODY_NAMES[sp.body]} body · ${HEAD_NAMES[sp.head]} head</p><p>Caught ${e.n}× · biggest ${e.best} cm</p>
+  if (jSel == null) { d.innerHTML = "<p class='muted'>Tap a fish you've caught to read about it.</p>"; return; }
+  const sp = SPECIES[jSel], e = save.journal[sp.id], n = (k, i) => famOf(k, i) >= 1;
+  const seasons = SEASON_NAMES.filter((_, i) => e.seen & (1 << i)), tods = TIMES.filter((_, i) => e.seen & (1 << (4 + i)));
+  const row = document.createElement("div"); row.className = "row"; row.appendChild(fishCanvas(speciesThumb(sp)));
+  const info = document.createElement("div");
+  info.innerHTML = `<h4>${sp.name}</h4><div class="muted">${TAIL_NAMES[sp.tail]} tail · ${BODY_NAMES[sp.body]} body · ${HEAD_NAMES[sp.head]} head</div>
+    <div class="muted">Caught ${e.n}× · biggest ${e.best} cm${seasons.length ? ` · seen in ${seasons.join(", ")}, at ${tods.join(", ")}` : ""}</div>
     ${n("tail", sp.tail) ? `<div class="note">${PART_NOTES.tail[sp.tail]}</div>` : ""}${n("body", sp.body) ? `<div class="note">${PART_NOTES.body[sp.body]}</div>` : ""}${n("head", sp.head) ? `<div class="note">${PART_NOTES.head[sp.head]}</div>` : ""}`;
-  d.appendChild(info);
+  row.appendChild(info); d.appendChild(row);
 }
 function fieldNotesHTML() {
   const sec = (title, kind, names) => { const rows = names.map((nm, i) => famOf(kind, i) >= 1 ? `<div class="note"><b>${nm}:</b> ${PART_NOTES[kind][i]}</div>` : "").join(""); return `<h3>${title}</h3>${rows || "<p class='muted'>Nothing yet.</p>"}`; };
@@ -421,10 +483,36 @@ function fieldNotesHTML() {
   if (cat && cat.s.met) catNote = `<h3>The cat</h3><div class="note">${["Watches from the grass. Bolts at the slightest splash.", "Sits on the bank now. Doesn't like it when fish thrash.", "Comes onto the dock. Might let you scratch its ears.", "Stays by your side. Its ears twitch just before a fish pulls. Brings you bait."][cat.stage]}</div>`;
   return sec("Tails", "tail", TAIL_NAMES) + sec("Bodies", "body", BODY_NAMES) + sec("Heads", "head", HEAD_NAMES) + catNote;
 }
-$("journalBtn").onclick = () => { jBiome = save.spot; jSel = null; renderJournal(); $("journal").classList.remove("hidden"); };
+$("journalBtn").onclick = () => { jBiome = save.spot; jSel = null; $("journal").classList.remove("hidden"); renderJournal(); };
 
-// ---------- settings ----------
-$("settingsBtn").onclick = () => { $("optHints").checked = save.settings.hints; $("optDebug").checked = save.settings.debug; $("optTier").value = String(save.settings.tier); $("settings").classList.remove("hidden"); };
+// ---------- museum ----------
+let mBiome = 2, mSel = null;
+const specCache = {};
+function specimenArt(rec) { const k = rec.id + ":" + rec.seed; return specCache[k] || (specCache[k] = composeFish(specimenInd(rec)).canvas); }
+function renderMuseum() {
+  const M = save.museum, count = Object.keys(M.specimens).length, nx = nextMilestone(M);
+  $("mCount").textContent = `${count} / 1000`;
+  $("mNext").textContent = nx ? `Next gift from the museum at ${nx.at} donations.` : "The museum has given you everything it can. Thank you!";
+  tabs($("mTabs"), mBiome, i => { mBiome = i; mSel = null; renderMuseum(); });
+  const grid = $("mGrid"), d = $("mDetail"); grid.innerHTML = ""; d.innerHTML = "";
+  SPECIES.filter(s => s.biome === mBiome).forEach(sp => {
+    const c = document.createElement("div"), rec = M.specimens[sp.id]; c.className = "cell" + (rec ? " found" : "") + (mSel === sp.id ? " sel" : "");
+    if (rec) { c.appendChild(fishCanvas(specimenArt(rec))); c.onclick = () => { mSel = sp.id; renderMuseum(); }; } else c.textContent = "";
+    grid.appendChild(c);
+  });
+  if (mSel == null) { d.innerHTML = `<p class='muted'>${count ? "Tap a specimen to read its plaque." : "Donate a catch from the catch screen to start the collection."}</p>`; return; }
+  const rec = M.specimens[mSel], ind = specimenInd(rec);
+  const traits = []; if (ind.morph !== "normal") traits.push(ind.morph); ind.mods.forEach(m => traits.push(MODIFIERS[m].label));
+  const row = document.createElement("div"); row.className = "row"; row.appendChild(fishCanvas(specimenArt(rec)));
+  const info = document.createElement("div");
+  info.innerHTML = `<h4>${ind.sp.name}</h4><div class="stars">${starText(stars(ind.grade))}</div><div class="muted">${ind.lengthCm} cm · ${ind.weightKg} kg${traits.length ? " · " + traits.join(", ") : ""}</div>
+    <div class="note" style="color:#b9d7ff">${curatorNote(ind).replace(/^[★☆]+\s+/, "")}</div>`;
+  row.appendChild(info); d.appendChild(row);
+}
+$("museumBtn").onclick = () => { mBiome = save.spot; mSel = null; $("museum").classList.remove("hidden"); renderMuseum(); };
+
+// ---------- more / settings ----------
+$("moreBtn").onclick = () => { $("optHints").checked = save.settings.hints; $("optDebug").checked = save.settings.debug; $("optTier").value = String(save.settings.tier); refreshBait(); $("more").classList.remove("hidden"); };
 $("optHints").onchange = e => { save.settings.hints = e.target.checked; persist(); };
 $("optDebug").onchange = e => { save.settings.debug = e.target.checked; persist(); };
 $("optTier").onchange = e => { save.settings.tier = parseInt(e.target.value, 10); persist(); pond.populate(save.spot, save.weather, save.settings.tier); };
@@ -432,25 +520,26 @@ $("devCoins").onclick = () => { save.coins += 500; persist(); refreshCoins(); };
 $("devMax").onclick = () => { UPGRADES.forEach(u => save.up[u.key] = MAX_LEVEL); persist(); };
 $("devCat").onclick = () => { cat.adjust(25); persist(); };
 $("devBait").onclick = () => { save.bait.grub += 3; save.bait.minnow += 3; save.bait.beetle += 3; persist(); refreshBait(); };
+$("devTime").onclick = () => { save.clock += 180; when = clockInfo(save.clock); persist(); };
+$("devSeason").onclick = () => { save.clock += SEASON_DAYS * DAY_MIN; persist(); };
+$("devDonate").onclick = () => { for (let i = 0; i < 5; i++) { const sp = pickSpecies(spawnWeights(save.spot, "clear"), rnd); donate(save.museum, makeIndividual(sp, rnd)); } persist(); say("Five specimens appeared in the museum.", 3); };
 let resetArmed = false;
 $("devReset").onclick = () => {
-  if (!resetArmed) { resetArmed = true; $("devReset").textContent = "Press again to reset"; setTimeout(() => { resetArmed = false; $("devReset").textContent = "Reset save"; }, 3000); return; }
-  resetArmed = false; $("devReset").textContent = "Reset save"; save = freshSave(); persist(); location.reload();
+  if (!resetArmed) { resetArmed = true; $("devReset").textContent = "Tap again to reset"; setTimeout(() => { resetArmed = false; $("devReset").textContent = "Reset save"; }, 3000); return; }
+  save = freshSave(); persist(); location.reload();
 };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.add("hidden"));
-document.querySelectorAll(".modal").forEach(m => m.addEventListener("pointerdown", e => { if (e.target === m && m.id !== "reveal") m.classList.add("hidden"); }));
-
-// ---------- spot & weather ----------
+document.querySelectorAll(".sheet").forEach(m => m.addEventListener("pointerdown", e => { if (e.target === m && m.id !== "reveal") m.classList.add("hidden"); }));
 BIOMES.forEach((b, i) => { const o = document.createElement("option"); o.value = i; o.textContent = b.spot; $("spotSelect").appendChild(o); });
 $("spotSelect").value = save.spot;
-$("spotSelect").onchange = e => { save.spot = parseInt(e.target.value, 10); persist(); e.target.blur(); if (!["fight", "landing", "reveal"].includes(phase)) { bobber = null; nibbler = null; setPhase("idle"); } pond.populate(save.spot, save.weather, save.settings.tier); };
-function refreshWeather() { $("weatherBtn").textContent = save.weather === "rain" ? "Rain" : "Clear"; }
-$("weatherBtn").onclick = e => { save.weather = save.weather === "rain" ? "clear" : "rain"; persist(); refreshWeather(); e.target.blur(); };
+$("spotSelect").onchange = e => { save.spot = parseInt(e.target.value, 10); persist(); if (!["fight", "landing", "reveal"].includes(phase)) { bobber = null; nibbler = null; setPhase("idle"); } pond.populate(save.spot, save.weather, save.settings.tier); };
+function refreshWeather() { $("weatherBtn").textContent = save.weather === "rain" ? (when.season === 3 ? "Snow" : "Rain") : "Clear"; }
+$("weatherBtn").onclick = e => { e.preventDefault(); save.weather = save.weather === "rain" ? "clear" : "rain"; persist(); refreshWeather(); };
 
 // ---------- boot ----------
 loadArt().then(() => {
-  const sc = ART.scene; WW = sc.world[0]; SURF = sc.surface; DOCK_END = sc.dock[1];
-  HAND = { x: sc.angler.x + sc.angler.hand[0], y: sc.angler.y + sc.angler.hand[1] }; TIP0 = { x: HAND.x + 46, y: HAND.y - 40 };
+  WW = SC.world[0]; SURF = SC.surface; DOCK_END = SC.deck[1] + 4;
+  HAND = { x: SC.layout.angler[0] + 19, y: SC.layout.angler[1] + 15 }; TIP0 = { x: HAND.x + 36, y: HAND.y - 54 };
   pond = new Pond(rnd); pond.populate(save.spot, save.weather, save.settings.tier);
   cat = new Cat(save, rnd, say); cat.offline(Date.now()); persist();
   initAmbient(); refreshCoins(); refreshWeather(); refreshBait(); setPhase("idle");
