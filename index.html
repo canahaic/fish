@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0f1a24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Quiet Waters</title>
-<meta name="claude:search" content="A cozy portrait pixel-art fishing game for phones: an angler on a dock beneath a big tree, fish swimming as shadows in a lake cross-section, and a skittish cat that slowly learns to trust you. Charge a cast, reel while the fish rests and let go when it runs. Days turn to night and seasons change; donate catches to a museum to make the dock cozier.">
+<meta name="claude:search" content="A cozy illustrated fishing game for phones: an angler on a wooden dock beneath a big tree, fish swimming as shadows in a lake that gets deeper the farther you cast, and a skittish ginger cat that slowly learns to trust you. Charge a cast, reel while the fish rests and let go when it runs. Days turn to night, seasons change, and donated catches swim in tanks at a little lakeside museum.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <div id="app">
   <div id="stage">
-    <canvas id="view" width="216" height="384"></canvas>
+    <canvas id="view" width="360" height="640"></canvas>
     <div class="hud top">
       <span id="coins" class="pill coins">0</span>
       <span id="clock" class="pill"></span>
@@ -31,7 +31,7 @@
 <!-- Catch reveal -->
 <div id="reveal" class="sheet hidden">
   <div class="card">
-    <canvas id="revealCanvas" width="256" height="160"></canvas>
+    <div id="revealArt" class="art"></div>
     <h2 id="rvName"></h2>
     <div id="rvMeta" class="meta"></div>
     <div id="rvTraits" class="traits"></div>
@@ -59,13 +59,27 @@
   <div id="jGrid" class="grid"></div>
 </div></div>
 
-<div id="museum" class="sheet hidden"><div class="card">
-  <div class="head"><h2>Museum <span id="mCount" class="muted"></span></h2><button class="close" data-close="museum">✕</button></div>
-  <div id="mNext" class="muted"></div>
-  <div id="mTabs" class="tabs"></div>
-  <div id="mDetail" class="detail"></div>
-  <div id="mGrid" class="grid"></div>
-</div></div>
+<!-- The museum: a place you visit -->
+<div id="museumPlace" class="place hidden">
+  <div class="placeTop"><button id="mvBack" class="back">‹ Back to the lake</button></div>
+  <div class="hall"><canvas id="hallCanvas"></canvas></div>
+  <div class="placeBody">
+    <div class="mvInfo"><b id="mvCount"></b><span id="mvNext" class="muted"></span></div>
+    <div id="mvWings" class="wings"></div>
+    <div id="mvTanks" class="tanks"></div>
+  </div>
+</div>
+<div id="tankView" class="place hidden">
+  <div class="placeTop"><button id="tvBack" class="back">‹ Back to the hall</button></div>
+  <div class="placeBody">
+    <div class="bigTank"><canvas id="tankCanvas"></canvas></div>
+    <div class="plaqueCard">
+      <h2 id="tvName"></h2><div id="tvStars" class="stars"></div>
+      <div id="tvMeta" class="muted"></div><div id="tvParts"></div>
+      <div id="tvNote" class="curator"></div><div id="tvHabits" class="note"></div>
+    </div>
+  </div>
+</div>
 
 <div id="more" class="sheet hidden"><div class="card">
   <div class="head"><h2>More</h2><button class="close" data-close="more">✕</button></div>
@@ -87,15 +101,15 @@
 </div></div>
 
 <script src="js/names.js"></script>
-<script src="js/sheets.js"></script>
 <script src="js/fish.js"></script>
-<script src="js/art.js"></script>
+<script src="js/fishart.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/time.js"></script>
 <script src="js/fight.js"></script>
 <script src="js/pond.js"></script>
 <script src="js/cat.js"></script>
 <script src="js/museum.js"></script>
+<script src="js/museumview.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

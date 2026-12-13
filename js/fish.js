@@ -62,12 +62,21 @@ const SPECIES = (function build() {
 // Part rarity: index 0 is common, 9 is legendary.
 const PART_WEIGHT = Array.from({ length: 10 }, (_, i) => Math.pow(0.72, i));
 
-function spawnWeights(spot, weather, forceTier) {
+// How far from the dock (0 = right by it, 1 = longest cast). Far water favours rarer fish
+// and thins out common ones; near the dock it's the other way round.
+const NEAR_X = 290, FAR_X = 1070;
+function distanceTilt(score, x) {
+  if (x == null) return 1;
+  const d = Math.max(0, Math.min(1, (x - NEAR_X) / (FAR_X - NEAR_X)));
+  return Math.exp(2.6 * (d - 0.3) * (score / 13.5 - 1));
+}
+function spawnWeights(spot, weather, forceTier, x) {
   return SPECIES.map(s => {
     if (forceTier != null && forceTier >= 0 && s.tier !== forceTier) return 0;
     let w = PART_WEIGHT[s.tail] * PART_WEIGHT[s.body] * PART_WEIGHT[s.head];
     w *= (s.biome === spot) ? 1 : 0.025;                     // anything can show up anywhere, just unlikely
     if (weather === "rain") w *= 1 + s.score * 0.05;         // rain favours rarer fish a little
+    w *= distanceTilt(s.score, x);
     if (typeof currentWhen === "function") { const t = currentWhen(); w *= prefMultiplier(s, t.season, t.tod); }   // favourite season & time
     return w;
   });
@@ -113,4 +122,4 @@ function makeIndividual(sp, rnd) {
 function displayScale(ind) { return Math.max(0.26, Math.min(1.35, ind.lengthCm / 62)); }
 
 if (typeof module !== "undefined") module.exports = { BIOMES, MORPH_PAL, SPECIES, TIER_NAMES, TAIL_NAMES, BODY_NAMES, HEAD_NAMES, MODIFIERS, PART_WEIGHT,
-  mulberry32, hash2, spawnWeights, pickSpecies, makeIndividual, displayScale };
+  mulberry32, hash2, spawnWeights, distanceTilt, pickSpecies, makeIndividual, displayScale };
