@@ -12,40 +12,41 @@
 
 // Tail = how it pulls. pull: line speed (m/s), dur: pull seconds, tell: warning seconds, rest: rest seconds
 const TAIL_B = [
-  { pull: 1.0, dur: 1.2, tell: 1.0, rest: 2.6 },                    // Fan: slow wind-up, plenty of warning
+  { pull: 1.0, dur: 1.2, tell: 1.0, rest: 2.6 },                    // Rounded: slow wind-up, plenty of warning
+  { pull: 1.5, dur: 1.5, tell: 0.8, rest: 2.4 },                    // Square: hard and steady
   { pull: 1.8, dur: 0.8, tell: 0.5, rest: 2.4 },                    // Forked: quick flick, short bolt
-  { pull: 0.9, dur: 2.2, tell: 1.3, rest: 2.8 },                    // Veil: slow to turn, pulls for ages
-  { pull: 1.6, dur: 1.6, tell: 0.75, rest: 2.4 },                   // Saw: hard and steady
-  { pull: 1.1, dur: 1.6, tell: 0.9, rest: 2.5, style: "circle" },   // Coil: circles off
-  { pull: 1.4, dur: 0.6, tell: 0.7, rest: 2.4, style: "double" },   // Segmented: snaps twice
-  { pull: 0.7, dur: 1.2, tell: 1.1, rest: 3.2 },                    // Frond: barely fights
-  { pull: 1.2, dur: 1.2, tell: 0.9, rest: 2.5, style: "erratic" },  // Tendril: unpredictable warning
-  { pull: 2.0, dur: 1.9, tell: 0.8, rest: 2.2 },                    // Wing: strong, long runs
-  { pull: 1.3, dur: 1.4, tell: 0.9, rest: 2.5, style: "mimic" },    // Plume: borrows other tails' habits
+  { pull: 2.0, dur: 1.9, tell: 0.8, rest: 2.2 },                    // Crescent: tunas & billfish, strong long runs
+  { pull: 1.7, dur: 1.8, tell: 0.75, rest: 2.3 },                   // Shark: heavy, steady sweeps
+  { pull: 1.1, dur: 1.6, tell: 0.9, rest: 2.5, style: "circle" },   // Eel: twists and circles off
+  { pull: 0.9, dur: 2.2, tell: 1.3, rest: 2.8 },                    // Whip (rays): slow to turn, glides for ages
+  { pull: 0.7, dur: 1.2, tell: 1.1, rest: 3.2 },                    // Fan: barely fights
+  { pull: 1.2, dur: 1.2, tell: 0.9, rest: 2.5, style: "erratic" },  // Thread: unpredictable warning
+  { pull: 1.3, dur: 0.6, tell: 0.7, rest: 2.4, style: "double" },   // Stiff (puffers, boxfish): two short jerks
 ];
 // Body = how much stamina, how long it rests
 const BODY_B = [
-  { stam: 1.0, rest: 1.0 }, { stam: 1.5, rest: 0.85 }, { stam: 1.25, rest: 1.3 }, { stam: 0.8, rest: 1.0 }, { stam: 1.4, rest: 1.15 },
-  { stam: 1.1, rest: 0.65 }, { stam: 1.3, rest: 1.0 }, { stam: 1.0, rest: 1.0 }, { stam: 0.85, rest: 0.9 }, { stam: 1.5, rest: 0.8 },
+  { stam: 1.1, rest: 0.9 }, { stam: 1.0, rest: 1.0 }, { stam: 1.3, rest: 1.25 }, { stam: 1.1, rest: 0.65 }, { stam: 0.85, rest: 0.9 },
+  { stam: 1.0, rest: 1.3 }, { stam: 1.45, rest: 1.0 }, { stam: 1.3, rest: 1.15 }, { stam: 1.5, rest: 0.85 }, { stam: 1.6, rest: 0.8 },
 ];
 // Head = tricks
 const HEAD_B = [
-  {}, {}, { lunge: 0.25 }, {}, { lure: 0.3 }, { flare: true }, { lunge: 0.3 }, { double: 0.35 }, {}, { lunge: 0.2, lure: 0.2, double: 0.2 },
+  {}, {}, {}, { lunge: 0.25 }, { lunge: 0.3 }, {}, { double: 0.3 }, { double: 0.2 }, { lure: 0.3 }, { lunge: 0.2 },
 ];
 
 const PART_NOTES = {
-  tail: ["Fan tails wind up slowly before a pull. Plenty of warning.", "Forked tails flick fast, then bolt. Short warning, short runs.",
-    "Veil tails take ages to turn, then pull for a long time.", "Saw tails pull hard and steady.", "Coil tails curl tight, then circle off.",
-    "Segmented tails snap twice. Don't reel in the gap between snaps.", "Frond tails barely fight. They rest a lot.",
-    "Tendril tails are unpredictable: sometimes a long warning, sometimes almost none.", "Wing tails beat hard and run long.",
-    "Plume tails borrow other tails' habits."],
-  body: ["Scaled bodies tire at an honest pace.", "Plated bodies take forever to wear down.", "Puffers rest often, but they're stubborn.",
-    "Glass bodies tire quickly.", "Coral bodies are heavy and slow to tire.", "Serpents only rest briefly between pulls.", "Shelled bodies are sturdy.",
-    "Petal bodies are middling fighters.", "Spirit bodies fade fast once they tire.", "Ember bodies burn long and rest little."],
-  head: ["Plain heads play no tricks.", "Barbel heads are slow and honest.", "Sword heads sometimes lunge with no tail warning. Watch the nose dip.",
-    "Bulwark heads are honest but stubborn.", "Lantern heads fake a rest. When the lure brightens, it's about to pull.",
-    "Mane heads raise their spines before a pull.", "Shark heads lunge. Watch for the nose dropping.", "Drake heads often pull twice in a row.",
-    "Crown heads are shy and honest.", "Regal heads know every trick."],
+  tail: ["Rounded tails wind up slowly before a pull. Plenty of warning.", "Square tails pull hard and steady.",
+    "Forked tails flick fast, then bolt. Short warning, short runs.", "Crescent tails belong to tunas and billfish: strong, long runs.",
+    "Shark tails sweep heavy and steady.", "Eels twist and circle off.", "Rays glide: slow to turn, then they pull for a long time.",
+    "Fan tails barely fight. They rest a lot.", "Thread-tailed fish are unpredictable: sometimes a long warning, sometimes almost none.",
+    "Puffers and boxfish jerk twice. Don't reel in the gap between jerks."],
+  body: ["Torpedo-shaped fish tire at an honest pace.", "Deep-bodied fish turn side-on and lean on the line.", "Bottom-huggers are heavy and rest often.",
+    "Eels only rest briefly between pulls.", "Arrow-shaped hunters are fast but tire quickly.", "Round fish rest often, but they're stubborn.",
+    "Rays are heavy: they take a long time to wear down.", "Flatfish clamp to the bottom and rest a lot.", "Armoured fish take forever to wear down.",
+    "Ocean giants burn long and rest little."],
+  head: ["Plain heads play no tricks.", "Upturned mouths are surface feeders, quick but honest.", "Barbelled fish are slow and honest.",
+    "Billfish sometimes lunge with no tail warning. Watch the bill dip.", "Sharks lunge. Watch for the nose dropping.", "Tube-snouted fish are shy and honest.",
+    "Beaked fish often pull twice in a row.", "Halfbeaks sometimes snap twice.", "Ambush hunters fake a rest. When the lure twitches, it's about to pull.",
+    "Saw-nosed fish sometimes lunge sideways."],
 };
 
 // ---------- gear ----------

@@ -1,12 +1,12 @@
 // ============================================================
 // progress.js — docks you can fish from, and mystery fish.
-// You start at Willow Pond. More docks open as you find more species.
+// You start at Lily Pond. More docks open as you find more species.
 // A fish from waters you haven't worked yet is a mystery: you don't know
 // its name or where it's from. You place it once you catch it in its home
 // waters, or once you've caught enough fish at its home dock to recognise
 // the family resemblance.
 // ============================================================
-const DOCK_ORDER = [2, 4, 3, 6, 5, 8, 9, 7, 0, 1];
+const DOCK_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const UNLOCK_AT = [0, 10, 22, 36, 52, 70, 90, 115, 140, 170];   // species found
 const IDENTIFY_AT = 8;                                           // catches at a dock before you recognise its fish elsewhere
 

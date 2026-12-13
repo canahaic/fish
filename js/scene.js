@@ -21,7 +21,7 @@ function setupScene(old, lake, chars) {
   sc.bedPts = lake.bed.map((y, i) => [i * lake.bed_step, y]);
   sc.bankEdge = [[178, lake.surface], [250, 300], [330, 380], [400, 450], [450, 476]];
   sc.bed = sc.bedPts.filter(([x]) => x >= 450);
-  sc.deck = [116, 353, 187]; sc.grassY = 196; sc.dockAt = lake.dock_at; sc.trees = lake.trees;
+  sc.deck = [116, 353, 187]; sc.treeAnchor = {}; for (const k in lake.trees) sc.treeAnchor[k] = [58 - lake.trees[k].at[0], 193 - lake.trees[k].at[1]]; sc.grassY = 196; sc.dockAt = lake.dock_at; sc.trees = lake.trees;
   sprites: {
     const sp = {};
     for (const k in old.sprites) sp[k] = old.sprites[k].concat(["scene", OLD_SPRITE_SCALE]);
@@ -72,7 +72,6 @@ function buildWorld(season, spot, decor) {
   g.beginPath(); g.moveTo(bankEdgeX(SURF), SURF + 3); for (let x = Math.round(bankEdgeX(SURF)); x <= W; x += 4) g.lineTo(x, Math.max(SURF + 3, bedY(x) - 2)); g.lineTo(W, SURF + 3); g.closePath(); g.fill(); g.restore();
   if (season === "winter") snowify(g, W, SURF - 2);
   // seasonal tree
-  const T = SC.trees[season]; g.drawImage(ART.img.lake_trees, T.rect[0], T.rect[1], T.rect[2], T.rect[3], T.at[0], T.at[1], T.rect[2], T.rect[3]);
   // museum gifts
   const D = L.decor, has = k => decor.includes(k);
   if (has("bunting")) { const [[ax, ay], [bx, by]] = D.bunting, n = 9;
@@ -89,6 +88,12 @@ function snowify(g, W, maxY) {
     if (d[i + 3] && !d[i - W * 4 + 3]) { const depth = 1 + (rr() < 0.6 ? 1 : 0) + (rr() < 0.25 ? 1 : 0);
       for (let k = 0; k < depth && y + k < maxY; k++) { const j = i + k * W * 4; if (!d[j + 3]) break; const v = k === depth - 1 ? 222 : 246; d[j] = v - 4; d[j + 1] = v; d[j + 2] = 255; } } }
   g.putImageData(id, 0, 0);
+}
+// the tree is drawn on its own (it reaches up into the open sky above the painting),
+// twice the size of the cut-out, its trunk base kept on the bank
+function drawTree(ctx, cx, cy, season) {
+  const T = SC.trees[season], TK = 2, foot = [66, 198], anchor = SC.treeAnchor[season];
+  ctx.drawImage(ART.img.lake_trees, T.rect[0], T.rect[1], T.rect[2], T.rect[3], foot[0] - anchor[0] * TK - cx, foot[1] - anchor[1] * TK - cy, T.rect[2] * TK, T.rect[3] * TK);
 }
 // the dock is drawn again in front of the fish so they swim behind its posts
 let dockWinter = null;

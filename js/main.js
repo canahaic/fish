@@ -13,11 +13,11 @@ const castMax = () => 717 + (save.up.rod - 1) * 79;   // a fully upgraded rod re
 let WW, WH, SURF, DOCK_END, HAND, TIP0, PX_PER_M;
 
 // ---------- save ----------
-const SAVE_KEY = "quietwaters_proto_v6";
+const SAVE_KEY = "quietwaters_proto_v7";   // v7: real fish (old fantasy-fish saves are not carried over)
 function freshSave() {
   return { coins: 0, up: { rod: 1, drag: 1, line: 1, hooks: 1, net: 1 }, fam: { tail: Array(10).fill(0), body: Array(10).fill(0), head: Array(10).fill(0) },
     journal: {}, settings: { hints: true, debug: false, tier: -1, catSpot: false, dev: false, fisher: null },
-    tut: { step: 0, catCasts: 0, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", catches: 0, clock: 7 * 60,
+    tut: { step: 0, catCasts: 0, castHints: 5, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", catches: 0, clock: 7 * 60,
     bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false },
     museum: { specimens: {}, reached: [], decor: [] }, progress: freshProgress() };
 }
@@ -42,8 +42,10 @@ stage.addEventListener("pointerdown", e => {
   const w = toWorld(e);
   if (phase !== "fight" && phase !== "charging" && phase !== "landing") {
     if (taps && taps.hit(w.x, w.y)) return;
-    if ((cat && cat.hit(w.x, w.y)) || inCatSpot(w)) { tapCatSpot(); return; }
+    if ((cat && cat.hit(w.x, w.y)) || (!cat.present && inCallSpot(w))) { tapCatSpot(); return; }
   }
+  // a new cast only starts from the spot under the fisher, so taps elsewhere never cast by accident
+  if (phase === "idle" && !inCastSpot(w)) return;
   try { stage.setPointerCapture(e.pointerId); } catch (_) {}
   holding = true; justPressed = true;
 });
@@ -66,14 +68,17 @@ function setPhase(p) { phase = p; pt = 0; }
 function baitMods() { const b = BAIT_TYPES[save.baitSel], m = Object.assign({}, (b && b.mods) || {}), luck = bobber && taps ? taps.luckAt(bobber.x) : null;
   if (luck) { m.rare = (m.rare || 0) + luck.rare; m.speed = (m.speed || 1) * luck.speed; } return m; }
 // the cat's tap spot: the dock right under the angler (and the cat itself)
-const CAT_SPOT = { x: 244, y: 150, w: 64, h: 40 };
-function inCatSpot(w) { return w.x >= CAT_SPOT.x && w.x <= CAT_SPOT.x + CAT_SPOT.w && w.y >= CAT_SPOT.y && w.y <= CAT_SPOT.y + CAT_SPOT.h; }
+// the cast spot: the fisher and the dock & water right under them
+const CAST_SPOT = { x: 290, y: 110, w: 110, h: 190 }, CALL_SPOT = { x: 0, y: 150, w: 175, h: 60 };
+const inRect = (w, r) => w.x >= r.x && w.x <= r.x + r.w && w.y >= r.y && w.y <= r.y + r.h;
+function inCastSpot(w) { return inRect(w, CAST_SPOT); }
+function inCallSpot(w) { return inRect(w, CALL_SPOT); }   // tapping the empty bank calls the cat
 function tapCatSpot() {
   if (cat.present) cat.onPet();
   else if (save.catches >= 3) { cat.visitT = Math.max(0, cat.visitT - 12); say(cat.s.met ? "You make a soft little kissing sound towards the grass." : "You tap the dock. Nothing yet… but something might be listening.", 3); }
   persist();
 }
-function showCatSpot() { return save.settings.catSpot || (save.tut.catCasts > 0 && cat.s.met); }
+function showCastSpot() { return save.settings.catSpot || save.tut.castHints > 0; }
 function pondCtx(hook) { return { spot: save.spot, weather: save.weather, forceTier: save.settings.tier, baitMod: hook ? baitMods() : null, hook: hook || { x: 0, y: 0 } }; }
 function ensureWorld() { const key = [when.seasonName, save.spot, save.museum.decor.join(",")].join("|"); if (key !== worldKey) { world = buildWorld(when.seasonName, save.spot, save.museum.decor); worldKey = key; } }
 function focus(x, y) { camT.x = x - VW * 0.55; camT.y = y - VH * 0.5; }
@@ -144,7 +149,7 @@ function drawSky(time) {
   if (night > 0.2) { starField.forEach(s => { ctx.globalAlpha = Math.max(0, (night - 0.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.p))); ctx.fillStyle = "#fff8e0"; const y = s.y - cy; ctx.fillRect(s.x, y, 1, 1);
     if (s.b) { ctx.fillRect(s.x - 1, y, 3, 1); ctx.fillRect(s.x, y - 1, 1, 3); } }); ctx.globalAlpha = 1; }
   const isDay = when.hour >= 5.5 && when.hour < 19.5, t = isDay ? (when.hour - 5.5) / 14 : ((when.hour + 24 - 19.5) % 24) / 10;
-  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 10 + t * (VW - 30), 150 - Math.sin(t * Math.PI) * 330 - cy); ctx.globalAlpha = 1; }
+  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 20 + t * (VW - 60), 150 - Math.sin(t * Math.PI) * 330 + SKY_UP * 0.85 - (cy + SKY_UP) * 0.15); ctx.globalAlpha = 1; }
   if (save.weather === "rain") { ctx.fillStyle = "rgba(70,80,95,0.35)"; ctx.fillRect(0, 0, VW, Math.max(0, SURF - cy)); }
   ctx.fillStyle = "#33404c"; birds.forEach(b => { const u = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x), y = Math.round(b.y - cy * 0.5);
     ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + u, 1, 1); ctx.fillRect(x + 1, y + u, 1, 1); ctx.fillRect(x - 2, y + u * 2, 1, 1); ctx.fillRect(x + 2, y + u * 2, 1, 1); });
@@ -209,18 +214,18 @@ function frame(now) {
   let tension = 0, lineTo = null;
   updateAmbient(dt); pond.update(dt, pondCtx(bobber ? hookPos() : null));
   taps.update(dt, { x: cam.x, w: VW }, phase === "idle" || phase === "waiting");
-  if (cat.s.met && !save.tut.catIntro) { save.tut.catIntro = true; save.tut.catCasts = 5; say("Tap the dock under your feet to say hello to the cat.", 5); }
+  if (cat.s.met && !save.tut.catIntro) { save.tut.catIntro = true; save.tut.catCasts = 5; say("A cat! Tap it to say hello. Tap the empty bank to call it back later.", 5); }
   cat.update(dt, ["fight", "landing", "reveal"].includes(phase), fight && phase === "fight" ? { resting: fight.state === "rest" && fight.tell !== "gap", timeToTell: fight.t } : null);
 
   switch (phase) {
-    case "idle": camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold anywhere to charge a cast." : "Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
+    case "idle": camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold the water under your feet to charge a cast." : "Hold under the fisher to cast"); if (pressed) { setPhase("charging"); power = 0; } break;
     case "charging": { power = 1 - Math.abs(((pt / 1.9) % 2) - 1); const x = castX(power), d = castFrac(x); focus(x, SURF + 40 + Math.max(0, d - 1) * 120);
       setStatus(d < 0.35 ? "Near the dock · common fish" : d < 0.8 ? "Open water · deeper" : d < 1.2 ? "Far out · rarer fish" : "The deep · almost only rare fish"); if (!hold) releaseCast(); break; }
     case "casting": { const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 700));
       bobber.x = bobber.x0 + (bobber.x1 - bobber.x0) * t; bobber.y = bobber.y0 + (SURF - 1 - bobber.y0) * t - Math.sin(t * Math.PI) * 50;
       lineTo = bobber; focus(bobber.x, SURF + 40); setStatus("");
       if (t >= 1) { splash(bobber.x, 6); bobber.y = SURF - 1; pond.scare(bobber.x, 22); setPhase("waiting"); waitT = 0; holdT = 0; nibbler = null;
-        if (save.tut.step === 0) save.tut.step = 1; if (save.tut.catCasts > 0) save.tut.catCasts--;
+        if (save.tut.step === 0) save.tut.step = 1; if (save.tut.catCasts > 0) save.tut.catCasts--; if (save.tut.castHints > 0) save.tut.castHints--;
         if (taps.luckAt(bobber.x)) say("Lucky water…", 2); } break; }
     case "waiting": {
       lineTo = bobber; const hook = hookPos(), mods = baitMods(); waitT += dt; focus(bobber.x, Math.max(SURF + 40, hook.y - 20));
@@ -258,6 +263,7 @@ function frame(now) {
   ctx.setTransform(PXR, 0, 0, PXR, 0, 0); ctx.imageSmoothingEnabled = false;
   drawSky(time);
   { const sy = Math.max(0, cy), dy = sy - cy; ctx.drawImage(world, cx, sy, VW, VH - dy, 0, dy, VW, VH - dy); }
+  drawTree(ctx, cx, cy, when.seasonName);
   if (save.weather === "rain") { ctx.fillStyle = "rgba(20,30,50,0.15)"; ctx.fillRect(0, SURF - cy, VW, VH); }
   drawWeeds(time);
   pond.fish.forEach(f => { if (f === hooked) return; const [t, b] = pond.waterBand(f.x), k = (f.y - t) / Math.max(1, b - t); drawShadow(f, 0.62 - 0.3 * k); });
@@ -272,7 +278,9 @@ function frame(now) {
   drawSurfaceFX(time);
   drawDockFront(ctx, cx, cy, when.seasonName);
   taps.draw(ctx, cx, cy, time);
-  if (showCatSpot() && phase !== "fight") { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(time * 2.5); spr(ctx, ART.sceneImg, "paw", CAT_SPOT.x + 26 - cx, CAT_SPOT.y + 26 - cy); ctx.globalAlpha = 1; }
+  if (showCastSpot() && phase === "idle") {   // a soft ripple ring under the fisher's feet
+    const k = (time * 0.6) % 1, x = 345 - cx, y = SURF + 6 - cy; ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, 14 + k * 26, 4 + k * 7, 0, 0, 7); ctx.stroke(); }
   const A = SC.layout.angler; spr(ctx, ART.sceneImg, anglerSprite(), A[0] - cx, A[1] - cy);
   cat.draw(ctx, { x: cx, y: cy });
   const tip = rodTip(tension); drawRod(tip);
@@ -434,7 +442,7 @@ function drawPortrait(id, name) { const c = $(id), r = SC.sprites[name]; c.width
 function askFisher() { drawPortrait("pickMc", "angler"); drawPortrait("pickFc", "angler_f"); $("pickFisher").classList.remove("hidden"); }
 ["m", "f"].forEach(k => $(k === "m" ? "pickM" : "pickF").onclick = () => { save.settings.fisher = k; persist(); $("pickFisher").classList.add("hidden"); });
 $("optDev").onchange = e => { save.settings.dev = e.target.checked; if (!e.target.checked) { save.settings.debug = false; save.settings.tier = -1; } $("devSection").classList.toggle("hidden", !e.target.checked); persist(); };
-$("replayTut").onclick = () => { save.tut = Object.assign(freshSave().tut, { catIntro: false }); persist(); $("more").classList.add("hidden"); if (phase === "idle") lastStatus = null; say("Tutorial restarted.", 2); };
+$("replayTut").onclick = () => { save.tut = Object.assign(freshSave().tut, { catIntro: false, castHints: 5 }); persist(); $("more").classList.add("hidden"); if (phase === "idle") lastStatus = null; say("Tutorial restarted.", 2); };
 $("optHints").onchange = e => { save.settings.hints = e.target.checked; persist(); };
 $("optDebug").onchange = e => { save.settings.debug = e.target.checked; persist(); };
 $("optTier").onchange = e => { save.settings.tier = parseInt(e.target.value, 10); persist(); pond.populate(pondCtx()); };

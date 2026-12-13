@@ -18,7 +18,7 @@ function clockInfo(totalMin) {
 function speciesPrefs(sp) {
   const season = Math.floor(hash2(sp.id, 11) * 4);
   let tod = Math.floor(hash2(sp.id, 29) * 4);
-  if (sp.head === 4 || sp.body === 8 || sp.tail === 9) tod = 3;      // lanterns, spirits, plumes come out at night
+  if (sp.head === 2 || sp.head === 8 || sp.body === 3) tod = 3;      // catfish, ambush hunters and eels feed at night
   return { season, tod };
 }
 function prefMultiplier(sp, season, tod) {

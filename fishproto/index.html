@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiet Waters</title>
+<meta name="claude:search" content="A cozy portrait pixel-art fishing game for phones: an angler on a dock under a big tree, fish swimming as shadows in a lake that gets deeper the farther you cast, and a skittish cat that slowly learns to trust you. Unlock new docks, solve mystery fish from faraway waters, and fill shared tanks at a little lakeside museum as days and seasons pass.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="view" width="960" height="1706"></canvas>
+    <div class="hud top">
+      <span id="coins" class="pill coins">0</span>
+      <span id="clock" class="pill"></span>
+    </div>
+    <div class="hud bottom"><div id="status" class="pill status">Loading…</div></div>
+  </div>
+  <nav id="nav">
+    <button id="tackleBtn"><span class="ico">⚓</span>Tackle</button>
+    <button id="journalBtn"><span class="ico">✎</span>Journal</button>
+    <button id="museumBtn"><span class="ico">⌂</span>Museum</button>
+    <button id="moreBtn"><span class="ico">☰</span>More</button>
+  </nav>
+</div>
+
+<!-- Catch reveal -->
+<div id="reveal" class="sheet hidden">
+  <div class="card">
+    <div id="revealArt" class="art"></div>
+    <h2 id="rvName"></h2>
+    <div id="rvMeta" class="meta"></div>
+    <div id="rvTraits" class="traits"></div>
+    <div id="rvBuyer" class="buyer"></div>
+    <div id="rvMuseum" class="curator"></div>
+    <div id="rvNotes" class="notes"></div>
+    <div class="btns">
+      <button id="sellBtn" class="primary"></button>
+      <button id="releaseBtn">Release</button>
+      <button id="donateBtn">Donate</button>
+      <button id="feedBtn" class="hidden">Give to the cat</button>
+    </div>
+  </div>
+</div>
+
+<div id="tackle" class="sheet hidden"><div class="card">
+  <div class="head"><h2>Tackle</h2><button class="close" data-close="tackle">✕</button></div>
+  <div id="tackleList"></div>
+</div></div>
+
+<div id="journal" class="sheet hidden"><div class="card">
+  <div class="head"><h2>Journal <span id="jCount" class="muted"></span></h2><button class="close" data-close="journal">✕</button></div>
+  <div id="jTabs" class="tabs"></div>
+  <div id="jDetail" class="detail"></div>
+  <div id="jGrid" class="grid"></div>
+</div></div>
+
+<!-- The museum: a place you visit -->
+<div id="museumPlace" class="place hidden">
+  <div class="placeTop"><button id="mvBack" class="back">‹ Back to the lake</button></div>
+  <div class="hall" id="hallScroll"><canvas id="hallCanvas"></canvas></div><div id="mvTip" class="hallTip"></div>
+  <div class="placeBody">
+    <div class="mvInfo"><b id="mvCount"></b><span id="mvNext" class="muted"></span></div>
+    <div id="mvWings" class="wings"></div>
+    <div id="mvTanks" class="tanks"></div>
+  </div>
+</div>
+<div id="tankView" class="place hidden">
+  <div class="placeTop"><button id="tvBack" class="back">‹ Back to the hall</button></div>
+  <div class="placeBody">
+    <div class="bigTank"><canvas id="tankCanvas"></canvas></div>
+    <div class="plaqueCard"><h2 id="tvName"></h2><div id="tvSub" class="muted"></div></div>
+    <div id="tvList" class="plaques"></div>
+  </div>
+</div>
+
+<div id="more" class="sheet hidden"><div class="card">
+  <div class="head"><h2>More</h2><button class="close" data-close="more">✕</button></div>
+  <label class="opt">Fishing spot <select id="spotSelect"></select></label>
+  <label class="opt">Bait <select id="baitSelect"></select></label>
+  <label class="opt">Weather <button id="weatherBtn">Clear</button></label>
+  <h3>Settings</h3>
+  <label class="opt"><span>Fisher <small class="muted">who sits on the dock</small></span><select id="optFisher"><option value="m">Him</option><option value="f">Her</option></select></label>
+  <label class="opt"><span>Beginner hints <small class="muted">spell out what the fish is doing</small></span><input type="checkbox" id="optHints"></label>
+  <label class="opt"><span>Show the cat's tap spot <small class="muted">a faint paw on the dock</small></span><input type="checkbox" id="optCatSpot"></label>
+  <label class="opt"><span>Developer tools</span><input type="checkbox" id="optDev"></label>
+  <button id="replayTut" class="wide">Replay tutorial</button>
+  <div id="devSection" class="hidden">
+    <h3>Developer tools</h3>
+    <label class="opt"><span>Show fight numbers</span><input type="checkbox" id="optDebug"></label>
+    <label class="opt">Only hook <select id="optTier">
+      <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
+      <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
+    <div class="btnrow">
+      <button id="devTime">+3 hours</button><button id="devSeason">Next season</button>
+      <button id="devCoins">+500 coins</button><button id="devMax">Max gear</button>
+      <button id="devCat">+25 cat trust</button><button id="devBait">+3 bait each</button>
+      <button id="devDonate">+10 museum</button><button id="devDocks">Open all docks</button>
+      <button id="devReset" class="danger">Reset save</button>
+    </div>
+  </div>
+</div></div>
+
+<div id="pickFisher" class="place hidden"><div class="pickBox"><h2>Who's fishing today?</h2>
+  <div class="pickRow"><button id="pickM"><canvas id="pickMc" class="px"></canvas><span>Him</span></button><button id="pickF"><canvas id="pickFc" class="px"></canvas><span>Her</span></button></div>
+  <p class="muted">You can change this any time in More.</p></div></div>
+<script src="js/names.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/time.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/pond.js"></script>
+<script src="js/tappables.js"></script>
+<script src="js/cat.js"></script>
+<script src="js/museum.js"></script>
+<script src="js/museumview.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

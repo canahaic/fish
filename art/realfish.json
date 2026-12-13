@@ -1,0 +1,5586 @@
+{
+ "meta": {
+  "version": "1.1.0",
+  "total_species": 320,
+  "schema_keys": [
+   "id",
+   "name",
+   "archetype_id",
+   "dorsal_mod",
+   "scale_mult",
+   "pattern_mod",
+   "biome",
+   "colors",
+   "tier"
+  ],
+  "colors": "[body, belly, markings, fins] hex",
+  "tier": "0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary"
+ },
+ "parts": {
+  "bodies": [
+   "fusiform",
+   "compressiform",
+   "depressiform",
+   "anguilliform",
+   "sagittiform",
+   "globiform",
+   "ray_disc",
+   "flat_oval",
+   "mola",
+   "boxy"
+  ],
+  "heads": [
+   "terminal",
+   "superior",
+   "inferior",
+   "rostrum",
+   "bulbous",
+   "shark",
+   "snout",
+   "none",
+   "beak",
+   "halfbeak",
+   "frogmouth",
+   "sawshark"
+  ],
+  "tails": [
+   "lunate",
+   "forked",
+   "truncate",
+   "rounded",
+   "ribbon",
+   "whip",
+   "fan",
+   "filament",
+   "none"
+  ],
+  "modifiers": {
+   "dorsal": [
+    "spiny_double",
+    "soft_single",
+    "adipose",
+    "sail_long",
+    "finlets",
+    "continuous",
+    "streamer",
+    "none"
+   ],
+   "pattern": [
+    "solid",
+    "striped",
+    "spotted",
+    "barred",
+    "marbled",
+    "countershaded",
+    "iridescent"
+   ]
+  }
+ },
+ "silhouette_archetypes": {
+  "ARCH_01": {
+   "body": "fusiform",
+   "head": "terminal",
+   "tail": "lunate",
+   "socket": "medium",
+   "role": "pelagic_cruiser"
+  },
+  "ARCH_02": {
+   "body": "fusiform",
+   "head": "terminal",
+   "tail": "forked",
+   "socket": "medium",
+   "role": "fast_swimmer"
+  },
+  "ARCH_03": {
+   "body": "fusiform",
+   "head": "terminal",
+   "tail": "truncate",
+   "socket": "medium",
+   "role": "generalist_predator"
+  },
+  "ARCH_04": {
+   "body": "fusiform",
+   "head": "superior",
+   "tail": "forked",
+   "socket": "slim",
+   "role": "surface_feeder"
+  },
+  "ARCH_05": {
+   "body": "fusiform",
+   "head": "inferior",
+   "tail": "forked",
+   "socket": "medium",
+   "role": "benthic_forager"
+  },
+  "ARCH_06": {
+   "body": "fusiform",
+   "head": "inferior",
+   "tail": "truncate",
+   "socket": "medium",
+   "role": "bottom_grazer"
+  },
+  "ARCH_07": {
+   "body": "fusiform",
+   "head": "rostrum",
+   "tail": "lunate",
+   "socket": "medium",
+   "role": "billfish_sprinter"
+  },
+  "ARCH_08": {
+   "body": "fusiform",
+   "head": "terminal",
+   "tail": "truncate",
+   "socket": "medium",
+   "role": "demersal_ambush"
+  },
+  "ARCH_09": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "truncate",
+   "socket": "deep",
+   "role": "structure_panfish"
+  },
+  "ARCH_10": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "reef_maneuver",
+   "transform": {
+    "body_sx": 0.9,
+    "body_sy": 1.08
+   }
+  },
+  "ARCH_11": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "forked",
+   "socket": "deep",
+   "role": "schooling_reef"
+  },
+  "ARCH_12": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "crevice_picker"
+  },
+  "ARCH_13": {
+   "body": "compressiform",
+   "head": "superior",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "surface_disc",
+   "transform": {
+    "body_sx": 0.82
+   }
+  },
+  "ARCH_14": {
+   "body": "compressiform",
+   "head": "inferior",
+   "tail": "forked",
+   "socket": "deep",
+   "role": "deep_forager"
+  },
+  "ARCH_15": {
+   "body": "flat_oval",
+   "head": "none",
+   "tail": "rounded",
+   "socket": "flat",
+   "role": "benthic_lie_in_wait",
+   "transform": {
+    "tail_s": 0.8
+   }
+  },
+  "ARCH_16": {
+   "body": "depressiform",
+   "head": "frogmouth",
+   "tail": "rounded",
+   "socket": "flat",
+   "role": "mud_ambush",
+   "transform": {
+    "head_s": 1.45,
+    "head_dy": -0.1
+   }
+  },
+  "ARCH_17": {
+   "body": "ray_disc",
+   "head": "none",
+   "tail": "whip",
+   "socket": "flat",
+   "role": "ray_glider",
+   "transform": {
+    "body_sy": 1.45
+   }
+  },
+  "ARCH_18": {
+   "body": "depressiform",
+   "head": "shark",
+   "tail": "forked",
+   "socket": "flat",
+   "role": "bottom_cruiser",
+   "transform": {
+    "body_sy": 0.85
+   }
+  },
+  "ARCH_19": {
+   "body": "anguilliform",
+   "head": "terminal",
+   "tail": "ribbon",
+   "socket": "slim",
+   "role": "crevice_eel"
+  },
+  "ARCH_20": {
+   "body": "anguilliform",
+   "head": "terminal",
+   "tail": "ribbon",
+   "socket": "slim",
+   "role": "burrowing_eel"
+  },
+  "ARCH_21": {
+   "body": "anguilliform",
+   "head": "inferior",
+   "tail": "ribbon",
+   "socket": "slim",
+   "role": "benthic_loach"
+  },
+  "ARCH_22": {
+   "body": "sagittiform",
+   "head": "beak",
+   "tail": "forked",
+   "socket": "slim",
+   "role": "needle_ambush"
+  },
+  "ARCH_23": {
+   "body": "sagittiform",
+   "head": "beak",
+   "tail": "rounded",
+   "socket": "slim",
+   "role": "gar_ambush",
+   "transform": {
+    "head_s": 0.95
+   }
+  },
+  "ARCH_24": {
+   "body": "sagittiform",
+   "head": "terminal",
+   "tail": "forked",
+   "socket": "slim",
+   "role": "torpedo_pike"
+  },
+  "ARCH_25": {
+   "body": "sagittiform",
+   "head": "superior",
+   "tail": "rounded",
+   "socket": "slim",
+   "role": "surface_dart"
+  },
+  "ARCH_26": {
+   "body": "globiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "round",
+   "role": "puffer_hover"
+  },
+  "ARCH_27": {
+   "body": "boxy",
+   "head": "terminal",
+   "tail": "truncate",
+   "socket": "round",
+   "role": "boxfish_hover",
+   "transform": {
+    "head_s": 0.8,
+    "sink": 0.12,
+    "tail_s": 0.55
+   }
+  },
+  "ARCH_28": {
+   "body": "globiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "round",
+   "role": "lump_clinger"
+  },
+  "ARCH_29": {
+   "body": "fusiform",
+   "head": "shark",
+   "tail": "lunate",
+   "socket": "medium",
+   "role": "pelagic_shark"
+  },
+  "ARCH_30": {
+   "body": "compressiform",
+   "head": "snout",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "reef_tweezer"
+  },
+  "ARCH_31": {
+   "body": "sagittiform",
+   "head": "snout",
+   "tail": "rounded",
+   "socket": "slim",
+   "role": "tube_snout_stalker",
+   "transform": {
+    "body_sx": 1.35,
+    "body_sy": 0.55,
+    "head_s": 0.9
+   }
+  },
+  "ARCH_32": {
+   "body": "mola",
+   "head": "none",
+   "tail": "none",
+   "socket": "round",
+   "role": "open_ocean_drifter"
+  },
+  "ARCH_33": {
+   "body": "sagittiform",
+   "head": "halfbeak",
+   "tail": "forked",
+   "socket": "slim",
+   "role": "halfbeak_skimmer"
+  },
+  "ARCH_34": {
+   "body": "globiform",
+   "head": "frogmouth",
+   "tail": "rounded",
+   "socket": "round",
+   "role": "lure_ambush",
+   "transform": {
+    "head_s": 0.72,
+    "sink": 0.22
+   }
+  },
+  "ARCH_35": {
+   "body": "fusiform",
+   "head": "terminal",
+   "tail": "fan",
+   "socket": "medium",
+   "role": "labyrinth_fancy",
+   "transform": {
+    "body_sy": 0.85,
+    "tail_s": 1.15,
+    "dorsal_pos": 0.4
+   }
+  },
+  "ARCH_36": {
+   "body": "sagittiform",
+   "head": "superior",
+   "tail": "rounded",
+   "socket": "slim",
+   "role": "arowana_jumper",
+   "transform": {
+    "body_sy": 1.1,
+    "dorsal_pos": 0.12,
+    "dorsal_w": 0.3
+   }
+  },
+  "ARCH_37": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "disc_cichlid",
+   "transform": {
+    "body_sx": 0.6,
+    "body_sy": 1.15,
+    "tail_s": 0.7,
+    "head_s": 0.85
+   }
+  },
+  "ARCH_38": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "deep",
+   "role": "tall_finned_cichlid",
+   "transform": {
+    "body_sx": 0.78,
+    "body_sy": 1.2
+   }
+  },
+  "ARCH_39": {
+   "body": "compressiform",
+   "head": "terminal",
+   "tail": "forked",
+   "socket": "deep",
+   "role": "steep_faced_jack",
+   "transform": {
+    "body_sy": 1.15,
+    "body_sx": 0.85,
+    "head_dy": 0.3,
+    "head_s": 0.75
+   }
+  },
+  "ARCH_40": {
+   "body": "ray_disc",
+   "head": "none",
+   "tail": "whip",
+   "socket": "flat",
+   "role": "ray_flyer",
+   "transform": {
+    "body_sy": 1.75,
+    "body_sx": 0.85,
+    "tail_s": 0.45
+   }
+  },
+  "ARCH_41": {
+   "body": "sagittiform",
+   "head": "snout",
+   "tail": "filament",
+   "socket": "slim",
+   "role": "filament_stalker",
+   "transform": {
+    "body_sx": 1.35,
+    "body_sy": 0.5,
+    "head_s": 0.85
+   }
+  },
+  "ARCH_42": {
+   "body": "boxy",
+   "head": "terminal",
+   "tail": "rounded",
+   "socket": "round",
+   "role": "horned_box",
+   "transform": {
+    "head_s": 0.8,
+    "sink": 0.12,
+    "tail_s": 0.55,
+    "horns": true
+   }
+  },
+  "ARCH_43": {
+   "body": "depressiform",
+   "head": "sawshark",
+   "tail": "forked",
+   "socket": "flat",
+   "role": "saw_sweeper",
+   "transform": {
+    "body_sy": 0.85
+   }
+  }
+ },
+ "species_catalog": [
+  [
+   "SP_001",
+   "Atlantic Bluefin Tuna",
+   "ARCH_01",
+   "finlets",
+   2.4,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#24345e",
+    "#e8ecf0",
+    "#18244a",
+    "#3a4a72"
+   ],
+   4
+  ],
+  [
+   "SP_002",
+   "Yellowfin Tuna",
+   "ARCH_01",
+   "finlets",
+   1.9,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#2e3e6a",
+    "#e6eaee",
+    "#1e2a52",
+    "#f0c81e"
+   ],
+   3
+  ],
+  [
+   "SP_003",
+   "Skipjack Tuna",
+   "ARCH_01",
+   "finlets",
+   1.1,
+   "striped",
+   "saltwater_pelagic",
+   [
+    "#2e3e66",
+    "#e4e8ec",
+    "#22305a",
+    "#40507a"
+   ],
+   2
+  ],
+  [
+   "SP_004",
+   "Albacore Tuna",
+   "ARCH_01",
+   "finlets",
+   1.3,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#34446e",
+    "#e8eaf0",
+    "#22305a",
+    "#9aa8c8"
+   ],
+   2
+  ],
+  [
+   "SP_005",
+   "Bigeye Tuna",
+   "ARCH_01",
+   "finlets",
+   1.8,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#2a3a64",
+    "#e4e8ee",
+    "#1c2850",
+    "#e8c43a"
+   ],
+   3
+  ],
+  [
+   "SP_006",
+   "Atlantic Bonito",
+   "ARCH_01",
+   "finlets",
+   0.9,
+   "striped",
+   "saltwater_pelagic",
+   [
+    "#3a4a6e",
+    "#e6e8ec",
+    "#1e2a4e",
+    "#56668a"
+   ],
+   1
+  ],
+  [
+   "SP_007",
+   "Wahoo",
+   "ARCH_24",
+   "finlets",
+   1.7,
+   "barred",
+   "saltwater_pelagic",
+   [
+    "#2e4a7a",
+    "#e2e8f0",
+    "#1c2e5a",
+    "#3a587e"
+   ],
+   3
+  ],
+  [
+   "SP_008",
+   "King Mackerel",
+   "ARCH_01",
+   "finlets",
+   1.5,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#3a6a7a",
+    "#eceef0",
+    "#1e3242",
+    "#4a7280"
+   ],
+   2
+  ],
+  [
+   "SP_009",
+   "Spanish Mackerel",
+   "ARCH_01",
+   "finlets",
+   0.9,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#3a6a7a",
+    "#eceef0",
+    "#1e3242",
+    "#4a7280"
+   ],
+   1
+  ],
+  [
+   "SP_010",
+   "Atlantic Mackerel",
+   "ARCH_01",
+   "finlets",
+   0.5,
+   "barred",
+   "saltwater_pelagic",
+   [
+    "#3a6a7a",
+    "#eceef0",
+    "#1e3242",
+    "#4a7280"
+   ],
+   0
+  ],
+  [
+   "SP_011",
+   "Great White Shark",
+   "ARCH_29",
+   "soft_single",
+   2.8,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#7a8794",
+    "#f2f2f0",
+    "#55616e",
+    "#6c7884"
+   ],
+   4
+  ],
+  [
+   "SP_012",
+   "Shortfin Mako Shark",
+   "ARCH_29",
+   "soft_single",
+   2.3,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#3a5a8a",
+    "#f0f2f4",
+    "#2a3e6a",
+    "#3a5a8a"
+   ],
+   3
+  ],
+  [
+   "SP_013",
+   "Porbeagle Shark",
+   "ARCH_29",
+   "soft_single",
+   2.0,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#5a6a7a",
+    "#eef0f0",
+    "#3e4a58",
+    "#5a6a7a"
+   ],
+   3
+  ],
+  [
+   "SP_014",
+   "Opah (Moonfish)",
+   "ARCH_11",
+   "sail_long",
+   1.5,
+   "spotted",
+   "saltwater_deep",
+   [
+    "#c84a5a",
+    "#e88a8a",
+    "#f2f2f2",
+    "#e23a3a"
+   ],
+   2
+  ],
+  [
+   "SP_015",
+   "Yellowtail Amberjack",
+   "ARCH_01",
+   "spiny_double",
+   1.4,
+   "striped",
+   "saltwater_coastal",
+   [
+    "#8a9a7a",
+    "#ece8d8",
+    "#d8b43a",
+    "#d8b43a"
+   ],
+   2
+  ],
+  [
+   "SP_016",
+   "Greater Amberjack",
+   "ARCH_01",
+   "spiny_double",
+   1.6,
+   "countershaded",
+   "saltwater_reef",
+   [
+    "#8a9a7a",
+    "#ece8d8",
+    "#d8b43a",
+    "#d8b43a"
+   ],
+   2
+  ],
+  [
+   "SP_017",
+   "Giant Trevally",
+   "ARCH_01",
+   "spiny_double",
+   1.5,
+   "solid",
+   "saltwater_reef",
+   [
+    "#8a98a8",
+    "#eceef0",
+    "#3a4a5a",
+    "#8aa0b8"
+   ],
+   2
+  ],
+  [
+   "SP_018",
+   "Bluefin Trevally",
+   "ARCH_01",
+   "spiny_double",
+   1.0,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#8a98a8",
+    "#eceef0",
+    "#3a4a5a",
+    "#8aa0b8"
+   ],
+   1
+  ],
+  [
+   "SP_019",
+   "Crevalle Jack",
+   "ARCH_01",
+   "spiny_double",
+   1.1,
+   "countershaded",
+   "saltwater_coastal",
+   [
+    "#8a9a8a",
+    "#e8e4c8",
+    "#3a4a3a",
+    "#d8b43a"
+   ],
+   2
+  ],
+  [
+   "SP_020",
+   "Pompano",
+   "ARCH_01",
+   "spiny_double",
+   0.7,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#b8c0c8",
+    "#e8d48a",
+    "#8a98a8",
+    "#e8c43a"
+   ],
+   1
+  ],
+  [
+   "SP_021",
+   "Atlantic Salmon",
+   "ARCH_02",
+   "adipose",
+   1.2,
+   "spotted",
+   "anadromous",
+   [
+    "#8a9aa8",
+    "#eef0f0",
+    "#22262e",
+    "#7a8692"
+   ],
+   2
+  ],
+  [
+   "SP_022",
+   "Chinook Salmon",
+   "ARCH_02",
+   "adipose",
+   1.4,
+   "spotted",
+   "anadromous",
+   [
+    "#6a7a8a",
+    "#eeeeea",
+    "#22262e",
+    "#6a7480"
+   ],
+   2
+  ],
+  [
+   "SP_023",
+   "Sockeye Salmon",
+   "ARCH_02",
+   "adipose",
+   1.0,
+   "solid",
+   "anadromous",
+   [
+    "#d83a2a",
+    "#c83a2a",
+    "#3a5a3a",
+    "#3a6a3a"
+   ],
+   1
+  ],
+  [
+   "SP_024",
+   "Pink Salmon",
+   "ARCH_02",
+   "adipose",
+   0.8,
+   "spotted",
+   "anadromous",
+   [
+    "#7a8a9a",
+    "#eae6e8",
+    "#2a2e36",
+    "#7a8090"
+   ],
+   1
+  ],
+  [
+   "SP_025",
+   "Chum Salmon",
+   "ARCH_02",
+   "adipose",
+   1.1,
+   "barred",
+   "anadromous",
+   [
+    "#6a7a5a",
+    "#e6e2d0",
+    "#8a3a5a",
+    "#5a6a4a"
+   ],
+   2
+  ],
+  [
+   "SP_026",
+   "Arctic Char",
+   "ARCH_02",
+   "adipose",
+   0.9,
+   "spotted",
+   "freshwater_cold",
+   [
+    "#5a6a5a",
+    "#e8743a",
+    "#e8d8c8",
+    "#e8743a"
+   ],
+   1
+  ],
+  [
+   "SP_027",
+   "Lake Trout",
+   "ARCH_02",
+   "adipose",
+   1.2,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#5a6a6a",
+    "#e8e4d8",
+    "#e8e4d0",
+    "#d86a3a"
+   ],
+   2
+  ],
+  [
+   "SP_028",
+   "Arctic Grayling",
+   "ARCH_02",
+   "sail_long",
+   0.6,
+   "spotted",
+   "freshwater_river",
+   [
+    "#7a7a8a",
+    "#e4e2e4",
+    "#3a3a4a",
+    "#a86a9a"
+   ],
+   1
+  ],
+  [
+   "SP_029",
+   "Mountain Whitefish",
+   "ARCH_02",
+   "adipose",
+   0.5,
+   "solid",
+   "freshwater_river",
+   [
+    "#a8aeb4",
+    "#f0f0f0",
+    "#6a7078",
+    "#a0a8b0"
+   ],
+   0
+  ],
+  [
+   "SP_030",
+   "Atlantic Herring",
+   "ARCH_02",
+   "soft_single",
+   0.35,
+   "iridescent",
+   "saltwater_pelagic",
+   [
+    "#5a7a9a",
+    "#f0f2f4",
+    "#3a5a7a",
+    "#8aa0b8"
+   ],
+   0
+  ],
+  [
+   "SP_031",
+   "Pacific Sardine",
+   "ARCH_02",
+   "soft_single",
+   0.3,
+   "spotted",
+   "saltwater_pelagic",
+   [
+    "#4a6a8a",
+    "#eef0f2",
+    "#1e2e44",
+    "#7a90a8"
+   ],
+   0
+  ],
+  [
+   "SP_032",
+   "European Anchovy",
+   "ARCH_02",
+   "soft_single",
+   0.2,
+   "striped",
+   "saltwater_coastal",
+   [
+    "#7a9aa8",
+    "#e8eef0",
+    "#c8d4dc",
+    "#8aa4b0"
+   ],
+   0
+  ],
+  [
+   "SP_033",
+   "American Shad",
+   "ARCH_02",
+   "soft_single",
+   0.6,
+   "spotted",
+   "anadromous",
+   [
+    "#6a8a9a",
+    "#eef0f0",
+    "#2a3a4a",
+    "#8aa0b0"
+   ],
+   1
+  ],
+  [
+   "SP_034",
+   "Alewife",
+   "ARCH_02",
+   "soft_single",
+   0.35,
+   "iridescent",
+   "anadromous",
+   [
+    "#6a8090",
+    "#eceef0",
+    "#3a4a5a",
+    "#8a9aa8"
+   ],
+   0
+  ],
+  [
+   "SP_035",
+   "Atlantic Menhaden",
+   "ARCH_02",
+   "soft_single",
+   0.4,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#6a7a7a",
+    "#ece8c8",
+    "#2a2e2e",
+    "#c8b46a"
+   ],
+   0
+  ],
+  [
+   "SP_036",
+   "Striped Bass",
+   "ARCH_02",
+   "spiny_double",
+   1.3,
+   "striped",
+   "anadromous",
+   [
+    "#8a98a4",
+    "#f0f0ee",
+    "#2a2e3a",
+    "#8a9298"
+   ],
+   2
+  ],
+  [
+   "SP_037",
+   "White Bass",
+   "ARCH_02",
+   "spiny_double",
+   0.6,
+   "striped",
+   "freshwater_lake",
+   [
+    "#a8b0b8",
+    "#f0f0f0",
+    "#4a525a",
+    "#a0a8b0"
+   ],
+   1
+  ],
+  [
+   "SP_038",
+   "Hybrid Wiper",
+   "ARCH_02",
+   "spiny_double",
+   0.9,
+   "striped",
+   "freshwater_lake",
+   [
+    "#9aa4ac",
+    "#f0f0ee",
+    "#2a2e36",
+    "#9aa0a8"
+   ],
+   1
+  ],
+  [
+   "SP_039",
+   "Red Snapper",
+   "ARCH_02",
+   "spiny_double",
+   1.0,
+   "solid",
+   "saltwater_reef",
+   [
+    "#d84a4a",
+    "#f2a8a0",
+    "#b83a3a",
+    "#d84a4a"
+   ],
+   1
+  ],
+  [
+   "SP_040",
+   "Yellowtail Snapper",
+   "ARCH_02",
+   "spiny_double",
+   0.8,
+   "striped",
+   "saltwater_reef",
+   [
+    "#a8a8c0",
+    "#f0e8e8",
+    "#f0c81e",
+    "#f0c81e"
+   ],
+   1
+  ],
+  [
+   "SP_041",
+   "Mutton Snapper",
+   "ARCH_02",
+   "spiny_double",
+   0.95,
+   "barred",
+   "saltwater_reef",
+   [
+    "#8a8a6a",
+    "#e8c8b8",
+    "#c84a3a",
+    "#d87a5a"
+   ],
+   1
+  ],
+  [
+   "SP_042",
+   "Mangrove Snapper",
+   "ARCH_02",
+   "spiny_double",
+   0.7,
+   "solid",
+   "brackish",
+   [
+    "#8a5a4a",
+    "#c8988a",
+    "#5a3a2e",
+    "#a86a5a"
+   ],
+   1
+  ],
+  [
+   "SP_043",
+   "Bluefish",
+   "ARCH_02",
+   "spiny_double",
+   1.1,
+   "countershaded",
+   "saltwater_coastal",
+   [
+    "#3a6a8a",
+    "#e8eef0",
+    "#2a4a6a",
+    "#5a8aa8"
+   ],
+   2
+  ],
+  [
+   "SP_044",
+   "Cobia",
+   "ARCH_02",
+   "spiny_double",
+   1.6,
+   "striped",
+   "saltwater_coastal",
+   [
+    "#5a4a3a",
+    "#e8e0d0",
+    "#2a221a",
+    "#3a3028"
+   ],
+   2
+  ],
+  [
+   "SP_045",
+   "Bonefish",
+   "ARCH_02",
+   "soft_single",
+   0.85,
+   "iridescent",
+   "saltwater_flats",
+   [
+    "#b8c4cc",
+    "#f2f4f4",
+    "#7a8a94",
+    "#a8b8c0"
+   ],
+   1
+  ],
+  [
+   "SP_046",
+   "Milkfish",
+   "ARCH_02",
+   "soft_single",
+   1.1,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#9ab0bc",
+    "#f0f2f2",
+    "#6a7a84",
+    "#9ab0bc"
+   ],
+   2
+  ],
+  [
+   "SP_047",
+   "Ladyfish",
+   "ARCH_02",
+   "soft_single",
+   0.75,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#a8b8c4",
+    "#f2f4f4",
+    "#7a8a98",
+    "#b8c8d0"
+   ],
+   1
+  ],
+  [
+   "SP_048",
+   "Common Dace",
+   "ARCH_02",
+   "soft_single",
+   0.3,
+   "solid",
+   "freshwater_river",
+   [
+    "#8a9aa0",
+    "#eaeceb",
+    "#4a5a60",
+    "#a8b0b0"
+   ],
+   0
+  ],
+  [
+   "SP_049",
+   "European Chub",
+   "ARCH_02",
+   "soft_single",
+   0.55,
+   "solid",
+   "freshwater_river",
+   [
+    "#7a8a8a",
+    "#e8e8e0",
+    "#3a4444",
+    "#c87a4a"
+   ],
+   1
+  ],
+  [
+   "SP_050",
+   "Ide (Orfe)",
+   "ARCH_02",
+   "soft_single",
+   0.6,
+   "solid",
+   "freshwater_river",
+   [
+    "#d8743a",
+    "#f0c08a",
+    "#a84a2a",
+    "#e85a2a"
+   ],
+   1
+  ],
+  [
+   "SP_051",
+   "Rudd",
+   "ARCH_02",
+   "soft_single",
+   0.4,
+   "iridescent",
+   "freshwater_pond",
+   [
+    "#8a9a6a",
+    "#e8e0b0",
+    "#5a6a3a",
+    "#e83a2a"
+   ],
+   0
+  ],
+  [
+   "SP_052",
+   "Roach",
+   "ARCH_02",
+   "soft_single",
+   0.35,
+   "iridescent",
+   "freshwater_pond",
+   [
+    "#7a8a9a",
+    "#eae8e8",
+    "#4a5a6a",
+    "#e8643a"
+   ],
+   0
+  ],
+  [
+   "SP_053",
+   "Asp",
+   "ARCH_02",
+   "soft_single",
+   0.8,
+   "countershaded",
+   "freshwater_river",
+   [
+    "#6a7a8a",
+    "#ecece8",
+    "#3a4a5a",
+    "#8a6a6a"
+   ],
+   1
+  ],
+  [
+   "SP_054",
+   "Fallfish",
+   "ARCH_02",
+   "soft_single",
+   0.45,
+   "iridescent",
+   "freshwater_river",
+   [
+    "#9aa8b0",
+    "#eef0f0",
+    "#5a6a72",
+    "#a8b4b8"
+   ],
+   0
+  ],
+  [
+   "SP_055",
+   "Creek Chub",
+   "ARCH_02",
+   "soft_single",
+   0.25,
+   "striped",
+   "freshwater_stream",
+   [
+    "#7a8a8a",
+    "#e8e8e0",
+    "#3a4444",
+    "#c87a4a"
+   ],
+   0
+  ],
+  [
+   "SP_056",
+   "Rainbow Trout",
+   "ARCH_03",
+   "adipose",
+   0.8,
+   "spotted",
+   "freshwater_river",
+   [
+    "#7c8a6a",
+    "#e9e2d0",
+    "#2a2a22",
+    "#9c8f78"
+   ],
+   1
+  ],
+  [
+   "SP_057",
+   "Brown Trout",
+   "ARCH_03",
+   "adipose",
+   0.85,
+   "spotted",
+   "freshwater_river",
+   [
+    "#a8843a",
+    "#f0dca0",
+    "#3a2414",
+    "#c8a44a"
+   ],
+   1
+  ],
+  [
+   "SP_058",
+   "Brook Trout",
+   "ARCH_03",
+   "adipose",
+   0.55,
+   "marbled",
+   "freshwater_stream",
+   [
+    "#4e5a3a",
+    "#e8873a",
+    "#c9b45a",
+    "#d9643a"
+   ],
+   1
+  ],
+  [
+   "SP_059",
+   "Cutthroat Trout",
+   "ARCH_03",
+   "adipose",
+   0.75,
+   "spotted",
+   "freshwater_river",
+   [
+    "#8a8a5a",
+    "#e8d8b0",
+    "#2a2a1a",
+    "#b8743a"
+   ],
+   1
+  ],
+  [
+   "SP_060",
+   "Golden Trout",
+   "ARCH_03",
+   "adipose",
+   0.45,
+   "barred",
+   "freshwater_alpine",
+   [
+    "#d8a83a",
+    "#e8543a",
+    "#5a5a3a",
+    "#e8743a"
+   ],
+   3
+  ],
+  [
+   "SP_061",
+   "Bull Trout",
+   "ARCH_03",
+   "adipose",
+   0.95,
+   "spotted",
+   "freshwater_river",
+   [
+    "#6a7a6a",
+    "#e8e0d0",
+    "#e8a8a8",
+    "#e0e0d8"
+   ],
+   1
+  ],
+  [
+   "SP_062",
+   "Tiger Trout",
+   "ARCH_03",
+   "adipose",
+   0.75,
+   "marbled",
+   "freshwater_river",
+   [
+    "#8a7a3a",
+    "#e8d8a0",
+    "#3a2e14",
+    "#c8843a"
+   ],
+   1
+  ],
+  [
+   "SP_063",
+   "Largemouth Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.85,
+   "striped",
+   "freshwater_lake",
+   [
+    "#6f8a3e",
+    "#e6e3c6",
+    "#2e3a1c",
+    "#7e8f4a"
+   ],
+   1
+  ],
+  [
+   "SP_064",
+   "Smallmouth Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.75,
+   "barred",
+   "freshwater_river",
+   [
+    "#8a7a3a",
+    "#e8e0c0",
+    "#4a3a1a",
+    "#8a7a3a"
+   ],
+   1
+  ],
+  [
+   "SP_065",
+   "Spotted Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.7,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#7a8a4a",
+    "#e6e4c8",
+    "#2a3014",
+    "#7a8a4a"
+   ],
+   1
+  ],
+  [
+   "SP_066",
+   "Guadalupe Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.5,
+   "barred",
+   "freshwater_river",
+   [
+    "#7a8a4a",
+    "#e6e4c8",
+    "#3a4014",
+    "#7a8a4a"
+   ],
+   0
+  ],
+  [
+   "SP_067",
+   "Peacock Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.9,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#c8b43a",
+    "#e8d88a",
+    "#1e2214",
+    "#e84a2a"
+   ],
+   1
+  ],
+  [
+   "SP_068",
+   "Walleye",
+   "ARCH_03",
+   "spiny_double",
+   0.9,
+   "marbled",
+   "freshwater_lake",
+   [
+    "#a89a4e",
+    "#ecead4",
+    "#4a4428",
+    "#9a8a46"
+   ],
+   1
+  ],
+  [
+   "SP_069",
+   "Sauger",
+   "ARCH_03",
+   "spiny_double",
+   0.65,
+   "spotted",
+   "freshwater_river",
+   [
+    "#9a8a5a",
+    "#e8e2d0",
+    "#3a3424",
+    "#9a8a5a"
+   ],
+   1
+  ],
+  [
+   "SP_070",
+   "Zander",
+   "ARCH_03",
+   "spiny_double",
+   1.0,
+   "barred",
+   "freshwater_river",
+   [
+    "#8a9a8a",
+    "#eceae0",
+    "#3a4a3a",
+    "#9aa49a"
+   ],
+   1
+  ],
+  [
+   "SP_071",
+   "Yellow Perch",
+   "ARCH_03",
+   "spiny_double",
+   0.4,
+   "barred",
+   "freshwater_lake",
+   [
+    "#d8b43a",
+    "#efe6c4",
+    "#3a3a1e",
+    "#e07a2e"
+   ],
+   0
+  ],
+  [
+   "SP_072",
+   "European Perch",
+   "ARCH_03",
+   "spiny_double",
+   0.5,
+   "barred",
+   "freshwater_pond",
+   [
+    "#8a9a4a",
+    "#ece8c4",
+    "#2a3014",
+    "#e05a2a"
+   ],
+   0
+  ],
+  [
+   "SP_073",
+   "Ruffe",
+   "ARCH_03",
+   "spiny_double",
+   0.25,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#9a8a5a",
+    "#e8e0c0",
+    "#3a3020",
+    "#9a8a5a"
+   ],
+   0
+  ],
+  [
+   "SP_074",
+   "Red Drum (Redfish)",
+   "ARCH_03",
+   "spiny_double",
+   1.15,
+   "solid",
+   "saltwater_coastal",
+   [
+    "#c8743a",
+    "#f0d8b8",
+    "#1e1a14",
+    "#c8743a"
+   ],
+   2
+  ],
+  [
+   "SP_075",
+   "Black Drum",
+   "ARCH_03",
+   "spiny_double",
+   1.25,
+   "barred",
+   "saltwater_coastal",
+   [
+    "#5a5a5a",
+    "#c8c8c0",
+    "#2a2a2a",
+    "#3a3a3a"
+   ],
+   2
+  ],
+  [
+   "SP_076",
+   "Spotted Seatrout",
+   "ARCH_03",
+   "spiny_double",
+   0.75,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#8a9aa4",
+    "#eeeeec",
+    "#2a2e36",
+    "#d8c47a"
+   ],
+   1
+  ],
+  [
+   "SP_077",
+   "Weakfish",
+   "ARCH_03",
+   "spiny_double",
+   0.8,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#7a8a7a",
+    "#eeeee4",
+    "#4a5a3a",
+    "#d8b43a"
+   ],
+   1
+  ],
+  [
+   "SP_078",
+   "Atlantic Croaker",
+   "ARCH_03",
+   "spiny_double",
+   0.45,
+   "barred",
+   "saltwater_coastal",
+   [
+    "#a8987a",
+    "#f0e8d0",
+    "#6a5a3a",
+    "#d8b46a"
+   ],
+   0
+  ],
+  [
+   "SP_079",
+   "Red Grouper",
+   "ARCH_03",
+   "spiny_double",
+   1.1,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#a8443a",
+    "#d8988a",
+    "#e8d8c8",
+    "#8a3a3a"
+   ],
+   2
+  ],
+  [
+   "SP_080",
+   "Gag Grouper",
+   "ARCH_03",
+   "spiny_double",
+   1.3,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#6a6a6a",
+    "#b8b8b4",
+    "#3a3a3a",
+    "#5a6a7a"
+   ],
+   2
+  ],
+  [
+   "SP_081",
+   "Goliath Grouper",
+   "ARCH_03",
+   "spiny_double",
+   2.4,
+   "barred",
+   "saltwater_reef",
+   [
+    "#7a6a4a",
+    "#b8a884",
+    "#3a2e1e",
+    "#6a5a3a"
+   ],
+   4
+  ],
+  [
+   "SP_082",
+   "Nassau Grouper",
+   "ARCH_03",
+   "spiny_double",
+   1.0,
+   "barred",
+   "saltwater_reef",
+   [
+    "#a8907a",
+    "#e8dcc8",
+    "#4a3a2a",
+    "#a8907a"
+   ],
+   1
+  ],
+  [
+   "SP_083",
+   "Coral Trout",
+   "ARCH_03",
+   "spiny_double",
+   0.9,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#d84a3a",
+    "#e87a6a",
+    "#3a7ad8",
+    "#c83a2a"
+   ],
+   2
+  ],
+  [
+   "SP_084",
+   "Black Sea Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.65,
+   "barred",
+   "saltwater_reef",
+   [
+    "#3a3a40",
+    "#6a6a70",
+    "#c8c8d0",
+    "#3a3a48"
+   ],
+   1
+  ],
+  [
+   "SP_085",
+   "Kelp Bass",
+   "ARCH_03",
+   "spiny_double",
+   0.6,
+   "spotted",
+   "saltwater_kelp",
+   [
+    "#6a6a4a",
+    "#c8c4a8",
+    "#d8d4b0",
+    "#6a6a4a"
+   ],
+   1
+  ],
+  [
+   "SP_086",
+   "Common Snook",
+   "ARCH_03",
+   "spiny_double",
+   1.1,
+   "striped",
+   "brackish",
+   [
+    "#b8b49a",
+    "#f0f0e8",
+    "#1e1e1a",
+    "#d8c43a"
+   ],
+   2
+  ],
+  [
+   "SP_087",
+   "Barramundi",
+   "ARCH_03",
+   "spiny_double",
+   1.3,
+   "solid",
+   "brackish",
+   [
+    "#9aa4a8",
+    "#eeeeee",
+    "#5a6468",
+    "#a8a4a0"
+   ],
+   2
+  ],
+  [
+   "SP_088",
+   "Nile Perch",
+   "ARCH_03",
+   "spiny_double",
+   1.8,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#a8a89a",
+    "#eeeee4",
+    "#6a6a5a",
+    "#8a8a7a"
+   ],
+   3
+  ],
+  [
+   "SP_089",
+   "Murray Cod",
+   "ARCH_03",
+   "spiny_double",
+   1.5,
+   "marbled",
+   "freshwater_river",
+   [
+    "#6a7a3a",
+    "#e8e4c8",
+    "#2a3a14",
+    "#6a7a3a"
+   ],
+   2
+  ],
+  [
+   "SP_090",
+   "Tautog (Blackfish)",
+   "ARCH_03",
+   "spiny_double",
+   0.75,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#3a3a32",
+    "#6a6a5e",
+    "#1e1e1a",
+    "#3a3a32"
+   ],
+   1
+  ],
+  [
+   "SP_091",
+   "California Sheephead",
+   "ARCH_03",
+   "spiny_double",
+   0.85,
+   "barred",
+   "saltwater_kelp",
+   [
+    "#2a2a2a",
+    "#e8e0d8",
+    "#d8443a",
+    "#2a2a2a"
+   ],
+   1
+  ],
+  [
+   "SP_092",
+   "Humphead Wrasse",
+   "ARCH_03",
+   "spiny_double",
+   1.7,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#3a8a7a",
+    "#6ab0a0",
+    "#1e5a8a",
+    "#3a8a7a"
+   ],
+   3
+  ],
+  [
+   "SP_093",
+   "Stoplight Parrotfish",
+   "ARCH_03",
+   "soft_single",
+   0.65,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#3a8a5a",
+    "#e8743a",
+    "#e8d43a",
+    "#e85a3a"
+   ],
+   1
+  ],
+  [
+   "SP_094",
+   "Rainbow Parrotfish",
+   "ARCH_03",
+   "soft_single",
+   0.95,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#e8743a",
+    "#3ab86a",
+    "#3a6ad8",
+    "#3ab86a"
+   ],
+   1
+  ],
+  [
+   "SP_095",
+   "Nile Tilapia",
+   "ARCH_03",
+   "spiny_double",
+   0.55,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#7a8a8a",
+    "#d8dcd8",
+    "#3a4a4a",
+    "#c84a4a"
+   ],
+   1
+  ],
+  [
+   "SP_096",
+   "Atlantic Tarpon",
+   "ARCH_04",
+   "soft_single",
+   1.8,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#a8b8c4",
+    "#f2f4f4",
+    "#6a7a88",
+    "#8a9aa8"
+   ],
+   3
+  ],
+  [
+   "SP_097",
+   "Mahi-Mahi (Dolphinfish)",
+   "ARCH_02",
+   "sail_long",
+   1.4,
+   "iridescent",
+   "saltwater_pelagic",
+   [
+    "#2e9a6a",
+    "#e8d43a",
+    "#1e5aa8",
+    "#3a78c8"
+   ],
+   2
+  ],
+  [
+   "SP_098",
+   "Banded Archerfish",
+   "ARCH_04",
+   "soft_single",
+   0.3,
+   "barred",
+   "brackish",
+   [
+    "#c8c8b8",
+    "#f0f0e8",
+    "#1e1e1a",
+    "#d8c86a"
+   ],
+   0
+  ],
+  [
+   "SP_099",
+   "Silver Arowana",
+   "ARCH_36",
+   "continuous",
+   1.1,
+   "iridescent",
+   "freshwater_tropical",
+   [
+    "#c8c8b0",
+    "#e8e8dc",
+    "#a8a890",
+    "#d8c86a"
+   ],
+   2
+  ],
+  [
+   "SP_100",
+   "Asian Arowana",
+   "ARCH_36",
+   "continuous",
+   0.95,
+   "iridescent",
+   "freshwater_tropical",
+   [
+    "#c8c8b0",
+    "#e8e8dc",
+    "#a8a890",
+    "#d8c86a"
+   ],
+   3
+  ],
+  [
+   "SP_101",
+   "Goldeye",
+   "ARCH_04",
+   "soft_single",
+   0.45,
+   "iridescent",
+   "freshwater_river",
+   [
+    "#a8b0b8",
+    "#f0f0f0",
+    "#6a727a",
+    "#e8d43a"
+   ],
+   0
+  ],
+  [
+   "SP_102",
+   "Mooneye",
+   "ARCH_04",
+   "soft_single",
+   0.4,
+   "iridescent",
+   "freshwater_lake",
+   [
+    "#a8b4bc",
+    "#f0f2f2",
+    "#6a7680",
+    "#b8c4cc"
+   ],
+   0
+  ],
+  [
+   "SP_103",
+   "Atlantic Flying Fish",
+   "ARCH_04",
+   "soft_single",
+   0.35,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#2e4e8a",
+    "#e8ecf0",
+    "#1e2e5a",
+    "#6a8ab8"
+   ],
+   0
+  ],
+  [
+   "SP_104",
+   "Zebra Danio",
+   "ARCH_04",
+   "soft_single",
+   0.12,
+   "striped",
+   "freshwater_stream",
+   [
+    "#d8c87a",
+    "#f0e8c0",
+    "#2a3a8a",
+    "#d8c87a"
+   ],
+   0
+  ],
+  [
+   "SP_105",
+   "Rosy Barb",
+   "ARCH_04",
+   "soft_single",
+   0.18,
+   "solid",
+   "freshwater_stream",
+   [
+    "#e8743a",
+    "#f0a87a",
+    "#1e1e1a",
+    "#e8543a"
+   ],
+   0
+  ],
+  [
+   "SP_106",
+   "Golden Shiner",
+   "ARCH_04",
+   "soft_single",
+   0.25,
+   "iridescent",
+   "freshwater_pond",
+   [
+    "#d8b43a",
+    "#f0e4b0",
+    "#a8843a",
+    "#e8843a"
+   ],
+   0
+  ],
+  [
+   "SP_107",
+   "Emerald Shiner",
+   "ARCH_04",
+   "soft_single",
+   0.15,
+   "iridescent",
+   "freshwater_lake",
+   [
+    "#5a9a7a",
+    "#e8f0e8",
+    "#3a7a5a",
+    "#8ab0a0"
+   ],
+   0
+  ],
+  [
+   "SP_108",
+   "Fathead Minnow",
+   "ARCH_04",
+   "soft_single",
+   0.12,
+   "solid",
+   "freshwater_pond",
+   [
+    "#6a6a5a",
+    "#c8c4b0",
+    "#2a2a22",
+    "#6a6a5a"
+   ],
+   0
+  ],
+  [
+   "SP_109",
+   "Mosquitofish",
+   "ARCH_04",
+   "soft_single",
+   0.1,
+   "solid",
+   "freshwater_pond",
+   [
+    "#8a8a7a",
+    "#d8d4c4",
+    "#3a3a32",
+    "#8a8a7a"
+   ],
+   0
+  ],
+  [
+   "SP_110",
+   "Guppy",
+   "ARCH_04",
+   "soft_single",
+   0.1,
+   "marbled",
+   "freshwater_tropical",
+   [
+    "#8a9aa8",
+    "#d8dcd8",
+    "#e8743a",
+    "#3a8ae8"
+   ],
+   0
+  ],
+  [
+   "SP_111",
+   "Channel Catfish",
+   "ARCH_05",
+   "adipose",
+   1.0,
+   "spotted",
+   "freshwater_river",
+   [
+    "#6f7a86",
+    "#e6e8ea",
+    "#2a2e34",
+    "#6a727c"
+   ],
+   1
+  ],
+  [
+   "SP_112",
+   "Blue Catfish",
+   "ARCH_05",
+   "adipose",
+   1.6,
+   "solid",
+   "freshwater_river",
+   [
+    "#5a6a8a",
+    "#e8eaee",
+    "#3a4a6a",
+    "#5a6a8a"
+   ],
+   2
+  ],
+  [
+   "SP_113",
+   "White Catfish",
+   "ARCH_05",
+   "adipose",
+   0.75,
+   "solid",
+   "freshwater_river",
+   [
+    "#8a9098",
+    "#eeeeee",
+    "#5a6068",
+    "#8a9098"
+   ],
+   1
+  ],
+  [
+   "SP_114",
+   "Wels Catfish",
+   "ARCH_05",
+   "soft_single",
+   2.5,
+   "marbled",
+   "freshwater_river",
+   [
+    "#4a4a3a",
+    "#b8b4a0",
+    "#2a2a1e",
+    "#4a4a3a"
+   ],
+   3
+  ],
+  [
+   "SP_115",
+   "Redtail Catfish",
+   "ARCH_05",
+   "adipose",
+   1.4,
+   "countershaded",
+   "freshwater_tropical",
+   [
+    "#3a3a3a",
+    "#e8e4d8",
+    "#1e1e1e",
+    "#e83a1e"
+   ],
+   2
+  ],
+  [
+   "SP_116",
+   "Tiger Shovelnose Catfish",
+   "ARCH_05",
+   "adipose",
+   1.2,
+   "striped",
+   "freshwater_tropical",
+   [
+    "#a8a89a",
+    "#e8e8e0",
+    "#1e1e1a",
+    "#a8a89a"
+   ],
+   2
+  ],
+  [
+   "SP_117",
+   "Common Carp",
+   "ARCH_05",
+   "sail_long",
+   1.0,
+   "solid",
+   "freshwater_pond",
+   [
+    "#a8883a",
+    "#e8d8a4",
+    "#6a5222",
+    "#a8743a"
+   ],
+   1
+  ],
+  [
+   "SP_118",
+   "Mirror Carp",
+   "ARCH_05",
+   "sail_long",
+   1.05,
+   "spotted",
+   "freshwater_pond",
+   [
+    "#b8943a",
+    "#e8d8a4",
+    "#7a5a22",
+    "#a8743a"
+   ],
+   1
+  ],
+  [
+   "SP_119",
+   "Koi Carp",
+   "ARCH_05",
+   "sail_long",
+   0.85,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#f4f0e8",
+    "#f6f2ea",
+    "#e2531e",
+    "#f0e8dc"
+   ],
+   2
+  ],
+  [
+   "SP_120",
+   "Grass Carp",
+   "ARCH_05",
+   "soft_single",
+   1.2,
+   "solid",
+   "freshwater_river",
+   [
+    "#7a8a6a",
+    "#e0e0cc",
+    "#4a5a3a",
+    "#7a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_121",
+   "Silver Carp",
+   "ARCH_05",
+   "soft_single",
+   1.1,
+   "iridescent",
+   "freshwater_river",
+   [
+    "#a8b4bc",
+    "#eef0f2",
+    "#7a8890",
+    "#a8b4bc"
+   ],
+   2
+  ],
+  [
+   "SP_122",
+   "Crucian Carp",
+   "ARCH_05",
+   "sail_long",
+   0.45,
+   "solid",
+   "freshwater_pond",
+   [
+    "#b8943a",
+    "#e8d098",
+    "#8a6a2a",
+    "#b8843a"
+   ],
+   0
+  ],
+  [
+   "SP_123",
+   "Tench",
+   "ARCH_05",
+   "soft_single",
+   0.65,
+   "solid",
+   "freshwater_pond",
+   [
+    "#5a6a2a",
+    "#a8a84a",
+    "#3a4414",
+    "#4a5a22"
+   ],
+   1
+  ],
+  [
+   "SP_124",
+   "Common Barbel",
+   "ARCH_05",
+   "soft_single",
+   0.85,
+   "spotted",
+   "freshwater_river",
+   [
+    "#8a7a5a",
+    "#e0d4b4",
+    "#4a3a2a",
+    "#c8743a"
+   ],
+   1
+  ],
+  [
+   "SP_125",
+   "Common Bream",
+   "ARCH_05",
+   "soft_single",
+   0.7,
+   "solid",
+   "freshwater_lake",
+   [
+    "#a89a6a",
+    "#e8e0c4",
+    "#6a5a3a",
+    "#7a6a4a"
+   ],
+   1
+  ],
+  [
+   "SP_126",
+   "White Sucker",
+   "ARCH_05",
+   "soft_single",
+   0.55,
+   "solid",
+   "freshwater_river",
+   [
+    "#7a7a6a",
+    "#e8e4d8",
+    "#4a4a3a",
+    "#9a8a6a"
+   ],
+   1
+  ],
+  [
+   "SP_127",
+   "Smallmouth Buffalo",
+   "ARCH_05",
+   "sail_long",
+   0.95,
+   "solid",
+   "freshwater_river",
+   [
+    "#8a7a3a",
+    "#e8e0c0",
+    "#4a3a1a",
+    "#8a7a3a"
+   ],
+   1
+  ],
+  [
+   "SP_128",
+   "Freshwater Drum",
+   "ARCH_05",
+   "spiny_double",
+   0.85,
+   "iridescent",
+   "freshwater_lake",
+   [
+    "#a8acb0",
+    "#ececec",
+    "#6a7074",
+    "#a8acb0"
+   ],
+   1
+  ],
+  [
+   "SP_129",
+   "Lake Sturgeon",
+   "ARCH_05",
+   "soft_single",
+   2.0,
+   "solid",
+   "freshwater_lake",
+   [
+    "#6a6a6a",
+    "#d8d8d4",
+    "#3a3a3a",
+    "#5a5a5a"
+   ],
+   3
+  ],
+  [
+   "SP_130",
+   "White Sturgeon",
+   "ARCH_05",
+   "soft_single",
+   2.6,
+   "solid",
+   "anadromous",
+   [
+    "#6a6a6a",
+    "#d8d8d4",
+    "#3a3a3a",
+    "#5a5a5a"
+   ],
+   4
+  ],
+  [
+   "SP_131",
+   "Beluga Sturgeon",
+   "ARCH_05",
+   "soft_single",
+   3.0,
+   "solid",
+   "anadromous",
+   [
+    "#6a6a6a",
+    "#d8d8d4",
+    "#3a3a3a",
+    "#5a5a5a"
+   ],
+   4
+  ],
+  [
+   "SP_132",
+   "Sterlet",
+   "ARCH_05",
+   "soft_single",
+   0.8,
+   "solid",
+   "freshwater_river",
+   [
+    "#6a6a5a",
+    "#e8e4d4",
+    "#d8d4c4",
+    "#5a5a4a"
+   ],
+   1
+  ],
+  [
+   "SP_133",
+   "Paddlefish",
+   "ARCH_07",
+   "soft_single",
+   1.6,
+   "solid",
+   "freshwater_river",
+   [
+    "#6a7480",
+    "#e0e4e8",
+    "#4a525c",
+    "#6a7480"
+   ],
+   2
+  ],
+  [
+   "SP_134",
+   "Striped Mullet",
+   "ARCH_05",
+   "spiny_double",
+   0.6,
+   "striped",
+   "saltwater_coastal",
+   [
+    "#8a98a4",
+    "#eceeee",
+    "#4a5864",
+    "#8a98a4"
+   ],
+   1
+  ],
+  [
+   "SP_135",
+   "Sand Whiting",
+   "ARCH_05",
+   "spiny_double",
+   0.45,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#c8c0a8",
+    "#f0ece0",
+    "#9a8a6a",
+    "#d8c88a"
+   ],
+   0
+  ],
+  [
+   "SP_136",
+   "Flathead Catfish",
+   "ARCH_06",
+   "adipose",
+   1.4,
+   "marbled",
+   "freshwater_river",
+   [
+    "#8a7a3a",
+    "#e8dcb0",
+    "#4a3a1a",
+    "#8a7a3a"
+   ],
+   2
+  ],
+  [
+   "SP_137",
+   "Black Bullhead",
+   "ARCH_06",
+   "adipose",
+   0.4,
+   "solid",
+   "freshwater_pond",
+   [
+    "#4a4a3a",
+    "#d8d0a8",
+    "#2a2a1e",
+    "#4a4a3a"
+   ],
+   0
+  ],
+  [
+   "SP_138",
+   "Yellow Bullhead",
+   "ARCH_06",
+   "adipose",
+   0.4,
+   "solid",
+   "freshwater_pond",
+   [
+    "#4a4a3a",
+    "#d8d0a8",
+    "#2a2a1e",
+    "#4a4a3a"
+   ],
+   0
+  ],
+  [
+   "SP_139",
+   "Brown Bullhead",
+   "ARCH_06",
+   "adipose",
+   0.45,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#4a4a3a",
+    "#d8d0a8",
+    "#2a2a1e",
+    "#4a4a3a"
+   ],
+   0
+  ],
+  [
+   "SP_140",
+   "Common Pleco",
+   "ARCH_06",
+   "sail_long",
+   0.55,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#5a5a4a",
+    "#8a8a7a",
+    "#2a2a22",
+    "#5a5a4a"
+   ],
+   1
+  ],
+  [
+   "SP_141",
+   "Bristlenose Pleco",
+   "ARCH_06",
+   "sail_long",
+   0.2,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#5a5a4a",
+    "#8a8a7a",
+    "#2a2a22",
+    "#5a5a4a"
+   ],
+   0
+  ],
+  [
+   "SP_142",
+   "Zebra Pleco",
+   "ARCH_06",
+   "sail_long",
+   0.15,
+   "striped",
+   "freshwater_tropical",
+   [
+    "#5a5a4a",
+    "#8a8a7a",
+    "#2a2a22",
+    "#5a5a4a"
+   ],
+   0
+  ],
+  [
+   "SP_143",
+   "Bronze Corydoras",
+   "ARCH_06",
+   "adipose",
+   0.12,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#a88a5a",
+    "#e8d8b8",
+    "#3a2a1a",
+    "#a88a5a"
+   ],
+   0
+  ],
+  [
+   "SP_144",
+   "Panda Corydoras",
+   "ARCH_06",
+   "adipose",
+   0.1,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#a88a5a",
+    "#e8d8b8",
+    "#3a2a1a",
+    "#a88a5a"
+   ],
+   0
+  ],
+  [
+   "SP_145",
+   "Red Mullet (Goatfish)",
+   "ARCH_06",
+   "spiny_double",
+   0.4,
+   "striped",
+   "saltwater_reef",
+   [
+    "#8a98a4",
+    "#eceeee",
+    "#4a5864",
+    "#8a98a4"
+   ],
+   0
+  ],
+  [
+   "SP_146",
+   "Yellowtail Goatfish",
+   "ARCH_06",
+   "spiny_double",
+   0.45,
+   "striped",
+   "saltwater_reef",
+   [
+    "#e8c8b8",
+    "#f4ece4",
+    "#e85a3a",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_147",
+   "Southern Kingfish",
+   "ARCH_06",
+   "spiny_double",
+   0.45,
+   "barred",
+   "saltwater_coastal",
+   [
+    "#a8a89a",
+    "#eeeee8",
+    "#4a4a3e",
+    "#a8a89a"
+   ],
+   0
+  ],
+  [
+   "SP_148",
+   "Northern Hogsucker",
+   "ARCH_06",
+   "soft_single",
+   0.45,
+   "barred",
+   "freshwater_stream",
+   [
+    "#7a7a6a",
+    "#e8e4d8",
+    "#4a4a3a",
+    "#9a8a6a"
+   ],
+   0
+  ],
+  [
+   "SP_149",
+   "Chinese Algae Eater",
+   "ARCH_06",
+   "soft_single",
+   0.25,
+   "striped",
+   "freshwater_stream",
+   [
+    "#c8b88a",
+    "#ece4cc",
+    "#2a2a1e",
+    "#c8b88a"
+   ],
+   0
+  ],
+  [
+   "SP_150",
+   "Stone Loach",
+   "ARCH_06",
+   "soft_single",
+   0.18,
+   "marbled",
+   "freshwater_stream",
+   [
+    "#9a8a5a",
+    "#e0d8c0",
+    "#4a3a2a",
+    "#9a8a5a"
+   ],
+   0
+  ],
+  [
+   "SP_151",
+   "Swordfish",
+   "ARCH_07",
+   "sail_long",
+   2.5,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#4a4f66",
+    "#d8d8dc",
+    "#2a2e44",
+    "#3e4258"
+   ],
+   4
+  ],
+  [
+   "SP_152",
+   "Blue Marlin",
+   "ARCH_07",
+   "sail_long",
+   2.7,
+   "striped",
+   "saltwater_pelagic",
+   [
+    "#2a3a6a",
+    "#e8ecf0",
+    "#5a8ad8",
+    "#2a3a6a"
+   ],
+   4
+  ],
+  [
+   "SP_153",
+   "Black Marlin",
+   "ARCH_07",
+   "sail_long",
+   2.8,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#2a2e3e",
+    "#d8dce0",
+    "#1a1e2a",
+    "#2a2e3e"
+   ],
+   4
+  ],
+  [
+   "SP_154",
+   "Striped Marlin",
+   "ARCH_07",
+   "sail_long",
+   2.1,
+   "striped",
+   "saltwater_pelagic",
+   [
+    "#2e4a7a",
+    "#e4e8ee",
+    "#8ab0e8",
+    "#2e4a7a"
+   ],
+   3
+  ],
+  [
+   "SP_155",
+   "White Marlin",
+   "ARCH_07",
+   "sail_long",
+   1.8,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#3a5a8a",
+    "#eceef0",
+    "#2a4070",
+    "#3a5a8a"
+   ],
+   3
+  ],
+  [
+   "SP_156",
+   "Atlantic Sailfish",
+   "ARCH_07",
+   "sail_long",
+   2.0,
+   "spotted",
+   "saltwater_pelagic",
+   [
+    "#2a3a6a",
+    "#e8ecf0",
+    "#5a8ad8",
+    "#2a4aa8"
+   ],
+   3
+  ],
+  [
+   "SP_157",
+   "Indo-Pacific Sailfish",
+   "ARCH_07",
+   "sail_long",
+   2.2,
+   "spotted",
+   "saltwater_pelagic",
+   [
+    "#2a3a6a",
+    "#e8ecf0",
+    "#5a8ad8",
+    "#2a4aa8"
+   ],
+   3
+  ],
+  [
+   "SP_158",
+   "Longbill Spearfish",
+   "ARCH_07",
+   "sail_long",
+   1.6,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#2e406a",
+    "#e4e8ee",
+    "#1e2a52",
+    "#2e406a"
+   ],
+   2
+  ],
+  [
+   "SP_159",
+   "Atlantic Cod",
+   "ARCH_08",
+   "spiny_double",
+   1.3,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#8a8a5a",
+    "#ece8d4",
+    "#5a5a3a",
+    "#8a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_160",
+   "Pacific Cod",
+   "ARCH_08",
+   "spiny_double",
+   1.2,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#8a8a5a",
+    "#ece8d4",
+    "#5a5a3a",
+    "#8a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_161",
+   "Haddock",
+   "ARCH_08",
+   "spiny_double",
+   0.9,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#5a6068",
+    "#e8e8e8",
+    "#1e2228",
+    "#5a6068"
+   ],
+   1
+  ],
+  [
+   "SP_162",
+   "Alaska Pollock",
+   "ARCH_08",
+   "spiny_double",
+   0.85,
+   "marbled",
+   "saltwater_cold",
+   [
+    "#6a6a5a",
+    "#e8e8e0",
+    "#3a3a30",
+    "#6a6a5a"
+   ],
+   1
+  ],
+  [
+   "SP_163",
+   "Burbot",
+   "ARCH_08",
+   "continuous",
+   0.9,
+   "marbled",
+   "freshwater_cold",
+   [
+    "#6a6a3a",
+    "#d8d4a8",
+    "#2a2a14",
+    "#5a5a32"
+   ],
+   1
+  ],
+  [
+   "SP_164",
+   "Lingcod",
+   "ARCH_08",
+   "spiny_double",
+   1.35,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#8a8a5a",
+    "#ece8d4",
+    "#5a5a3a",
+    "#8a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_165",
+   "Cabezon",
+   "ARCH_08",
+   "spiny_double",
+   0.8,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#7a5a3a",
+    "#c8a888",
+    "#3a2a1a",
+    "#7a5a3a"
+   ],
+   1
+  ],
+  [
+   "SP_166",
+   "Oyster Toadfish",
+   "ARCH_08",
+   "spiny_double",
+   0.4,
+   "marbled",
+   "saltwater_coastal",
+   [
+    "#7a6a3a",
+    "#c8b888",
+    "#3a2e14",
+    "#7a6a3a"
+   ],
+   0
+  ],
+  [
+   "SP_167",
+   "Mottled Sculpin",
+   "ARCH_08",
+   "spiny_double",
+   0.18,
+   "barred",
+   "freshwater_stream",
+   [
+    "#7a6a4a",
+    "#c8b898",
+    "#3a2e1e",
+    "#7a6a4a"
+   ],
+   0
+  ],
+  [
+   "SP_168",
+   "Round Goby",
+   "ARCH_08",
+   "spiny_double",
+   0.22,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#8a8a7a",
+    "#d8d4c8",
+    "#2a2a22",
+    "#8a8a7a"
+   ],
+   0
+  ],
+  [
+   "SP_169",
+   "Bluegill",
+   "ARCH_09",
+   "spiny_double",
+   0.3,
+   "barred",
+   "freshwater_pond",
+   [
+    "#5a6e7a",
+    "#e3a34a",
+    "#2e3a52",
+    "#5c6a74"
+   ],
+   0
+  ],
+  [
+   "SP_170",
+   "Pumpkinseed Sunfish",
+   "ARCH_09",
+   "spiny_double",
+   0.28,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#7a8a5a",
+    "#e8a83a",
+    "#3a8ac8",
+    "#7a8a5a"
+   ],
+   0
+  ],
+  [
+   "SP_171",
+   "Redear Sunfish (Shellcracker)",
+   "ARCH_09",
+   "spiny_double",
+   0.35,
+   "barred",
+   "freshwater_pond",
+   [
+    "#7a8a6a",
+    "#e8c48a",
+    "#4a5a3a",
+    "#7a8a6a"
+   ],
+   0
+  ],
+  [
+   "SP_172",
+   "Green Sunfish",
+   "ARCH_09",
+   "spiny_double",
+   0.28,
+   "barred",
+   "freshwater_pond",
+   [
+    "#4a7a6a",
+    "#e8d88a",
+    "#3a8aa8",
+    "#4a7a6a"
+   ],
+   0
+  ],
+  [
+   "SP_173",
+   "Longear Sunfish",
+   "ARCH_09",
+   "spiny_double",
+   0.24,
+   "marbled",
+   "freshwater_stream",
+   [
+    "#c86a3a",
+    "#e8843a",
+    "#3a9ac8",
+    "#c86a3a"
+   ],
+   0
+  ],
+  [
+   "SP_174",
+   "Warmouth",
+   "ARCH_09",
+   "spiny_double",
+   0.32,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#7a6a4a",
+    "#d8c8a0",
+    "#3a2e1e",
+    "#7a6a4a"
+   ],
+   0
+  ],
+  [
+   "SP_175",
+   "Rock Bass",
+   "ARCH_09",
+   "spiny_double",
+   0.35,
+   "spotted",
+   "freshwater_river",
+   [
+    "#6a6a4a",
+    "#c8c4a8",
+    "#2a2a1e",
+    "#6a6a4a"
+   ],
+   0
+  ],
+  [
+   "SP_176",
+   "Black Crappie",
+   "ARCH_09",
+   "spiny_double",
+   0.4,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#8a9a8a",
+    "#e8ece4",
+    "#2a2e2a",
+    "#8a9a8a"
+   ],
+   0
+  ],
+  [
+   "SP_177",
+   "White Crappie",
+   "ARCH_09",
+   "spiny_double",
+   0.4,
+   "barred",
+   "freshwater_lake",
+   [
+    "#a8b4a8",
+    "#f0f2ee",
+    "#4a5a4a",
+    "#a8b4a8"
+   ],
+   0
+  ],
+  [
+   "SP_178",
+   "Sacramento Perch",
+   "ARCH_09",
+   "spiny_double",
+   0.45,
+   "barred",
+   "freshwater_lake",
+   [
+    "#8a8a7a",
+    "#e8e8e0",
+    "#3a3a32",
+    "#8a8a7a"
+   ],
+   0
+  ],
+  [
+   "SP_179",
+   "Sheepshead",
+   "ARCH_09",
+   "spiny_double",
+   0.75,
+   "barred",
+   "saltwater_coastal",
+   [
+    "#a8acb0",
+    "#ececec",
+    "#1e1e22",
+    "#6a6e72"
+   ],
+   1
+  ],
+  [
+   "SP_180",
+   "Scup (Porgy)",
+   "ARCH_09",
+   "spiny_double",
+   0.45,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#a8a8b0",
+    "#eeeeee",
+    "#5a8ac8",
+    "#a8a8b0"
+   ],
+   0
+  ],
+  [
+   "SP_181",
+   "Red Porgy",
+   "ARCH_09",
+   "spiny_double",
+   0.65,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#d88a8a",
+    "#f2d0c8",
+    "#5a8ad8",
+    "#d88a8a"
+   ],
+   1
+  ],
+  [
+   "SP_182",
+   "Yellowtail Damselfish",
+   "ARCH_09",
+   "spiny_double",
+   0.14,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#1e3a8a",
+    "#2a4aa8",
+    "#5ad8f0",
+    "#f0d81e"
+   ],
+   0
+  ],
+  [
+   "SP_183",
+   "Sergeant Major",
+   "ARCH_09",
+   "spiny_double",
+   0.2,
+   "barred",
+   "saltwater_reef",
+   [
+    "#c8d0b8",
+    "#ecece4",
+    "#1e1e1e",
+    "#c8d0b8"
+   ],
+   0
+  ],
+  [
+   "SP_184",
+   "Blue-Green Chromis",
+   "ARCH_09",
+   "spiny_double",
+   0.12,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#5ab8a8",
+    "#8ad8c8",
+    "#3a8ab8",
+    "#5ab8a8"
+   ],
+   0
+  ],
+  [
+   "SP_185",
+   "Ocellaris Clownfish",
+   "ARCH_09",
+   "spiny_double",
+   0.12,
+   "barred",
+   "saltwater_reef",
+   [
+    "#f07a1e",
+    "#f59a3e",
+    "#fdfdf6",
+    "#e86a14"
+   ],
+   1
+  ],
+  [
+   "SP_186",
+   "Maroon Clownfish",
+   "ARCH_09",
+   "spiny_double",
+   0.16,
+   "barred",
+   "saltwater_reef",
+   [
+    "#8a1e2a",
+    "#a82a3a",
+    "#f0e0c8",
+    "#8a1e2a"
+   ],
+   0
+  ],
+  [
+   "SP_187",
+   "Yellow Tang",
+   "ARCH_09",
+   "sail_long",
+   0.25,
+   "solid",
+   "saltwater_reef",
+   [
+    "#f4d21e",
+    "#f6dc3a",
+    "#e8c414",
+    "#f0cc1a"
+   ],
+   0
+  ],
+  [
+   "SP_188",
+   "Blue Hippo Tang",
+   "ARCH_09",
+   "sail_long",
+   0.35,
+   "striped",
+   "saltwater_reef",
+   [
+    "#2a5ad8",
+    "#3a6ae8",
+    "#1e1e3a",
+    "#f0d81e"
+   ],
+   0
+  ],
+  [
+   "SP_189",
+   "Convict Tang",
+   "ARCH_09",
+   "sail_long",
+   0.28,
+   "barred",
+   "saltwater_reef",
+   [
+    "#e8e8dc",
+    "#f2f2ec",
+    "#1e1e1e",
+    "#e8e8dc"
+   ],
+   0
+  ],
+  [
+   "SP_190",
+   "Queen Triggerfish",
+   "ARCH_09",
+   "spiny_double",
+   0.65,
+   "striped",
+   "saltwater_reef",
+   [
+    "#3a8ac8",
+    "#e8c83a",
+    "#5ad8f0",
+    "#3a8ac8"
+   ],
+   1
+  ],
+  [
+   "SP_191",
+   "Gray Triggerfish",
+   "ARCH_09",
+   "spiny_double",
+   0.55,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#7a7a72",
+    "#b8b8b0",
+    "#4a4a44",
+    "#7a7a72"
+   ],
+   1
+  ],
+  [
+   "SP_192",
+   "Picasso Triggerfish",
+   "ARCH_09",
+   "spiny_double",
+   0.3,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#e8e0c8",
+    "#f0ece0",
+    "#1e3a8a",
+    "#e8c83a"
+   ],
+   2
+  ],
+  [
+   "SP_193",
+   "Freshwater Angelfish",
+   "ARCH_38",
+   "streamer",
+   0.22,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#d8dadc",
+    "#eeeeee",
+    "#22242a",
+    "#c8cacc"
+   ],
+   0
+  ],
+  [
+   "SP_194",
+   "Altum Angelfish",
+   "ARCH_38",
+   "streamer",
+   0.28,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#d8d0b8",
+    "#ece8dc",
+    "#4a2e1e",
+    "#c84a3a"
+   ],
+   0
+  ],
+  [
+   "SP_195",
+   "Blue Discus",
+   "ARCH_37",
+   "continuous",
+   0.24,
+   "striped",
+   "freshwater_tropical",
+   [
+    "#3a6ad8",
+    "#5a8ae8",
+    "#e8743a",
+    "#3a5ab8"
+   ],
+   0
+  ],
+  [
+   "SP_196",
+   "Green Discus",
+   "ARCH_37",
+   "continuous",
+   0.24,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#5aa86a",
+    "#8ac88a",
+    "#c84a3a",
+    "#5aa86a"
+   ],
+   0
+  ],
+  [
+   "SP_197",
+   "Queen Angelfish",
+   "ARCH_10",
+   "sail_long",
+   0.5,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#3a8ab8",
+    "#e8d43a",
+    "#5ad8f0",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_198",
+   "French Angelfish",
+   "ARCH_10",
+   "sail_long",
+   0.45,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#2a2a2e",
+    "#3a3a3e",
+    "#e8c43a",
+    "#2a2a2e"
+   ],
+   0
+  ],
+  [
+   "SP_199",
+   "Emperor Angelfish",
+   "ARCH_10",
+   "sail_long",
+   0.45,
+   "striped",
+   "saltwater_reef",
+   [
+    "#2a4ab8",
+    "#e8d43a",
+    "#e8d43a",
+    "#e8843a"
+   ],
+   0
+  ],
+  [
+   "SP_200",
+   "Regal Angelfish",
+   "ARCH_10",
+   "sail_long",
+   0.3,
+   "barred",
+   "saltwater_reef",
+   [
+    "#e8a83a",
+    "#e8c43a",
+    "#3a5ad8",
+    "#e8843a"
+   ],
+   0
+  ],
+  [
+   "SP_201",
+   "Oscar Cichlid",
+   "ARCH_10",
+   "sail_long",
+   0.4,
+   "marbled",
+   "freshwater_tropical",
+   [
+    "#3a3a32",
+    "#5a5a4a",
+    "#e8743a",
+    "#3a3a32"
+   ],
+   0
+  ],
+  [
+   "SP_202",
+   "Green Severum",
+   "ARCH_10",
+   "sail_long",
+   0.28,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#a8b43a",
+    "#d8d86a",
+    "#3a4a1a",
+    "#c86a3a"
+   ],
+   0
+  ],
+  [
+   "SP_203",
+   "Jack Dempsey Cichlid",
+   "ARCH_10",
+   "sail_long",
+   0.3,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#3a3a4a",
+    "#5a5a6a",
+    "#5ad8c8",
+    "#3a3a4a"
+   ],
+   0
+  ],
+  [
+   "SP_204",
+   "Convict Cichlid",
+   "ARCH_10",
+   "sail_long",
+   0.18,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#a8acb0",
+    "#d8dadc",
+    "#1e1e22",
+    "#a8acb0"
+   ],
+   0
+  ],
+  [
+   "SP_205",
+   "Red-Bellied Piranha",
+   "ARCH_10",
+   "soft_single",
+   0.38,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#8a9098",
+    "#e8543a",
+    "#4a5058",
+    "#8a9098"
+   ],
+   0
+  ],
+  [
+   "SP_206",
+   "Black Piranha",
+   "ARCH_10",
+   "soft_single",
+   0.48,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#3a3a40",
+    "#5a5a60",
+    "#1e1e22",
+    "#3a3a40"
+   ],
+   0
+  ],
+  [
+   "SP_207",
+   "Red-Bellied Pacu",
+   "ARCH_10",
+   "soft_single",
+   0.95,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#5a5a5a",
+    "#e8543a",
+    "#3a3a3a",
+    "#4a4a4a"
+   ],
+   1
+  ],
+  [
+   "SP_208",
+   "Gourami (Three-Spot)",
+   "ARCH_10",
+   "soft_single",
+   0.18,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#a8b8c8",
+    "#d8e0e8",
+    "#2a2e3a",
+    "#a8b8c8"
+   ],
+   0
+  ],
+  [
+   "SP_209",
+   "Dwarf Gourami",
+   "ARCH_10",
+   "sail_long",
+   0.12,
+   "striped",
+   "freshwater_tropical",
+   [
+    "#e8743a",
+    "#f0a07a",
+    "#3a8ae8",
+    "#e8743a"
+   ],
+   0
+  ],
+  [
+   "SP_210",
+   "Giant Gourami",
+   "ARCH_10",
+   "sail_long",
+   0.75,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#8a8a7a",
+    "#c8c8b8",
+    "#4a4a3a",
+    "#8a8a7a"
+   ],
+   1
+  ],
+  [
+   "SP_211",
+   "Permit",
+   "ARCH_11",
+   "spiny_double",
+   1.1,
+   "iridescent",
+   "saltwater_flats",
+   [
+    "#a8b0b8",
+    "#f0f0f0",
+    "#6a7278",
+    "#3a3a40"
+   ],
+   2
+  ],
+  [
+   "SP_212",
+   "African Pompano",
+   "ARCH_11",
+   "sail_long",
+   1.15,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#b8c0c8",
+    "#e8d48a",
+    "#8a98a8",
+    "#e8c43a"
+   ],
+   2
+  ],
+  [
+   "SP_213",
+   "Lookdown",
+   "ARCH_39",
+   "sail_long",
+   0.5,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#c8d0d8",
+    "#f2f4f6",
+    "#8a98a8",
+    "#c8d0d8"
+   ],
+   0
+  ],
+  [
+   "SP_214",
+   "Atlantic Moonfish",
+   "ARCH_39",
+   "spiny_double",
+   0.4,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#c0c8d0",
+    "#f2f4f6",
+    "#8a98a8",
+    "#c0c8d0"
+   ],
+   0
+  ],
+  [
+   "SP_215",
+   "Atlantic Spadefish",
+   "ARCH_11",
+   "sail_long",
+   0.65,
+   "barred",
+   "saltwater_reef",
+   [
+    "#a8acb0",
+    "#e8e8e8",
+    "#1e1e22",
+    "#a8acb0"
+   ],
+   1
+  ],
+  [
+   "SP_216",
+   "Mono Argentus",
+   "ARCH_11",
+   "sail_long",
+   0.28,
+   "iridescent",
+   "brackish",
+   [
+    "#c8ccd0",
+    "#f2f2f2",
+    "#9a9ea2",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_217",
+   "Silver Dollar",
+   "ARCH_11",
+   "soft_single",
+   0.2,
+   "iridescent",
+   "freshwater_tropical",
+   [
+    "#c8ccd0",
+    "#f2f2f2",
+    "#9a9ea2",
+    "#e8743a"
+   ],
+   0
+  ],
+  [
+   "SP_218",
+   "Black Skirt Tetra",
+   "ARCH_11",
+   "adipose",
+   0.1,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#5a5a5e",
+    "#8a8a8e",
+    "#1e1e22",
+    "#2a2a2e"
+   ],
+   0
+  ],
+  [
+   "SP_219",
+   "Copperband Butterflyfish",
+   "ARCH_30",
+   "sail_long",
+   0.22,
+   "barred",
+   "saltwater_reef",
+   [
+    "#f0f0ec",
+    "#f4f4f0",
+    "#e8743a",
+    "#f0f0ec"
+   ],
+   0
+  ],
+  [
+   "SP_220",
+   "Longnose Butterflyfish",
+   "ARCH_30",
+   "sail_long",
+   0.24,
+   "solid",
+   "saltwater_reef",
+   [
+    "#f4d21e",
+    "#f6dc3a",
+    "#1e1e1e",
+    "#f4d21e"
+   ],
+   0
+  ],
+  [
+   "SP_221",
+   "Four-Eye Butterflyfish",
+   "ARCH_12",
+   "sail_long",
+   0.18,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#d8d8d0",
+    "#eeeee8",
+    "#1e1e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_222",
+   "Raccoon Butterflyfish",
+   "ARCH_12",
+   "sail_long",
+   0.22,
+   "barred",
+   "saltwater_reef",
+   [
+    "#e8c43a",
+    "#f0d45a",
+    "#1e1e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_223",
+   "Threadfin Butterflyfish",
+   "ARCH_12",
+   "sail_long",
+   0.24,
+   "striped",
+   "saltwater_reef",
+   [
+    "#e8e8e0",
+    "#f0f0ec",
+    "#1e1e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_224",
+   "Moorish Idol",
+   "ARCH_12",
+   "streamer",
+   0.25,
+   "barred",
+   "saltwater_reef",
+   [
+    "#f0e8d8",
+    "#f4f0e8",
+    "#1e1e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_225",
+   "Longfin Bannerfish",
+   "ARCH_12",
+   "streamer",
+   0.26,
+   "barred",
+   "saltwater_reef",
+   [
+    "#f0f0ec",
+    "#f4f4f0",
+    "#1e1e1e",
+    "#e8d43a"
+   ],
+   0
+  ],
+  [
+   "SP_226",
+   "Sailfin Tang",
+   "ARCH_12",
+   "sail_long",
+   0.4,
+   "barred",
+   "saltwater_reef",
+   [
+    "#e8d8a8",
+    "#f0e8c8",
+    "#3a2e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_227",
+   "Scrawled Filefish",
+   "ARCH_12",
+   "spiny_double",
+   0.75,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#8a9a7a",
+    "#c8d0b8",
+    "#3a8ac8",
+    "#8a9a7a"
+   ],
+   1
+  ],
+  [
+   "SP_228",
+   "Orange-Spotted Filefish",
+   "ARCH_12",
+   "spiny_double",
+   0.15,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#3a8a7a",
+    "#5aa898",
+    "#e8843a",
+    "#3a8a7a"
+   ],
+   0
+  ],
+  [
+   "SP_229",
+   "Silver Hatchetfish",
+   "ARCH_13",
+   "soft_single",
+   0.1,
+   "striped",
+   "freshwater_tropical",
+   [
+    "#c8ccd0",
+    "#f2f2f2",
+    "#5a5e62",
+    "#c8ccd0"
+   ],
+   0
+  ],
+  [
+   "SP_230",
+   "Marbled Hatchetfish",
+   "ARCH_13",
+   "soft_single",
+   0.09,
+   "marbled",
+   "freshwater_tropical",
+   [
+    "#b8b8a8",
+    "#e8e8dc",
+    "#3a3a32",
+    "#b8b8a8"
+   ],
+   0
+  ],
+  [
+   "SP_231",
+   "Siamese Fighting Fish (Betta)",
+   "ARCH_35",
+   "sail_long",
+   0.1,
+   "iridescent",
+   "freshwater_tropical",
+   [
+    "#8a1e3a",
+    "#a82a4a",
+    "#3a5ad8",
+    "#c82a4a"
+   ],
+   0
+  ],
+  [
+   "SP_232",
+   "Paradise Fish",
+   "ARCH_35",
+   "sail_long",
+   0.12,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#3a5aa8",
+    "#5a7ac8",
+    "#e8543a",
+    "#e8543a"
+   ],
+   0
+  ],
+  [
+   "SP_233",
+   "Atlantic Tripletail",
+   "ARCH_14",
+   "sail_long",
+   0.9,
+   "marbled",
+   "saltwater_coastal",
+   [
+    "#6a5a3a",
+    "#a8987a",
+    "#3a2e1e",
+    "#6a5a3a"
+   ],
+   1
+  ],
+  [
+   "SP_234",
+   "Green Scat",
+   "ARCH_14",
+   "spiny_double",
+   0.35,
+   "spotted",
+   "brackish",
+   [
+    "#7a9a6a",
+    "#c8d4b8",
+    "#2a3a1e",
+    "#7a9a6a"
+   ],
+   0
+  ],
+  [
+   "SP_235",
+   "Tiger Datnoid",
+   "ARCH_14",
+   "spiny_double",
+   0.5,
+   "barred",
+   "brackish",
+   [
+    "#d8b46a",
+    "#e8d4a0",
+    "#1e1e1a",
+    "#d8b46a"
+   ],
+   0
+  ],
+  [
+   "SP_236",
+   "Geophagus Earth-Eater",
+   "ARCH_14",
+   "sail_long",
+   0.3,
+   "iridescent",
+   "freshwater_tropical",
+   [
+    "#a8a89a",
+    "#d8d8cc",
+    "#3a8ab8",
+    "#c84a3a"
+   ],
+   0
+  ],
+  [
+   "SP_237",
+   "Pacific Halibut",
+   "ARCH_15",
+   "none",
+   2.2,
+   "marbled",
+   "saltwater_cold",
+   [
+    "#6a6048",
+    "#8a8068",
+    "#3a3426",
+    "#6a6048"
+   ],
+   3
+  ],
+  [
+   "SP_238",
+   "Atlantic Halibut",
+   "ARCH_15",
+   "none",
+   2.4,
+   "solid",
+   "saltwater_cold",
+   [
+    "#6a6048",
+    "#8a8068",
+    "#3a3426",
+    "#6a6048"
+   ],
+   3
+  ],
+  [
+   "SP_239",
+   "California Halibut",
+   "ARCH_15",
+   "none",
+   1.3,
+   "marbled",
+   "saltwater_coastal",
+   [
+    "#6a6048",
+    "#8a8068",
+    "#3a3426",
+    "#6a6048"
+   ],
+   2
+  ],
+  [
+   "SP_240",
+   "Summer Flounder (Fluke)",
+   "ARCH_15",
+   "none",
+   0.85,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#8a7454",
+    "#a89070",
+    "#3e3222",
+    "#8a7454"
+   ],
+   1
+  ],
+  [
+   "SP_241",
+   "Winter Flounder",
+   "ARCH_15",
+   "none",
+   0.6,
+   "marbled",
+   "saltwater_coastal",
+   [
+    "#8a7454",
+    "#a89070",
+    "#3e3222",
+    "#8a7454"
+   ],
+   1
+  ],
+  [
+   "SP_242",
+   "Southern Flounder",
+   "ARCH_15",
+   "none",
+   0.75,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#8a7454",
+    "#a89070",
+    "#3e3222",
+    "#8a7454"
+   ],
+   1
+  ],
+  [
+   "SP_243",
+   "European Plaice",
+   "ARCH_15",
+   "none",
+   0.7,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#8a7a5a",
+    "#a89a7a",
+    "#e8743a",
+    "#8a7a5a"
+   ],
+   1
+  ],
+  [
+   "SP_244",
+   "Dover Sole",
+   "ARCH_15",
+   "none",
+   0.6,
+   "marbled",
+   "saltwater_coastal",
+   [
+    "#8a7a5a",
+    "#a89a7a",
+    "#4a3e2a",
+    "#8a7a5a"
+   ],
+   1
+  ],
+  [
+   "SP_245",
+   "Turbot",
+   "ARCH_15",
+   "none",
+   0.9,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#7a6a4a",
+    "#9a8a6a",
+    "#3a2e1e",
+    "#7a6a4a"
+   ],
+   1
+  ],
+  [
+   "SP_246",
+   "Peacock Flounder",
+   "ARCH_15",
+   "none",
+   0.5,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#8a7454",
+    "#a89070",
+    "#3e3222",
+    "#8a7454"
+   ],
+   0
+  ],
+  [
+   "SP_247",
+   "Monkfish (Goosefish)",
+   "ARCH_16",
+   "spiny_double",
+   1.3,
+   "marbled",
+   "saltwater_deep",
+   [
+    "#6a5a3a",
+    "#a8987a",
+    "#3a2e1e",
+    "#5a4a32"
+   ],
+   2
+  ],
+  [
+   "SP_248",
+   "Northern Stargazer",
+   "ARCH_16",
+   "spiny_double",
+   0.5,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#7a6a4a",
+    "#c8b898",
+    "#e8e0d0",
+    "#7a6a4a"
+   ],
+   0
+  ],
+  [
+   "SP_249",
+   "Sargassum Frogfish",
+   "ARCH_34",
+   "none",
+   0.2,
+   "marbled",
+   "saltwater_pelagic",
+   [
+    "#c8a83a",
+    "#d8c46a",
+    "#6a5a22",
+    "#c8a83a"
+   ],
+   0
+  ],
+  [
+   "SP_250",
+   "Giant Frogfish",
+   "ARCH_34",
+   "none",
+   0.35,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#c8a83a",
+    "#d8c46a",
+    "#6a5a22",
+    "#c8a83a"
+   ],
+   0
+  ],
+  [
+   "SP_251",
+   "Red-Lipped Batfish",
+   "ARCH_34",
+   "none",
+   0.3,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#8a7a6a",
+    "#a89a8a",
+    "#4a3e32",
+    "#e83a3a"
+   ],
+   0
+  ],
+  [
+   "SP_252",
+   "Stonefish",
+   "ARCH_16",
+   "continuous",
+   0.45,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#6a5a4a",
+    "#8a7a6a",
+    "#3a2e22",
+    "#6a5a4a"
+   ],
+   0
+  ],
+  [
+   "SP_253",
+   "Southern Stingray",
+   "ARCH_17",
+   "none",
+   1.6,
+   "solid",
+   "saltwater_coastal",
+   [
+    "#6e5e4a",
+    "#e8e2d4",
+    "#4a3e30",
+    "#6e5e4a"
+   ],
+   2
+  ],
+  [
+   "SP_254",
+   "Spotted Eagle Ray",
+   "ARCH_17",
+   "none",
+   2.0,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#2a2e3a",
+    "#e8e8e8",
+    "#f0f0f0",
+    "#2a2e3a"
+   ],
+   3
+  ],
+  [
+   "SP_255",
+   "Giant Manta Ray",
+   "ARCH_40",
+   "none",
+   3.5,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#1e2230",
+    "#e8ecf0",
+    "#14161e",
+    "#1e2230"
+   ],
+   4
+  ],
+  [
+   "SP_256",
+   "Cownose Ray",
+   "ARCH_40",
+   "none",
+   1.1,
+   "solid",
+   "saltwater_coastal",
+   [
+    "#8a6a4a",
+    "#e8e0d0",
+    "#6a5038",
+    "#8a6a4a"
+   ],
+   2
+  ],
+  [
+   "SP_257",
+   "Bluespotted Ribbontail Ray",
+   "ARCH_17",
+   "none",
+   0.7,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#c8a83a",
+    "#e8d8a0",
+    "#3a8ae8",
+    "#3a8ae8"
+   ],
+   1
+  ],
+  [
+   "SP_258",
+   "Freshwater Motoro Stingray",
+   "ARCH_17",
+   "none",
+   0.85,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#5a4a3a",
+    "#c8c0b0",
+    "#e8a83a",
+    "#5a4a3a"
+   ],
+   1
+  ],
+  [
+   "SP_259",
+   "Atlantic Guitarfish",
+   "ARCH_18",
+   "soft_single",
+   1.0,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#a8946a",
+    "#e8e0c8",
+    "#6a5a3a",
+    "#a8946a"
+   ],
+   1
+  ],
+  [
+   "SP_260",
+   "Smalltooth Sawfish",
+   "ARCH_43",
+   "soft_single",
+   3.2,
+   "solid",
+   "saltwater_coastal",
+   [
+    "#7a7a6a",
+    "#e8e8e0",
+    "#4a4a3e",
+    "#7a7a6a"
+   ],
+   4
+  ],
+  [
+   "SP_261",
+   "Pacific Angelshark",
+   "ARCH_18",
+   "soft_single",
+   1.4,
+   "spotted",
+   "saltwater_coastal",
+   [
+    "#9a8a6a",
+    "#e8e0d0",
+    "#4a3e2a",
+    "#9a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_262",
+   "Barndoor Skate",
+   "ARCH_17",
+   "none",
+   1.4,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#8a7a5a",
+    "#e8e4d8",
+    "#4a3e2a",
+    "#8a7a5a"
+   ],
+   2
+  ],
+  [
+   "SP_263",
+   "American Eel",
+   "ARCH_19",
+   "continuous",
+   1.0,
+   "solid",
+   "anadromous",
+   [
+    "#5a5a3a",
+    "#d8d4b0",
+    "#3a3a22",
+    "#5a5a3a"
+   ],
+   1
+  ],
+  [
+   "SP_264",
+   "European Eel",
+   "ARCH_19",
+   "continuous",
+   1.0,
+   "solid",
+   "anadromous",
+   [
+    "#5a5a3a",
+    "#d8d4b0",
+    "#3a3a22",
+    "#5a5a3a"
+   ],
+   1
+  ],
+  [
+   "SP_265",
+   "Japanese Eel",
+   "ARCH_19",
+   "continuous",
+   0.95,
+   "solid",
+   "anadromous",
+   [
+    "#5a5a3a",
+    "#d8d4b0",
+    "#3a3a22",
+    "#5a5a3a"
+   ],
+   1
+  ],
+  [
+   "SP_266",
+   "Green Moray Eel",
+   "ARCH_19",
+   "continuous",
+   1.8,
+   "solid",
+   "saltwater_reef",
+   [
+    "#4a7a2e",
+    "#6a9a3a",
+    "#2e4a1e",
+    "#4a7a2e"
+   ],
+   3
+  ],
+  [
+   "SP_267",
+   "Spotted Moray Eel",
+   "ARCH_19",
+   "continuous",
+   1.1,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#e8e4d8",
+    "#f0ece4",
+    "#2a2622",
+    "#e8e4d8"
+   ],
+   2
+  ],
+  [
+   "SP_268",
+   "Snowflake Moray Eel",
+   "ARCH_19",
+   "continuous",
+   0.8,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#e8e4d8",
+    "#f0ece4",
+    "#2a2a2a",
+    "#e8d43a"
+   ],
+   1
+  ],
+  [
+   "SP_269",
+   "Zebra Moray Eel",
+   "ARCH_19",
+   "continuous",
+   1.2,
+   "barred",
+   "saltwater_reef",
+   [
+    "#3a2a22",
+    "#4a3a2e",
+    "#e8e4d8",
+    "#3a2a22"
+   ],
+   2
+  ],
+  [
+   "SP_270",
+   "Ribbon Eel",
+   "ARCH_19",
+   "continuous",
+   1.0,
+   "iridescent",
+   "saltwater_reef",
+   [
+    "#2a5ae8",
+    "#e8d43a",
+    "#1e3ab8",
+    "#e8d43a"
+   ],
+   1
+  ],
+  [
+   "SP_271",
+   "Conger Eel",
+   "ARCH_19",
+   "continuous",
+   2.0,
+   "solid",
+   "saltwater_deep",
+   [
+    "#5a5a5a",
+    "#c8c8c8",
+    "#3a3a3a",
+    "#4a4a4a"
+   ],
+   3
+  ],
+  [
+   "SP_272",
+   "Electric Eel",
+   "ARCH_19",
+   "none",
+   1.9,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#3a3a2e",
+    "#e8743a",
+    "#1e1e18",
+    "#3a3a2e"
+   ],
+   3
+  ],
+  [
+   "SP_273",
+   "Black Ghost Knifefish",
+   "ARCH_19",
+   "none",
+   0.5,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#1e1e22",
+    "#2a2a2e",
+    "#f0f0f0",
+    "#1e1e22"
+   ],
+   0
+  ],
+  [
+   "SP_274",
+   "Clown Knifefish",
+   "ARCH_19",
+   "soft_single",
+   0.9,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#a8acb4",
+    "#e8e8ec",
+    "#1e1e22",
+    "#a8acb4"
+   ],
+   1
+  ],
+  [
+   "SP_275",
+   "Wolf Eel",
+   "ARCH_20",
+   "continuous",
+   1.8,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#6a6a6a",
+    "#a8a8a8",
+    "#2a2a2a",
+    "#5a5a5a"
+   ],
+   3
+  ],
+  [
+   "SP_276",
+   "Atlantic Wolffish",
+   "ARCH_20",
+   "continuous",
+   1.3,
+   "barred",
+   "saltwater_cold",
+   [
+    "#5a6a7a",
+    "#a8b0b8",
+    "#2a323a",
+    "#5a6a7a"
+   ],
+   2
+  ],
+  [
+   "SP_277",
+   "American Sand Lance",
+   "ARCH_20",
+   "continuous",
+   0.25,
+   "iridescent",
+   "saltwater_coastal",
+   [
+    "#a8b8c4",
+    "#eef2f4",
+    "#6a7a88",
+    "#a8b8c4"
+   ],
+   0
+  ],
+  [
+   "SP_278",
+   "Garden Eel",
+   "ARCH_20",
+   "continuous",
+   0.4,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#e8e4d8",
+    "#f0ece4",
+    "#2a2622",
+    "#e8e4d8"
+   ],
+   0
+  ],
+  [
+   "SP_279",
+   "Weather Loach (Dojo)",
+   "ARCH_21",
+   "soft_single",
+   0.25,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#9a8a5a",
+    "#d8d0b0",
+    "#4a3e2a",
+    "#9a8a5a"
+   ],
+   0
+  ],
+  [
+   "SP_280",
+   "Kuhli Loach",
+   "ARCH_21",
+   "soft_single",
+   0.12,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#e8a83a",
+    "#f0c87a",
+    "#2a1e14",
+    "#e8a83a"
+   ],
+   0
+  ],
+  [
+   "SP_281",
+   "Clown Loach",
+   "ARCH_05",
+   "soft_single",
+   0.3,
+   "barred",
+   "freshwater_tropical",
+   [
+    "#e8843a",
+    "#f0a85a",
+    "#1e1e1a",
+    "#e8343a"
+   ],
+   0
+  ],
+  [
+   "SP_282",
+   "Sea Lamprey",
+   "ARCH_21",
+   "soft_single",
+   0.9,
+   "marbled",
+   "anadromous",
+   [
+    "#7a6a5a",
+    "#c8c0b0",
+    "#3a3026",
+    "#7a6a5a"
+   ],
+   1
+  ],
+  [
+   "SP_283",
+   "Pacific Hagfish",
+   "ARCH_21",
+   "none",
+   0.55,
+   "solid",
+   "saltwater_deep",
+   [
+    "#c8988a",
+    "#e0c0b0",
+    "#8a5a4a",
+    "#c8988a"
+   ],
+   1
+  ],
+  [
+   "SP_284",
+   "Ropefish (Reedfish)",
+   "ARCH_21",
+   "finlets",
+   0.45,
+   "solid",
+   "freshwater_tropical",
+   [
+    "#8a8a4a",
+    "#d8d4a0",
+    "#3a3a1e",
+    "#8a8a4a"
+   ],
+   0
+  ],
+  [
+   "SP_285",
+   "Ornate Bichir",
+   "ARCH_21",
+   "finlets",
+   0.6,
+   "marbled",
+   "freshwater_tropical",
+   [
+    "#6a6a5a",
+    "#d8d4c4",
+    "#2a2a22",
+    "#6a6a5a"
+   ],
+   1
+  ],
+  [
+   "SP_286",
+   "Atlantic Needlefish",
+   "ARCH_22",
+   "soft_single",
+   0.65,
+   "countershaded",
+   "saltwater_coastal",
+   [
+    "#3a6a8a",
+    "#e8eef0",
+    "#2a4a6a",
+    "#3a6a8a"
+   ],
+   1
+  ],
+  [
+   "SP_287",
+   "Houndfish",
+   "ARCH_22",
+   "soft_single",
+   1.2,
+   "countershaded",
+   "saltwater_reef",
+   [
+    "#3a5a7a",
+    "#e8eef0",
+    "#2a405a",
+    "#3a5a7a"
+   ],
+   2
+  ],
+  [
+   "SP_288",
+   "Ballyhoo",
+   "ARCH_33",
+   "soft_single",
+   0.35,
+   "countershaded",
+   "saltwater_pelagic",
+   [
+    "#3a5a8a",
+    "#e8ecf0",
+    "#2a3e6a",
+    "#e8743a"
+   ],
+   0
+  ],
+  [
+   "SP_289",
+   "Trumpetfish",
+   "ARCH_31",
+   "soft_single",
+   0.75,
+   "striped",
+   "saltwater_reef",
+   [
+    "#c8a83a",
+    "#e8d48a",
+    "#8a6a2a",
+    "#c8a83a"
+   ],
+   1
+  ],
+  [
+   "SP_290",
+   "Bluespotted Cornetfish",
+   "ARCH_41",
+   "soft_single",
+   1.3,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#8a9a7a",
+    "#c8d0b8",
+    "#3a8ae8",
+    "#8a9a7a"
+   ],
+   2
+  ],
+  [
+   "SP_291",
+   "Alligator Gar",
+   "ARCH_23",
+   "soft_single",
+   2.4,
+   "spotted",
+   "freshwater_river",
+   [
+    "#6a7454",
+    "#dcd8c0",
+    "#2e3222",
+    "#6a6a44"
+   ],
+   3
+  ],
+  [
+   "SP_292",
+   "Longnose Gar",
+   "ARCH_23",
+   "soft_single",
+   1.4,
+   "spotted",
+   "freshwater_river",
+   [
+    "#7a8a6a",
+    "#e0e0cc",
+    "#2e3a22",
+    "#7a8a6a"
+   ],
+   2
+  ],
+  [
+   "SP_293",
+   "Spotted Gar",
+   "ARCH_23",
+   "soft_single",
+   0.9,
+   "spotted",
+   "freshwater_pond",
+   [
+    "#8a8a6a",
+    "#e0dccc",
+    "#2a2a1e",
+    "#8a8a6a"
+   ],
+   1
+  ],
+  [
+   "SP_294",
+   "Florida Gar",
+   "ARCH_23",
+   "soft_single",
+   0.85,
+   "spotted",
+   "freshwater_pond",
+   [
+    "#7a7a5a",
+    "#d8d4c0",
+    "#2a2a1e",
+    "#7a7a5a"
+   ],
+   1
+  ],
+  [
+   "SP_295",
+   "Northern Pike",
+   "ARCH_24",
+   "soft_single",
+   1.2,
+   "spotted",
+   "freshwater_lake",
+   [
+    "#4f6a3a",
+    "#e6e2c4",
+    "#d9d49a",
+    "#7a6a3a"
+   ],
+   2
+  ],
+  [
+   "SP_296",
+   "Muskellunge",
+   "ARCH_24",
+   "soft_single",
+   1.5,
+   "barred",
+   "freshwater_lake",
+   [
+    "#8a8a6a",
+    "#e8e4d0",
+    "#4a4a2e",
+    "#a87a4a"
+   ],
+   3
+  ],
+  [
+   "SP_297",
+   "Tiger Muskellunge",
+   "ARCH_24",
+   "soft_single",
+   1.35,
+   "barred",
+   "freshwater_lake",
+   [
+    "#8a8a5a",
+    "#e8e4c8",
+    "#3a3a1e",
+    "#a8743a"
+   ],
+   3
+  ],
+  [
+   "SP_298",
+   "Chain Pickerel",
+   "ARCH_24",
+   "soft_single",
+   0.65,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#6a7a3a",
+    "#e8e4c4",
+    "#2e3414",
+    "#6a7a3a"
+   ],
+   1
+  ],
+  [
+   "SP_299",
+   "Redfin Pickerel",
+   "ARCH_24",
+   "soft_single",
+   0.35,
+   "barred",
+   "freshwater_stream",
+   [
+    "#6a7a4a",
+    "#e8e0c4",
+    "#2e3420",
+    "#d84a2a"
+   ],
+   0
+  ],
+  [
+   "SP_300",
+   "Great Barracuda",
+   "ARCH_24",
+   "spiny_double",
+   1.6,
+   "barred",
+   "saltwater_reef",
+   [
+    "#7a8a98",
+    "#eceef0",
+    "#2a323a",
+    "#6a7a88"
+   ],
+   2
+  ],
+  [
+   "SP_301",
+   "Pacific Barracuda",
+   "ARCH_24",
+   "spiny_double",
+   1.1,
+   "countershaded",
+   "saltwater_coastal",
+   [
+    "#6a7a8a",
+    "#eceef0",
+    "#3a4a5a",
+    "#c8b43a"
+   ],
+   2
+  ],
+  [
+   "SP_302",
+   "Bowfin",
+   "ARCH_24",
+   "continuous",
+   0.85,
+   "marbled",
+   "freshwater_pond",
+   [
+    "#6a6a3a",
+    "#c8c4a0",
+    "#2a2a14",
+    "#4a6a3a"
+   ],
+   1
+  ],
+  [
+   "SP_303",
+   "Arapaima",
+   "ARCH_24",
+   "soft_single",
+   2.6,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#5a6a5a",
+    "#c8c4a4",
+    "#c83a2a",
+    "#a8443a"
+   ],
+   4
+  ],
+  [
+   "SP_304",
+   "Golden Wonder Killifish",
+   "ARCH_25",
+   "soft_single",
+   0.12,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#e8b43a",
+    "#f0d48a",
+    "#c83a2a",
+    "#e8843a"
+   ],
+   0
+  ],
+  [
+   "SP_305",
+   "Banded Killifish",
+   "ARCH_25",
+   "soft_single",
+   0.12,
+   "barred",
+   "freshwater_lake",
+   [
+    "#a8a88a",
+    "#e8e8d8",
+    "#3a3a2a",
+    "#a8a88a"
+   ],
+   0
+  ],
+  [
+   "SP_306",
+   "Mummichog",
+   "ARCH_25",
+   "soft_single",
+   0.14,
+   "barred",
+   "brackish",
+   [
+    "#7a7a5a",
+    "#d8d4b8",
+    "#3a3a2a",
+    "#c8a83a"
+   ],
+   0
+  ],
+  [
+   "SP_307",
+   "Four-Eyed Fish",
+   "ARCH_25",
+   "soft_single",
+   0.3,
+   "striped",
+   "brackish",
+   [
+    "#d8d8d0",
+    "#eeeee8",
+    "#1e1e1e",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_308",
+   "Porcupinefish",
+   "ARCH_26",
+   "soft_single",
+   0.6,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#c8b48a",
+    "#f0ead8",
+    "#3a2e22",
+    "#b8a47a"
+   ],
+   1
+  ],
+  [
+   "SP_309",
+   "Spotted Burrfish",
+   "ARCH_26",
+   "soft_single",
+   0.35,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#c8c07a",
+    "#ece8c8",
+    "#3a3422",
+    "#c8c07a"
+   ],
+   0
+  ],
+  [
+   "SP_310",
+   "Green Spotted Puffer",
+   "ARCH_26",
+   "soft_single",
+   0.18,
+   "spotted",
+   "brackish",
+   [
+    "#8ab83a",
+    "#f0f0e8",
+    "#1e2a14",
+    "#8ab83a"
+   ],
+   0
+  ],
+  [
+   "SP_311",
+   "Figure-Eight Puffer",
+   "ARCH_26",
+   "soft_single",
+   0.12,
+   "marbled",
+   "brackish",
+   [
+    "#5a6a3a",
+    "#e8e8dc",
+    "#e8e070",
+    "#5a6a3a"
+   ],
+   0
+  ],
+  [
+   "SP_312",
+   "Pea Puffer",
+   "ARCH_26",
+   "soft_single",
+   0.06,
+   "spotted",
+   "freshwater_tropical",
+   [
+    "#c8c86a",
+    "#e8e8b0",
+    "#3a4a2a",
+    "#c8c86a"
+   ],
+   0
+  ],
+  [
+   "SP_313",
+   "Mbu Puffer",
+   "ARCH_26",
+   "soft_single",
+   0.7,
+   "marbled",
+   "freshwater_tropical",
+   [
+    "#8a8a5a",
+    "#c8c8a0",
+    "#3a3a22",
+    "#8a8a5a"
+   ],
+   1
+  ],
+  [
+   "SP_314",
+   "Ocean Sunfish (Mola Mola)",
+   "ARCH_32",
+   "none",
+   2.8,
+   "solid",
+   "saltwater_pelagic",
+   [
+    "#8a98a8",
+    "#d8dce0",
+    "#5a6878",
+    "#8a98a8"
+   ],
+   4
+  ],
+  [
+   "SP_315",
+   "Yellow Boxfish",
+   "ARCH_27",
+   "soft_single",
+   0.4,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#f0d21e",
+    "#f4dc3a",
+    "#1e1e1e",
+    "#f0d21e"
+   ],
+   0
+  ],
+  [
+   "SP_316",
+   "Longhorn Cowfish",
+   "ARCH_42",
+   "soft_single",
+   0.45,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#e8c43a",
+    "#f0d87a",
+    "#3a8ae8",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_317",
+   "Scrawled Cowfish",
+   "ARCH_42",
+   "soft_single",
+   0.48,
+   "marbled",
+   "saltwater_reef",
+   [
+    "#e8c43a",
+    "#f0d87a",
+    "#3a8ae8",
+    "#e8c43a"
+   ],
+   0
+  ],
+  [
+   "SP_318",
+   "Spotted Trunkfish",
+   "ARCH_27",
+   "soft_single",
+   0.35,
+   "spotted",
+   "saltwater_reef",
+   [
+    "#e8e4d8",
+    "#f0ece4",
+    "#1e1e1e",
+    "#e8e4d8"
+   ],
+   0
+  ],
+  [
+   "SP_319",
+   "Common Lumpfish",
+   "ARCH_28",
+   "spiny_double",
+   0.5,
+   "spotted",
+   "saltwater_cold",
+   [
+    "#7a8a5a",
+    "#c8d4a8",
+    "#3a4a2a",
+    "#7a8a5a"
+   ],
+   0
+  ],
+  [
+   "SP_320",
+   "Pacific Spiny Lumpsucker",
+   "ARCH_28",
+   "spiny_double",
+   0.12,
+   "solid",
+   "saltwater_cold",
+   [
+    "#7a7a6a",
+    "#e8e4d8",
+    "#4a4a3a",
+    "#9a8a6a"
+   ],
+   0
+  ]
+ ]
+}

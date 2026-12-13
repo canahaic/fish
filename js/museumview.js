@@ -10,7 +10,7 @@ const MV = { open: false, wing: 2, tanks: [], big: null, raf: 0, hero: [], wig: 
 // Each tank gets a style (water, gravel, frame, decor) drawn over it from art/tank_styles.png.
 const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
 const BIG_W = 300, BIG_H = 190, TANKS_PER_WING = 10;
-const BODY_STYLE = ["classic", "river", "tropical", "weedy", "wreck", "deep", "treasure", "river", "weedy", "deep"];
+const BODY_STYLE = ["classic", "tropical", "river", "wreck", "weedy", "tropical", "deep", "river", "treasure", "deep"];
 function hallSlots() {   // tank i -> where it sits in the hall and which slot of the art it uses
   const H = ART.museum, mid = H.pieces.middle, out = [];
   for (let i = 0; i < TANKS_PER_WING; i++) {
@@ -76,7 +76,7 @@ function renderMuseumPlace() {
     const bt = document.createElement("button"), visited = w === "mystery" || save.progress.unlocked.includes(w);
     const n = w === "mystery" ? mysteries : Object.values(M.specimens).filter(r => SPECIES[r.id].biome === w && originKnown(r.id)).length;
     bt.className = "wing" + (w === MV.wing ? " on" : "") + (w === "mystery" ? " myst" : "");
-    bt.innerHTML = w === "mystery" ? `Mysteries<small>${n} unplaced</small>` : visited ? `${BIOMES[w].spot}<small>${n} / 100</small>` : `Unknown waters<small>${n} / 100</small>`;
+    bt.innerHTML = w === "mystery" ? `Mysteries<small>${n} unplaced</small>` : visited ? `${BIOMES[w].spot}<small>${n} / ${SPECIES.filter(s => s.biome === w).length}</small>` : `Unknown waters<small>${n} / ${SPECIES.filter(s => s.biome === w).length}</small>`;
     bt.onclick = () => { MV.wing = w; renderMuseumPlace(); }; wings.appendChild(bt);
   });
   const on = wings.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });

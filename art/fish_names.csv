@@ -1,0 +1,321 @@
+game_id,code,name,name_on_artist_sheet,dock,rarity,sprite_x,sprite_y,sprite_w,sprite_h,artist_sheet_file,sheet_row,sheet_col
+0,SP_001,Atlantic Bluefin Tuna,Bluefin Tuna,Blue Water,Legendary,824,652,118,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,1
+1,SP_002,Yellowfin Tuna,Yellowfin Tuna,Blue Water,Epic,1055,582,119,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,1
+2,SP_003,Skipjack Tuna,Skipjack Tuna,Blue Water,Rare,103,721,119,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,1
+3,SP_004,Albacore Tuna,Albacore Tuna,Blue Water,Rare,1634,721,120,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,2
+4,SP_005,Bigeye Tuna,Bigeye Tuna,Blue Water,Epic,1176,582,119,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,1
+5,SP_006,Atlantic Bonito,Atlantic Bonito,Blue Water,Uncommon,1432,1037,118,54,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,2
+6,SP_007,Wahoo,Wahoo,Blue Water,Epic,123,1202,120,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,2
+7,SP_008,King Mackerel,King Mackerel,Harbour Pier,Rare,598,1150,118,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,3
+8,SP_009,Spanish Mackerel,Spanish Mackerel,Harbour Pier,Uncommon,235,1150,119,49,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,3
+9,SP_010,Atlantic Mackerel,Atlantic Mackerel,Blue Water,Common,1299,1095,118,51,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,4
+10,SP_011,Great White Shark,Great White Shark,Blue Water,Legendary,1297,582,122,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,3
+11,SP_012,Shortfin Mako Shark,Shortfin Mako Shark,Blue Water,Epic,481,789,121,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,2
+12,SP_013,Porbeagle Shark,Porbeagle Shark,Blue Water,Epic,1402,510,121,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,4
+13,SP_014,Opah (Moonfish),Opah,Cold Deep,Rare,701,0,110,93,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,4
+14,SP_015,Yellowtail Amberjack,Yellowtail Amberjack,Harbour Pier,Rare,1672,789,120,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,5
+15,SP_016,Greater Amberjack,Greater Amberjack,Reef Lagoon,Rare,1756,721,119,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,5
+16,SP_017,Giant Trevally,Giant Trevally,Coral Reef,Rare,221,510,116,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,3
+17,SP_018,Bluefin Trevally,Bluefin Trevally,Reef Lagoon,Uncommon,1525,510,117,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,6
+18,SP_019,Crevalle Jack,Crevalle Jack,Harbour Pier,Rare,1421,582,118,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,7
+19,SP_020,Pompano,Pompano,Harbour Pier,Uncommon,0,282,113,76,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,6
+20,SP_021,Atlantic Salmon,Atlantic Salmon,Tidal Estuary,Rare,0,1095,119,53,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,7
+21,SP_022,Chinook Salmon,Chinook Salmon,Tidal Estuary,Rare,121,1037,118,55,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,4
+22,SP_023,Sockeye Salmon,Sockeye Salmon,Tidal Estuary,Uncommon,836,978,118,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,5
+23,SP_024,Pink Salmon,Pink Salmon,Tidal Estuary,Uncommon,956,978,117,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,8
+24,SP_025,Chum Salmon,Chum Salmon,Tidal Estuary,Rare,1178,917,118,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,9
+25,SP_026,Arctic Char,Arctic Char,Big Lake,Uncommon,1298,917,117,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,5
+26,SP_027,Lake Trout,Lake Trout,Big Lake,Rare,241,1037,117,55,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,1,10
+27,SP_028,Arctic Grayling,Arctic Grayling,River Bend,Uncommon,1877,721,117,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,6
+28,SP_029,Mountain Whitefish,Mountain Whitefish,River Bend,Common,121,1095,118,53,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,1
+29,SP_030,Atlantic Herring,Atlantic Herring,Blue Water,Common,718,1150,115,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,2
+30,SP_031,Pacific Sardine,Pacific Sardine,Blue Water,Common,245,1202,114,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,3
+31,SP_032,European Anchovy,European Anchovy,Harbour Pier,Common,235,1248,107,37,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,4
+32,SP_033,American Shad,American Shad,Tidal Estuary,Uncommon,1417,917,118,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,5
+33,SP_034,Alewife,Alewife,Tidal Estuary,Common,1652,854,115,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,6
+34,SP_035,Atlantic Menhaden,Atlantic Menhaden,Harbour Pier,Common,1769,854,117,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,7
+35,SP_036,Striped Bass,Striped Bass,Tidal Estuary,Rare,604,789,118,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,7
+36,SP_037,White Bass,White Bass,Big Lake,Uncommon,1541,582,116,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,8
+37,SP_038,Hybrid Wiper,Hybrid Wiper,Big Lake,Uncommon,1602,436,117,70,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,9
+38,SP_039,Red Snapper,Red Snapper,Coral Reef,Uncommon,234,360,116,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,6
+39,SP_040,Yellowtail Snapper,Yellowtail Snapper,Reef Lagoon,Uncommon,724,789,117,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,2,10
+40,SP_041,Mutton Snapper,Mutton Snapper,Coral Reef,Uncommon,1659,582,117,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,1
+41,SP_042,Mangrove Snapper,Mangrove Snapper,Tidal Estuary,Uncommon,944,652,115,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,2
+42,SP_043,Bluefish,Bluefish,Harbour Pier,Rare,1552,1037,118,54,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,3
+43,SP_044,Cobia,Cobia,Harbour Pier,Rare,1660,1095,121,50,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,7
+44,SP_045,Bonefish,Bonefish,Harbour Pier,Uncommon,1672,1037,117,54,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,8
+45,SP_046,Milkfish,Milkfish,Harbour Pier,Rare,360,1037,119,55,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,4
+46,SP_047,Ladyfish,Ladyfish,Harbour Pier,Uncommon,835,1150,119,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,5
+47,SP_048,Common Dace,Common Dace,River Bend,Common,478,1095,114,52,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,6
+48,SP_049,European Chub,European Chub,River Bend,Uncommon,711,854,117,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,7
+49,SP_050,Ide (Orfe),Ide,River Bend,Uncommon,1061,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,8
+50,SP_051,Rudd,Rudd,Lily Pond,Common,339,510,112,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,9
+51,SP_052,Roach,Roach,Lily Pond,Common,453,510,115,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,3,10
+52,SP_053,Asp,Asp,River Bend,Uncommon,830,854,119,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,1
+53,SP_054,Fallfish,Fallfish,River Bend,Common,1537,917,116,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,2
+54,SP_055,Creek Chub,Creek Chub,Lily Pond,Common,356,1150,115,49,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,3
+55,SP_056,Rainbow Trout,Rainbow Trout,River Bend,Uncommon,1075,978,118,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,8
+56,SP_057,Brown Trout,Brown Trout,River Bend,Uncommon,1195,978,117,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,8
+57,SP_058,Brook Trout,Brook Trout,Lily Pond,Uncommon,587,917,117,58,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,9
+58,SP_059,Cutthroat Trout,Cutthroat Trout,River Bend,Uncommon,1314,978,117,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,9
+59,SP_060,Golden Trout,Golden Trout,Big Lake,Epic,1655,917,116,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,1,10
+60,SP_061,Bull Trout,Bull Trout,River Bend,Uncommon,594,1095,117,52,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,4
+61,SP_062,Tiger Trout,Tiger Trout,River Bend,Uncommon,481,1037,116,55,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,5
+62,SP_063,Largemouth Bass,Largemouth Bass,Big Lake,Uncommon,1180,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,1,10
+63,SP_064,Smallmouth Bass,Smallmouth Bass,River Bend,Uncommon,1888,854,116,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,1
+64,SP_065,Spotted Bass,Spotted Bass,Big Lake,Uncommon,1794,789,116,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,6
+65,SP_066,Guadalupe Bass,Guadalupe Bass,River Bend,Common,951,854,116,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,7
+66,SP_067,Peacock Bass,Peacock Bass,Rainforest River,Uncommon,1778,582,118,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,9
+67,SP_068,Walleye,Walleye,Big Lake,Uncommon,0,917,117,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,1
+68,SP_069,Sauger,Sauger,River Bend,Uncommon,1433,978,117,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,8
+69,SP_070,Zander,Zander,River Bend,Uncommon,1552,978,118,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,2
+70,SP_071,Yellow Perch,Yellow Perch,Big Lake,Common,1299,652,115,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,2
+71,SP_072,European Perch,European Perch,Lily Pond,Common,570,510,117,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,9
+72,SP_073,Ruffe,Ruffe,Big Lake,Common,1416,652,113,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,4,10
+73,SP_074,Red Drum (Redfish),Red Drum,Harbour Pier,Rare,0,789,118,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,3
+74,SP_075,Black Drum,Black Drum,Harbour Pier,Rare,1399,360,115,72,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,3
+75,SP_076,Spotted Seatrout,Spotted Seatrout,Harbour Pier,Uncommon,1791,1037,117,54,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,4
+76,SP_077,Weakfish,Weakfish,Harbour Pier,Uncommon,1910,1037,118,54,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,1
+77,SP_078,Atlantic Croaker,Atlantic Croaker,Harbour Pier,Common,1531,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,2
+78,SP_079,Red Grouper,Red Grouper,Reef Lagoon,Rare,1644,510,115,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,5
+79,SP_080,Gag Grouper,Gag Grouper,Coral Reef,Rare,843,789,117,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,3
+80,SP_081,Goliath Grouper,Goliath Grouper,Reef Lagoon,Legendary,1898,582,121,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,1,10
+81,SP_082,Nassau Grouper,Nassau Grouper,Coral Reef,Uncommon,1761,510,117,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,6
+82,SP_083,Coral Trout,Coral Trout,Reef Lagoon,Rare,119,917,117,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,7
+83,SP_084,Black Sea Bass,Black Sea Bass,Coral Reef,Uncommon,1721,436,117,70,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,8
+84,SP_085,Kelp Bass,Kelp Bass,Harbour Pier,Uncommon,1650,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,4
+85,SP_086,Common Snook,Common Snook,Tidal Estuary,Rare,962,789,119,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,4
+86,SP_087,Barramundi,Barramundi,Tidal Estuary,Rare,689,510,118,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,5
+87,SP_088,Nile Perch,Nile Perch,Rainforest River,Epic,1840,436,117,70,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,9
+88,SP_089,Murray Cod,Murray Cod,River Bend,Rare,120,789,120,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,6
+89,SP_090,Tautog (Blackfish),Tautog,Reef Lagoon,Uncommon,224,721,115,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,5
+90,SP_091,California Sheephead,California Sheephead,Harbour Pier,Uncommon,1769,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,7
+91,SP_092,Humphead Wrasse,Humphead Wrasse,Coral Reef,Epic,352,360,117,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,1
+92,SP_093,Stoplight Parrotfish,Stoplight Parrotfish,Reef Lagoon,Uncommon,0,652,116,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,2
+93,SP_094,Rainbow Parrotfish,Rainbow Parrotfish,Coral Reef,Uncommon,341,721,117,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,2,10
+94,SP_095,Nile Tilapia,Nile Tilapia,Rainforest River,Uncommon,1038,282,116,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,1
+95,SP_096,Atlantic Tarpon,Atlantic Tarpon,Harbour Pier,Epic,1162,721,119,64,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,3
+96,SP_097,Mahi-Mahi (Dolphinfish),Mahi-Mahi,Blue Water,Rare,1880,510,119,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,4
+97,SP_098,Banded Archerfish,Banded Archerfish,Tidal Estuary,Common,812,436,114,71,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,5
+98,SP_099,Silver Arowana,Silver Arowana,Rainforest River,Rare,956,1150,120,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,8
+99,SP_100,Asian Arowana,Asian Arowana,Rainforest River,Epic,1419,1095,121,51,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,6
+100,SP_101,Goldeye,Goldeye,River Bend,Common,1912,789,116,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,2
+101,SP_102,Mooneye,Mooneye,Big Lake,Common,118,652,116,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,6
+102,SP_103,Atlantic Flying Fish,Atlantic Flying Fish,Blue Water,Common,1815,113,117,79,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,7
+103,SP_104,Zebra Danio,Zebra Danio,Lily Pond,Common,1906,1150,111,44,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,9
+104,SP_105,Rosy Barb,Rosy Barb,Lily Pond,Common,1283,721,108,64,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,3
+105,SP_106,Golden Shiner,Golden Shiner,Lily Pond,Common,460,721,116,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,7
+106,SP_107,Emerald Shiner,Emerald Shiner,Big Lake,Common,1078,1150,114,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,8
+107,SP_108,Fathead Minnow,Fathead Minnow,Lily Pond,Common,599,1037,112,55,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,9
+108,SP_109,Mosquitofish,Mosquitofish,Lily Pond,Common,1313,1150,106,46,WhatsApp_Image_2026-12-13_at_5.20.19_PM.jpeg,5,10
+109,SP_110,Guppy,Guppy,Rainforest River,Common,1773,917,109,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,2,10
+110,SP_111,Channel Catfish,Channel Catfish,River Bend,Uncommon,1672,978,117,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,1
+111,SP_112,Blue Catfish,Blue Catfish,River Bend,Rare,1884,917,117,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,4
+112,SP_113,White Catfish,White Catfish,River Bend,Uncommon,1791,978,118,56,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,1
+113,SP_114,Wels Catfish,Wels Catfish,River Bend,Epic,236,652,115,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,5
+114,SP_115,Redtail Catfish,Redtail Catfish,Rainforest River,Rare,1069,854,119,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,8
+115,SP_116,Tiger Shovelnose Catfish,Tiger Shovelnose Catfish,Rainforest River,Rare,0,978,120,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,2
+116,SP_117,Common Carp,Common Carp,Lily Pond,Uncommon,0,582,117,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,6
+117,SP_118,Mirror Carp,Mirror Carp,Lily Pond,Uncommon,809,510,117,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,7
+118,SP_119,Koi Carp,Koi Carp,Lily Pond,Rare,242,789,117,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,9
+119,SP_120,Grass Carp,Grass Carp,River Bend,Rare,1083,789,118,62,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,2
+120,SP_121,Silver Carp,Silver Carp,River Bend,Rare,1888,652,117,66,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,3
+121,SP_122,Crucian Carp,Crucian Carp,Lily Pond,Common,471,360,112,73,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,4
+122,SP_123,Tench,Tench,Lily Pond,Uncommon,578,721,115,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,8
+123,SP_124,Common Barbel,Common Barbel,River Bend,Uncommon,706,917,118,58,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,9
+124,SP_125,Common Bream,Common Bream,Big Lake,Uncommon,1156,282,117,74,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,5
+125,SP_126,White Sucker,White Sucker,River Bend,Uncommon,713,1095,117,52,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,6
+126,SP_127,Smallmouth Buffalo,Smallmouth Buffalo,River Bend,Uncommon,353,652,116,67,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,7
+127,SP_128,Freshwater Drum,Freshwater Drum,Big Lake,Uncommon,119,582,118,68,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,8
+128,SP_129,Lake Sturgeon,Lake Sturgeon,Big Lake,Epic,361,1202,121,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,3,10
+129,SP_130,White Sturgeon,White Sturgeon,Tidal Estuary,Legendary,0,1202,121,44,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,1
+130,SP_131,Beluga Sturgeon,Beluga Sturgeon,Tidal Estuary,Legendary,473,1150,123,49,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,3
+131,SP_132,Sterlet,Sterlet,River Bend,Uncommon,466,1248,122,36,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,9
+132,SP_133,Paddlefish,Paddlefish,River Bend,Rare,484,1202,123,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,2,10
+133,SP_134,Striped Mullet,Striped Mullet,Harbour Pier,Uncommon,122,978,117,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,2
+134,SP_135,Sand Whiting,Sand Whiting,Harbour Pier,Common,1542,1095,116,51,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,1,10
+135,SP_136,Flathead Catfish,Flathead Catfish,River Bend,Rare,241,1095,116,53,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,3
+136,SP_137,Black Bullhead,Black Bullhead,Lily Pond,Common,713,1037,118,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,1
+137,SP_138,Yellow Bullhead,Yellow Bullhead,Lily Pond,Common,833,1037,117,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,2
+138,SP_139,Brown Bullhead,Brown Bullhead,Lily Pond,Common,952,1037,117,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,3
+139,SP_140,Common Pleco,Common Pleco,Rainforest River,Uncommon,928,510,118,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,4
+140,SP_141,Bristlenose Pleco,Bristlenose Pleco,Rainforest River,Common,238,917,114,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,4
+141,SP_142,Zebra Pleco,Zebra Pleco,Rainforest River,Common,471,652,115,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,1
+142,SP_143,Bronze Corydoras,Bronze Corydoras,Rainforest River,Common,0,854,114,61,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,4
+143,SP_144,Panda Corydoras,Panda Corydoras,Rainforest River,Common,0,721,101,66,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,5
+144,SP_145,Red Mullet (Goatfish),Red Mullet,Reef Lagoon,Common,695,721,118,65,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,5
+145,SP_146,Yellowtail Goatfish,Yellowtail Goatfish,Coral Reef,Common,815,721,117,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,6
+146,SP_147,Southern Kingfish,Southern Kingfish,Harbour Pier,Common,826,917,118,58,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,6
+147,SP_148,Northern Hogsucker,Northern Hogsucker,Lily Pond,Common,1071,1037,117,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,7
+148,SP_149,Chinese Algae Eater,Chinese Algae Eater,Lily Pond,Common,832,1095,118,52,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,8
+149,SP_150,Stone Loach,Stone Loach,Lily Pond,Common,1664,1150,118,45,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,9
+150,SP_151,Swordfish,Swordfish,Blue Water,Legendary,1393,721,121,64,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,2
+151,SP_152,Blue Marlin,Blue Marlin,Blue Water,Legendary,116,854,123,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,3
+152,SP_153,Black Marlin,Black Marlin,Blue Water,Legendary,1911,978,122,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,5
+153,SP_154,Striped Marlin,Striped Marlin,Blue Water,Epic,241,978,117,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,6
+154,SP_155,White Marlin,White Marlin,Blue Water,Epic,1190,1037,121,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,2,10
+155,SP_156,Atlantic Sailfish,Atlantic Sailfish,Blue Water,Epic,1275,282,122,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,4
+156,SP_157,Indo-Pacific Sailfish,Indo-Pacific Sailfish,Blue Water,Epic,239,582,121,68,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,1
+157,SP_158,Longbill Spearfish,Longbill Spearfish,Blue Water,Rare,1783,1095,118,50,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,2
+158,SP_159,Atlantic Cod,Atlantic Cod,Cold Deep,Rare,360,978,117,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,7
+159,SP_160,Pacific Cod,Pacific Cod,Cold Deep,Rare,1313,1037,117,55,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,3
+160,SP_161,Haddock,Haddock,Cold Deep,Uncommon,1190,854,117,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,8
+161,SP_162,Alaska Pollock,Alaska Pollock,Cold Deep,Uncommon,952,1095,117,52,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,4
+162,SP_163,Burbot,Burbot,Big Lake,Uncommon,609,1202,118,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,9
+163,SP_164,Lingcod,Lingcod,Reef Lagoon,Rare,0,1037,119,56,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,7
+164,SP_165,Cabezon,Cabezon,Coral Reef,Uncommon,1203,789,116,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,4,10
+165,SP_166,Oyster Toadfish,Oyster Toadfish,Harbour Pier,Common,241,854,117,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,8
+166,SP_167,Mottled Sculpin,Mottled Sculpin,Lily Pond,Common,359,1095,117,53,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,5
+167,SP_168,Round Goby,Round Goby,Big Lake,Common,1071,1095,116,52,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,6
+168,SP_169,Bluegill,Bluegill,Lily Pond,Common,562,201,110,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,9
+169,SP_170,Pumpkinseed Sunfish,Pumpkinseed Sunfish,Lily Pond,Common,115,282,110,76,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,1
+170,SP_171,Redear Sunfish (Shellcracker),Redear Sunfish,Lily Pond,Common,574,282,113,75,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,7
+171,SP_172,Green Sunfish,Green Sunfish,Lily Pond,Common,362,582,115,68,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,8
+172,SP_173,Longear Sunfish,Longear Sunfish,Lily Pond,Common,227,282,113,76,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,9
+173,SP_174,Warmouth,Warmouth,Lily Pond,Common,928,436,113,71,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,3,10
+174,SP_175,Rock Bass,Rock Bass,River Bend,Common,1043,436,115,71,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,2
+175,SP_176,Black Crappie,Black Crappie,Big Lake,Common,585,360,111,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,3,10
+176,SP_177,White Crappie,White Crappie,Big Lake,Common,1048,510,117,69,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,1
+177,SP_178,Sacramento Perch,Sacramento Perch,Big Lake,Common,1516,360,116,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,2
+178,SP_179,Sheepshead,Sheepshead,Harbour Pier,Uncommon,1361,113,113,80,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,3
+179,SP_180,Scup (Porgy),Scup,Harbour Pier,Common,1399,282,115,74,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,3
+180,SP_181,Red Porgy,Red Porgy,Reef Lagoon,Uncommon,698,360,116,73,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,4
+181,SP_182,Yellowtail Damselfish,Yellowtail Damselfish,Coral Reef,Common,479,582,109,68,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,5
+182,SP_183,Sergeant Major,Sergeant Major,Reef Lagoon,Common,1160,436,104,71,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,4
+183,SP_184,Blue-Green Chromis,Blue-Green Chromis,Coral Reef,Common,1309,854,111,60,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,6
+184,SP_185,Ocellaris Clownfish,Ocellaris Clownfish,Reef Lagoon,Uncommon,590,582,109,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,5
+185,SP_186,Maroon Clownfish,Maroon Clownfish,Coral Reef,Common,1266,436,106,71,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,5
+186,SP_187,Yellow Tang,Yellow Tang,Reef Lagoon,Common,674,201,103,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,1
+187,SP_188,Blue Hippo Tang,Blue Hippo Tang,Coral Reef,Common,934,721,109,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,6
+188,SP_189,Convict Tang,Convict Tang,Reef Lagoon,Common,1634,360,104,72,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,6
+189,SP_190,Queen Triggerfish,Queen Triggerfish,Coral Reef,Uncommon,1790,0,115,86,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,2
+190,SP_191,Gray Triggerfish,Gray Triggerfish,Reef Lagoon,Uncommon,0,201,115,79,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,7
+191,SP_192,Picasso Triggerfish,Picasso Triggerfish,Coral Reef,Rare,816,360,116,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,7
+192,SP_193,Freshwater Angelfish,Freshwater Angelfish,Rainforest River,Common,187,0,86,103,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,3
+193,SP_194,Altum Angelfish,Altum Angelfish,Rainforest River,Common,96,0,89,105,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,8
+194,SP_195,Blue Discus,Blue Discus,Rainforest River,Common,386,0,102,98,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,8
+195,SP_196,Green Discus,Green Discus,Rainforest River,Common,1136,0,101,91,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,9
+196,SP_197,Queen Angelfish,Queen Angelfish,Reef Lagoon,Common,779,201,107,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,4
+197,SP_198,French Angelfish,French Angelfish,Coral Reef,Common,572,113,100,83,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,7
+198,SP_199,Emperor Angelfish,Emperor Angelfish,Reef Lagoon,Common,888,201,112,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,9
+199,SP_200,Regal Angelfish,Regal Angelfish,Coral Reef,Common,934,360,111,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,8
+200,SP_201,Oscar Cichlid,Oscar Cichlid,Rainforest River,Common,1571,201,116,77,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,5
+201,SP_202,Green Severum,Green Severum,Rainforest River,Common,1476,113,112,80,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,4,10
+202,SP_203,Jack Dempsey Cichlid,Jack Dempsey Cichlid,Rainforest River,Common,1740,360,116,72,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,9
+203,SP_204,Convict Cichlid,Convict Cichlid,Rainforest River,Common,1858,360,112,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,1
+204,SP_205,Red-Bellied Piranha,Red-Bellied Piranha,Rainforest River,Common,0,510,107,70,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,3,10
+205,SP_206,Black Piranha,Black Piranha,Rainforest River,Common,0,436,111,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,2
+206,SP_207,Red-Bellied Pacu,Red-Bellied Pacu,Rainforest River,Uncommon,1374,436,112,71,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,3
+207,SP_208,Gourami (Three-Spot),Three-Spot Gourami,Rainforest River,Common,479,978,114,57,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,4
+208,SP_209,Dwarf Gourami,Dwarf Gourami,Rainforest River,Common,1002,201,109,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,6
+209,SP_210,Giant Gourami,Giant Gourami,Rainforest River,Uncommon,1113,201,116,78,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,5
+210,SP_211,Permit,Permit,Harbour Pier,Rare,674,113,116,82,WhatsApp_Image_2026-12-13_at_5.20.19_PM_1.jpeg,5,10
+211,SP_212,African Pompano,African Pompano,Reef Lagoon,Rare,1356,0,113,89,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,6
+212,SP_213,Lookdown,Lookdown,Harbour Pier,Common,813,0,105,93,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,1
+213,SP_214,Atlantic Moonfish,Atlantic Moonfish,Harbour Pier,Common,920,0,110,92,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,7
+214,SP_215,Atlantic Spadefish,Atlantic Spadefish,Coral Reef,Uncommon,1032,0,102,92,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,7
+215,SP_216,Mono Argentus,Mono Argentus,Tidal Estuary,Common,1471,0,94,88,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,8
+216,SP_217,Silver Dollar,Silver Dollar,Rainforest River,Common,1590,113,106,80,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,9
+217,SP_218,Black Skirt Tetra,Black Skirt Tetra,Rainforest River,Common,117,201,106,79,WhatsApp_Image_2026-12-13_at_5.20.18_PM_2.jpeg,5,10
+218,SP_219,Copperband Butterflyfish,Copperband Butterflyfish,Reef Lagoon,Common,1567,0,108,87,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,2
+219,SP_220,Longnose Butterflyfish,Longnose Butterflyfish,Coral Reef,Common,1907,0,111,86,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,8
+220,SP_221,Four-Eye Butterflyfish,Four-Eye Butterflyfish,Reef Lagoon,Common,792,113,104,82,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,1
+221,SP_222,Raccoon Butterflyfish,Raccoon Butterflyfish,Coral Reef,Common,225,201,106,79,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,2
+222,SP_223,Threadfin Butterflyfish,Threadfin Butterflyfish,Reef Lagoon,Common,1689,201,110,77,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,3
+223,SP_224,Moorish Idol,Moorish Idol,Coral Reef,Common,596,0,103,94,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,3
+224,SP_225,Longfin Bannerfish,Longfin Bannerfish,Reef Lagoon,Common,490,0,104,98,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,4
+225,SP_226,Sailfin Tang,Sailfin Tang,Coral Reef,Common,275,0,109,99,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,5
+226,SP_227,Scrawled Filefish,Scrawled Filefish,Reef Lagoon,Uncommon,701,582,118,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,9
+227,SP_228,Orange-Spotted Filefish,Orange-Spotted Filefish,Coral Reef,Common,588,652,116,67,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,6
+228,SP_229,Silver Hatchetfish,Silver Hatchetfish,Rainforest River,Common,109,510,110,70,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,7
+229,SP_230,Marbled Hatchetfish,Marbled Hatchetfish,Rainforest River,Common,360,854,113,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,4,10
+230,SP_231,Siamese Fighting Fish (Betta),Betta,Rainforest River,Common,1239,0,115,91,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,4
+231,SP_232,Paradise Fish,Paradise Fish,Rainforest River,Common,821,582,116,68,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,8
+232,SP_233,Atlantic Tripletail,Atlantic Tripletail,Harbour Pier,Uncommon,333,201,116,79,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,9
+233,SP_234,Green Scat,Green Scat,Tidal Estuary,Common,231,113,109,84,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,1,10
+234,SP_235,Tiger Datnoid,Tiger Datnoid,Tidal Estuary,Common,898,113,112,81,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,1
+235,SP_236,Geophagus Earth-Eater,Geophagus Earth-Eater,Rainforest River,Common,342,282,114,76,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,2
+236,SP_237,Pacific Halibut,Pacific Halibut,Cold Deep,Epic,1167,510,115,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,1
+237,SP_238,Atlantic Halibut,Atlantic Halibut,Cold Deep,Epic,1047,360,116,73,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,3
+238,SP_239,California Halibut,California Halibut,Harbour Pier,Rare,1165,360,116,73,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,4
+239,SP_240,Summer Flounder (Fluke),Summer Flounder,Harbour Pier,Uncommon,1516,282,117,74,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,5
+240,SP_241,Winter Flounder,Winter Flounder,Harbour Pier,Uncommon,113,436,116,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,6
+241,SP_242,Southern Flounder,Southern Flounder,Harbour Pier,Uncommon,1635,282,117,74,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,7
+242,SP_243,European Plaice,European Plaice,Cold Deep,Uncommon,1231,201,116,78,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,8
+243,SP_244,Dover Sole,Dover Sole,Harbour Pier,Uncommon,1516,721,116,64,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,9
+244,SP_245,Turbot,Turbot,Harbour Pier,Uncommon,1012,113,114,81,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,2,10
+245,SP_246,Peacock Flounder,Peacock Flounder,Reef Lagoon,Common,1754,282,114,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,5
+246,SP_247,Monkfish (Goosefish),Monkfish,Cold Deep,Rare,1870,282,115,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,6
+247,SP_248,Northern Stargazer,Northern Stargazer,Harbour Pier,Common,354,917,116,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,2
+248,SP_249,Sargassum Frogfish,Sargassum Frogfish,Blue Water,Common,342,113,113,84,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,1
+249,SP_250,Giant Frogfish,Giant Frogfish,Coral Reef,Common,451,201,109,79,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,3
+250,SP_251,Red-Lipped Batfish,Red-Lipped Batfish,Reef Lagoon,Common,1321,789,117,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,7
+251,SP_252,Stonefish,Stonefish,Coral Reef,Common,231,436,118,72,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,4
+252,SP_253,Southern Stingray,Southern Stingray,Harbour Pier,Rare,0,113,112,86,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,2
+253,SP_254,Spotted Eagle Ray,Spotted Eagle Ray,Reef Lagoon,Epic,1128,113,115,81,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,5
+254,SP_255,Giant Manta Ray,Giant Manta Ray,Blue Water,Legendary,114,113,115,85,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,8
+255,SP_256,Cownose Ray,Cownose Ray,Harbour Pier,Rare,1349,201,112,78,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,3
+256,SP_257,Bluespotted Ribbontail Ray,Bluespotted Ribbontail Ray,Coral Reef,Uncommon,457,113,113,84,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,4
+257,SP_258,Freshwater Motoro Stingray,Freshwater Motoro Stingray,Rainforest River,Uncommon,458,282,114,76,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,5
+258,SP_259,Atlantic Guitarfish,Atlantic Guitarfish,Harbour Pier,Uncommon,1801,201,117,77,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,6
+259,SP_260,Smalltooth Sawfish,Smalltooth Sawfish,Harbour Pier,Legendary,595,978,120,57,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,9
+260,SP_261,Pacific Angelshark,Pacific Angelshark,Harbour Pier,Rare,1245,113,114,81,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,7
+261,SP_262,Barndoor Skate,Barndoor Skate,Cold Deep,Rare,1677,0,111,87,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,8
+262,SP_263,American Eel,American Eel,Tidal Estuary,Uncommon,351,436,112,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,9
+263,SP_264,European Eel,European Eel,Tidal Estuary,Uncommon,465,436,112,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,3,10
+264,SP_265,Japanese Eel,Japanese Eel,Tidal Estuary,Uncommon,1488,436,112,71,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,1
+265,SP_266,Green Moray Eel,Green Moray Eel,Reef Lagoon,Epic,1698,113,115,80,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,2
+266,SP_267,Spotted Moray Eel,Spotted Moray Eel,Coral Reef,Rare,689,282,112,75,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,3
+267,SP_268,Snowflake Moray Eel,Snowflake Moray Eel,Reef Lagoon,Uncommon,579,436,115,72,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,4
+268,SP_269,Zebra Moray Eel,Zebra Moray Eel,Coral Reef,Rare,0,360,112,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,4,10
+269,SP_270,Ribbon Eel,Ribbon Eel,Reef Lagoon,Uncommon,803,282,115,75,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,6
+270,SP_271,Conger Eel,Conger Eel,Cold Deep,Epic,920,282,116,75,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,5
+271,SP_272,Electric Eel,Electric Eel,Rainforest River,Epic,1440,789,113,62,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,1
+272,SP_273,Black Ghost Knifefish,Black Ghost Knifefish,Rainforest River,Common,0,1248,118,40,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,7
+273,SP_274,Clown Knifefish,Clown Knifefish,Rainforest River,Uncommon,946,917,117,58,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,6
+274,SP_275,Wolf Eel,Wolf Eel,Cold Deep,Epic,475,854,115,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,2
+275,SP_276,Atlantic Wolffish,Atlantic Wolffish,Cold Deep,Rare,717,978,117,57,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,7
+276,SP_277,American Sand Lance,American Sand Lance,Harbour Pier,Common,952,1248,117,26,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,8
+277,SP_278,Garden Eel,Garden Eel,Coral Reef,Common,1311,1248,114,22,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,9
+278,SP_279,Weather Loach (Dojo),Weather Loach,Lily Pond,Common,1097,1202,117,41,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,4,10
+279,SP_280,Kuhli Loach,Kuhli Loach,Rainforest River,Common,120,1248,113,39,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,1
+280,SP_281,Clown Loach,Clown Loach,Rainforest River,Common,1045,721,115,65,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,3
+281,SP_282,Sea Lamprey,Sea Lamprey,Tidal Estuary,Uncommon,939,582,114,68,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,8
+282,SP_283,Pacific Hagfish,Pacific Hagfish,Cold Deep,Uncommon,1422,854,113,60,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,2
+283,SP_284,Ropefish (Reedfish),Ropefish,Rainforest River,Common,1555,789,115,62,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,3
+284,SP_285,Ornate Bichir,Ornate Bichir,Rainforest River,Uncommon,1216,1202,120,41,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,4
+285,SP_286,Atlantic Needlefish,Atlantic Needlefish,Harbour Pier,Uncommon,1071,1248,118,26,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,5
+286,SP_287,Houndfish,Houndfish,Reef Lagoon,Rare,974,1202,121,42,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,6
+287,SP_288,Ballyhoo,Ballyhoo,Blue Water,Common,711,1248,118,33,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,7
+288,SP_289,Trumpetfish,Trumpetfish,Coral Reef,Uncommon,831,1248,119,30,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,8
+289,SP_290,Bluespotted Cornetfish,Bluespotted Cornetfish,Reef Lagoon,Rare,1191,1248,118,24,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,4
+290,SP_291,Alligator Gar,Alligator Gar,River Bend,Epic,1338,1202,120,41,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,5
+291,SP_292,Longnose Gar,Longnose Gar,River Bend,Rare,590,1248,119,35,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,9
+292,SP_293,Spotted Gar,Spotted Gar,Lily Pond,Uncommon,1460,1202,118,41,WhatsApp_Image_2026-12-13_at_5.20.18_PM_1.jpeg,5,10
+293,SP_294,Florida Gar,Florida Gar,Lily Pond,Uncommon,344,1248,120,37,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,1
+294,SP_295,Northern Pike,Northern Pike,Big Lake,Rare,1580,1202,120,41,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,2
+295,SP_296,Muskellunge,Muskellunge,Big Lake,Epic,729,1202,121,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,3
+296,SP_297,Tiger Muskellunge,Tiger Muskellunge,Big Lake,Epic,1784,1150,120,45,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,4
+297,SP_298,Chain Pickerel,Chain Pickerel,Lily Pond,Uncommon,1702,1202,119,41,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,5
+298,SP_299,Redfin Pickerel,Redfin Pickerel,Lily Pond,Common,1823,1202,116,41,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,6
+299,SP_300,Great Barracuda,Great Barracuda,Coral Reef,Rare,1903,1095,119,50,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,6
+300,SP_301,Pacific Barracuda,Pacific Barracuda,Harbour Pier,Rare,852,1202,120,43,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,7
+301,SP_302,Bowfin,Bowfin,Lily Pond,Uncommon,1421,1150,119,46,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,8
+302,SP_303,Arapaima,Arapaima,Rainforest River,Legendary,1542,1150,120,46,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,9
+303,SP_304,Golden Wonder Killifish,Golden Wonder Killifish,Rainforest River,Common,0,1150,116,50,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,9
+304,SP_305,Banded Killifish,Banded Killifish,Big Lake,Common,118,1150,115,50,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,1,10
+305,SP_306,Mummichog,Mummichog,Tidal Estuary,Common,592,854,117,61,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,1
+306,SP_307,Four-Eyed Fish,Four-Eyed Fish,Tidal Estuary,Common,1194,1150,117,47,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,7
+307,SP_308,Porcupinefish,Porcupinefish,Reef Lagoon,Uncommon,1463,201,106,78,WhatsApp_Image_2026-12-13_at_5.20.19_PM_2.jpeg,5,10
+308,SP_309,Spotted Burrfish,Spotted Burrfish,Coral Reef,Common,1283,360,114,73,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,2
+309,SP_310,Green Spotted Puffer,Green Spotted Puffer,Tidal Estuary,Common,1065,917,111,58,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,3
+310,SP_311,Figure-Eight Puffer,Figure-Eight Puffer,Tidal Estuary,Common,1537,854,113,60,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,4
+311,SP_312,Pea Puffer,Pea Puffer,Rainforest River,Common,1189,1095,108,52,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,5
+312,SP_313,Mbu Puffer,Mbu Puffer,Rainforest River,Uncommon,361,789,118,63,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,6
+313,SP_314,Ocean Sunfish (Mola Mola),Ocean Sunfish,Blue Water,Legendary,0,0,94,111,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,8
+314,SP_315,Yellow Boxfish,Yellow Boxfish,Reef Lagoon,Common,696,436,114,72,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,7
+315,SP_316,Longhorn Cowfish,Longhorn Cowfish,Coral Reef,Common,472,917,113,59,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,9
+316,SP_317,Scrawled Cowfish,Scrawled Cowfish,Reef Lagoon,Common,1284,510,116,69,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,8
+317,SP_318,Spotted Trunkfish,Spotted Trunkfish,Coral Reef,Common,706,652,116,67,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,9
+318,SP_319,Common Lumpfish,Common Lumpfish,Cold Deep,Common,114,360,118,74,WhatsApp_Image_2026-12-13_at_5.20.19_PM_4.jpeg,2,10
+319,SP_320,Pacific Spiny Lumpsucker,Pacific Spiny Lumpsucker,Cold Deep,Common,1920,201,106,77,WhatsApp_Image_2026-12-13_at_5.20.19_PM_3.jpeg,5,10

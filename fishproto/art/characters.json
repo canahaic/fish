@@ -1,0 +1,47 @@
+{
+ "sprites": {
+  "angler": [
+   0,
+   0,
+   37,
+   60
+  ],
+  "angler_f": [
+   39,
+   0,
+   37,
+   60
+  ],
+  "cat_sit": [
+   78,
+   0,
+   21,
+   22
+  ],
+  "cat_alert": [
+   101,
+   0,
+   21,
+   22
+  ],
+  "cat_loaf": [
+   124,
+   0,
+   25,
+   13
+  ],
+  "cat_walk1": [
+   151,
+   0,
+   26,
+   17
+  ],
+  "cat_walk2": [
+   179,
+   0,
+   26,
+   17
+  ]
+ },
+ "note": "angler and angler_f share one canvas and swap directly"
+}

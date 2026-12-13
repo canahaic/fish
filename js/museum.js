@@ -20,8 +20,7 @@ function curatorNote(ind) {
   if (typeof originKnown === "function" && !originKnown(ind.sp.id)) return `${starText(n)}  We can't place where this one comes from. Its traits don't match any waters you know yet.`;
   const why = [];
   if (ind.morph !== "normal") why.push({ golden: "that golden colouring is extraordinary", albino: "a true albino", melanistic: "fully melanistic, very fine" }[ind.morph]);
-  ind.mods.filter(m => m !== "scar").forEach(m => why.push({ redEyes: "the red eyes", antennae: "those antennae", fangs: "the fangs", tallDorsal: "the tall dorsal",
-    spots: "the spotting", stripes: "clean stripes", glow: "it glows" }[m]));
+  ind.mods.filter(m => m !== "scar").forEach(m => why.push({ spots: "the pale spots", stripes: "those dark stripes", glow: "that faint glow" }[m]));
   if (ind.sizeF > 1.35) why.push("an exceptional size"); else if (ind.sizeF < 0.7) why.push("though it's small");
   if (ind.mods.includes("scar")) why.push("the scar takes a little away");
   return `${starText(n)}  ${why.length ? why[0][0].toUpperCase() + why.join(", ").slice(1) + "." : n <= 2 ? "An ordinary example." : "A good, typical example."}`;
@@ -42,7 +41,7 @@ function donate(museum, ind) {
 function nextMilestone(museum) { const n = Object.keys(museum.specimens).length; return MUSEUM_MILESTONES.find(m => m.at > n); }
 
 // ---------- shared tanks: similar species (same body type) live together ----------
-const TANK_NAMES = ["Scaleback tank", "Armoured tank", "Puffer tank", "Glassfin tank", "Reef tank", "Eel tank", "Shellback tank", "Petalfin tank", "Wisp tank", "Ember tank"];
+const TANK_NAMES = ["Open water tank", "Deep-body tank", "Riverbed tank", "Eel tank", "Weedbed tank", "Puffer tank", "Ray pool", "Sand-flat tank", "Armour tank", "Ocean giant tank"];
 // wing: a biome index, or "mystery" for fish you can't place yet
 function museumTanks(wing) {
   const recs = Object.values(save.museum.specimens).filter(r => wing === "mystery" ? !originKnown(r.id) : (SPECIES[r.id].biome === wing && originKnown(r.id)));
