@@ -2,312 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>First-Person Pixel Fishing POC</title>
-<style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; font-family: monospace; background: #0f171e; color: #e0fbfc;
-    display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 10px;
-  }
-  .panel {
-    background: #1b263b; border: 2px solid #415a77; border-radius: 6px;
-    padding: 10px; width: 100%; max-width: 520px;
-  }
-  canvas {
-    width: 100%; aspect-ratio: 16 / 10; background: #1d3557;
-    border: 2px solid #0d1b2a; display: block;
-    image-rendering: pixelated; image-rendering: crisp-edges;
-  }
-  .bars { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .bar-wrap { background: #0d1b2a; height: 18px; position: relative; border: 1px solid #415a77; }
-  .bar-fill { height: 100%; transition: width 0.08s linear; }
-  .bar-label {
-    position: absolute; inset: 0; display: flex; align-items: center;
-    justify-content: center; font-size: 11px; font-weight: bold; text-shadow: 1px 1px 0 #000;
-  }
-  .row { display: flex; gap: 6px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-  button, select {
-    background: #2b4152; color: #fff; border: 2px solid #5c7cfa;
-    padding: 6px 10px; font-family: monospace; font-size: 12px; cursor: pointer;
-  }
-  #actionBtn {
-    width: 100%; padding: 14px; font-size: 14px; font-weight: bold;
-    background: #2a9d8f; border-color: #8ecae6; margin-top: 8px;
-  }
-  #actionBtn.holding { background: #e9c46a; color: #0d1b2a; }
-  .upgrades { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-  .upg-btn { text-align: left; font-size: 11px; }
-  .status { font-size: 12px; color: #a8dadc; min-height: 18px; text-align: center; margin-top: 6px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Quiet Waters — fishing prototype</title>
+<meta name="claude:search" content="A calm pixel-art fishing game prototype seen in side view: an angler on a dock, a lake cross-section and fish fighting on the line. Hold to reel while the fish rests and let go when it runs; fish are built from tail, body and head parts across 1000 species. Includes a catch reveal, journal, tackle upgrades and spots with rain. Similar to cozy fishing and incremental games.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="panel">
-  <div class="row" style="margin-bottom:8px;">
-    <select id="tierSelect">
-      <option value="0">Tier 0: Common Minnow</option>
-      <option value="1">Tier 4: Rare Reefback</option>
-      <option value="2">Tier 7: Epic Abyssal</option>
-      <option value="3">Tier 9: Legendary Leviathan</option>
-    </select>
-    <button id="castBtn">Cast Line</button>
-  </div>
-
-  <!-- Low-res internal canvas for crisp pixel art -->
-  <canvas id="view" width="240" height="150"></canvas>
-  <div class="status" id="statusText">Cast your line into the lake...</div>
-
-  <div class="bars">
-    <div class="bar-wrap">
-      <div class="bar-fill" id="distBar" style="width:100%;background:#2a9d8f;"></div>
-      <div class="bar-label" id="distLabel">Distance: 0m</div>
+<div id="app">
+  <header class="bar">
+    <div class="left">
+      <span id="coins" class="coins" title="Coin jar">0</span>
+      <select id="spotSelect" title="Fishing spot"></select>
+      <button id="weatherBtn" class="chip" title="Weather">Clear</button>
     </div>
-    <div class="bar-wrap">
-      <div class="bar-fill" id="stamBar" style="width:100%;background:#e76f51;"></div>
-      <div class="bar-label" id="stamLabel">Stamina: 0</div>
+    <div class="right">
+      <button id="tackleBtn">Tackle</button>
+      <button id="journalBtn">Journal</button>
+      <button id="settingsBtn" title="Settings">⚙</button>
     </div>
-  </div>
+  </header>
 
-  <button id="actionBtn" disabled>HOLD: Reel | RELEASE: Surge | TAP: Sulk</button>
+  <div id="stage">
+    <canvas id="view" width="320" height="180"></canvas>
+  </div>
+  <div id="status" class="status">Hold anywhere on the water to cast.</div>
+  <div class="hint">Hold <b>mouse</b>, <b>finger</b> or <b>space</b> to reel · let go to give line</div>
 </div>
 
-<div class="panel">
-  <div class="row">
-    <strong style="font-size:12px;">Rod & Line Upgrades</strong>
-    <button id="maxAllBtn" style="padding:3px 8px;">Max All</button>
-  </div>
-  <div class="upgrades">
-    <button class="upg-btn" id="upgReel">Reel Power: Lv 1</button>
-    <button class="upg-btn" id="upgDrag">Drag Resistance: Lv 1</button>
-    <button class="upg-btn" id="upgTug">Hook Grip: Lv 1</button>
-    <button class="upg-btn" id="upgSense">Intuition: Lv 1</button>
+<!-- Catch reveal -->
+<div id="reveal" class="modal hidden">
+  <div class="card">
+    <canvas id="revealCanvas" width="256" height="160"></canvas>
+    <h2 id="rvName"></h2>
+    <div id="rvMeta" class="meta"></div>
+    <div id="rvTraits" class="traits"></div>
+    <div id="rvBuyer" class="buyer"></div>
+    <div id="rvNotes" class="notes"></div>
+    <div class="row">
+      <button id="sellBtn" class="primary"></button>
+      <button id="releaseBtn">Release</button>
+    </div>
   </div>
 </div>
 
-<script>
-const TIERS = [
-  { name: "Common Minnow", dist: 15, stam: 80, spd: 1.0, surge: 0.25, sulk: 0.15, col: "#7bdff2", sz: 1 },
-  { name: "Rare Reefback", dist: 45, stam: 450, spd: 1.3, surge: 0.40, sulk: 0.30, col: "#80ed99", sz: 1.3 },
-  { name: "Epic Abyssal",  dist: 75, stam: 1600, spd: 1.6, surge: 0.45, sulk: 0.35, col: "#f7aef8", sz: 1.6 },
-  { name: "Legendary Leviathan", dist: 100, stam: 5500, spd: 1.9, surge: 0.50, sulk: 0.40, col: "#ffbe0b", sz: 2.0 }
-];
+<!-- Tackle -->
+<div id="tackle" class="modal hidden">
+  <div class="card wide">
+    <div class="row space"><h2>Tackle</h2><button class="close" data-close="tackle">✕</button></div>
+    <div id="tackleList"></div>
+  </div>
+</div>
 
-const upg = { reel: 1, drag: 1, tug: 1, sense: 1 };
-let fish = null, holding = false, holdStart = 0, tStart = 0, lastT = performance.now(), rodKick = 0;
+<!-- Journal -->
+<div id="journal" class="modal hidden">
+  <div class="card wide">
+    <div class="row space"><h2>Journal <span id="jCount" class="muted"></span></h2><button class="close" data-close="journal">✕</button></div>
+    <div id="jTabs" class="tabs"></div>
+    <div class="jbody">
+      <div id="jGrid" class="grid"></div>
+      <div id="jDetail" class="detail"></div>
+    </div>
+  </div>
+</div>
 
-// Ambient birds & ripples for chill vibe
-const birds = [{ x: 30, y: 18, v: 6 }, { x: 140, y: 12, v: 4 }];
-const ripples = [];
+<!-- Settings -->
+<div id="settings" class="modal hidden">
+  <div class="card">
+    <div class="row space"><h2>Settings</h2><button class="close" data-close="settings">✕</button></div>
+    <label class="opt"><input type="checkbox" id="optHints"> Beginner hints (spell out what the fish is doing)</label>
+    <h3>Prototype tools</h3>
+    <label class="opt"><input type="checkbox" id="optDebug"> Show fight numbers</label>
+    <label class="opt">Only hook: <select id="optTier">
+      <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
+      <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
+    <div class="row">
+      <button id="devCoins">+500 coins</button>
+      <button id="devMax">Max all gear</button>
+      <button id="devReset" class="danger">Reset save</button>
+    </div>
+  </div>
+</div>
 
-const cv = document.getElementById("view"), ctx = cv.getContext("2d");
-const stTxt = document.getElementById("statusText"), btn = document.getElementById("actionBtn");
-
-function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-
-function startFish() {
-  const t = TIERS[document.getElementById("tierSelect").value];
-  fish = { ...t, maxD: t.dist, maxS: t.stam, state: "GLIDE", timer: 2.5, swimX: 0, phase: 0, shake: 0 };
-  tStart = performance.now();
-  btn.disabled = false;
-  stTxt.textContent = `Hooked ${fish.name}! Hold to reel while calm.`;
-}
-
-function nextState() {
-  if (fish.stam <= 0) { fish.state = "EXHAUSTED"; fish.timer = 999; stTxt.textContent = "EXHAUSTED! Hold to land it!"; return; }
-  const r = Math.random();
-  if (r < fish.surge) {
-    fish.state = "TELEGRAPH"; fish.timer = 0.8 + upg.sense * 0.25;
-    stTxt.textContent = "SPLASH WARNING! Get ready to RELEASE...";
-  } else if (r < fish.surge + fish.sulk) {
-    fish.state = "SULK"; fish.timer = 3.5 / fish.spd;
-    stTxt.textContent = "DIVE SULK! TAP rapidly to pull it up!";
-  } else {
-    fish.state = "GLIDE"; fish.timer = 3.0 / fish.spd;
-    stTxt.textContent = "GLIDING — HOLD to reel in!";
-  }
-}
-
-function doTap() {
-  if (!fish || fish.state !== "SULK") return;
-  fish.stam = Math.max(0, fish.stam - 18 * Math.pow(1.45, upg.tug - 1));
-  fish.timer -= 0.45; fish.shake = 3; rodKick = 5;
-  ripples.push({ x: 120 + fish.swimX, y: getDepthY(), r: 2, a: 1 });
-  if (fish.timer <= 0) nextState();
-}
-
-function getDepthY() {
-  // Perspective mapping: far = horizon (y=56), near = boat/shore (y=128)
-  const ratio = fish ? fish.dist / fish.maxD : 0.5;
-  return 58 + (1 - ratio) * 68;
-}
-
-function update(dt) {
-  birds.forEach(b => { b.x += b.v * dt; if (b.x > 250) b.x = -15; });
-  for (let i = ripples.length - 1; i >= 0; i--) {
-    ripples[i].r += 14 * dt; ripples[i].a -= 0.9 * dt;
-    if (ripples[i].a <= 0) ripples.splice(i, 1);
-  }
-  rodKick = Math.max(0, rodKick - 25 * dt);
-
-  if (!fish) return;
-  fish.phase += dt * (fish.state === "SURGE" ? 16 : 4);
-  fish.shake = Math.max(0, fish.shake - 15 * dt);
-  fish.timer -= dt;
-
-  // Lateral perspective sway across the water
-  const swayAmp = fish.state === "SURGE" ? 45 : (fish.state === "SULK" ? 4 : 22);
-  fish.swimX += (Math.sin(fish.phase * 0.6) * swayAmp - fish.swimX) * 4 * dt;
-
-  if (Math.random() < (fish.state === "SURGE" ? 0.35 : 0.06)) {
-    ripples.push({ x: 120 + fish.swimX, y: getDepthY(), r: 1, a: 0.8 });
-  }
-
-  const reelP = 6 * Math.pow(1.5, upg.reel - 1);
-  const dragP = 22 * Math.pow(1.55, upg.drag - 1);
-  const autoR = (upg.sense - 1) * 0.06;
-
-  if (fish.state === "EXHAUSTED" && holding) fish.dist -= reelP * 3 * dt;
-  else if (fish.state === "GLIDE") {
-    if (holding) { fish.dist -= reelP * dt; fish.stam -= reelP * 1.2 * dt; }
-    if (fish.timer <= 0) nextState();
-  } else if (fish.state === "TELEGRAPH") {
-    if (holding) fish.dist -= reelP * 0.3 * dt;
-    if (fish.timer <= 0) { fish.state = "SURGE"; fish.timer = 2.2; stTxt.textContent = "SURGING! RELEASE button!"; }
-  } else if (fish.state === "SURGE") {
-    if (holding) {
-      fish.dist = Math.min(fish.maxD, fish.dist + (12 / Math.sqrt(upg.tug)) * dt);
-      fish.stam = Math.min(fish.maxS, fish.stam + fish.maxS * 0.015 * dt);
-      fish.shake = 2;
-    } else fish.stam -= dragP * dt;
-    if (fish.timer <= 0) nextState();
-  } else if (fish.state === "SULK") {
-    if (holding) fish.stam = Math.min(fish.maxS, fish.stam + fish.maxS * 0.008 * dt);
-    if (fish.timer <= 0) nextState();
-  }
-
-  fish.stam = Math.max(0, fish.stam);
-  if (fish.dist <= 0 || (fish.stam / fish.maxS <= autoR && holding)) {
-    stTxt.textContent = `CAUGHT ${fish.name} in ${((performance.now() - tStart) / 1000).toFixed(1)}s!`;
-    fish = null; holding = false; btn.classList.remove("holding"); btn.disabled = true;
-    setBars(0, 1, 0, 1); return;
-  }
-  setBars(fish.dist, fish.maxD, fish.stam, fish.maxS);
-}
-
-function setBars(d, md, s, ms) {
-  document.getElementById("distBar").style.width = `${(d / md) * 100}%`;
-  document.getElementById("distLabel").textContent = `Distance: ${Math.ceil(d)}m / ${md}m`;
-  document.getElementById("stamBar").style.width = `${(s / ms) * 100}%`;
-  document.getElementById("stamLabel").textContent = `Stamina: ${Math.ceil(s)} / ${ms}`;
-}
-
-function draw() {
-  // 1. Pixel Sky & Distant Tree Line
-  px(0, 0, 240, 28, "#264653");
-  px(0, 28, 240, 16, "#2a6f97");
-  for (let x = 0; x < 240; x += 8) {
-    const h = 6 + ((x * 7) % 7);
-    px(x, 44 - h, 8, h, "#1b4332");
-  }
-
-  // Ambient pixel birds
-  birds.forEach(b => {
-    const flap = Math.sin(lastT * 0.008 + b.x) > 0 ? -1 : 1;
-    px(b.x, b.y, 2, 1, "#e0fbfc");
-    px(b.x - 2, b.y + flap, 2, 1, "#e0fbfc");
-    px(b.x + 2, b.y + flap, 2, 1, "#e0fbfc");
-  });
-
-  // 2. Perspective Water Bands
-  px(0, 44, 240, 106, "#1d3557");
-  for (let y = 48; y < 145; y += 6) {
-    const w = 12 + (y - 44) * 0.4;
-    const shift = Math.sin(lastT * 0.002 + y) * 6;
-    px(40 + shift, y, w, 1, "#457b9d");
-    px(150 - shift, y + 2, w, 1, "#457b9d");
-  }
-
-  // Surface Ripples (foreshortened ovals)
-  ripples.forEach(rp => {
-    ctx.strokeStyle = `rgba(224, 251, 252, ${rp.a})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(rp.x, rp.y, rp.r * 1.8, rp.r * 0.6, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-  // 3. Underwater Fish Silhouette (Scales bigger as it gets closer!)
-  let targetX = 120, targetY = 92;
-  if (fish) {
-    const closeness = 1 - (fish.dist / fish.maxD); // 0 = far, 1 = close
-    const scale = (0.45 + closeness * 0.95) * fish.sz;
-    targetX = 120 + fish.swimX + (Math.random() - 0.5) * fish.shake;
-    targetY = getDepthY() + (fish.state === "SULK" ? 5 : 0);
-
-    // Telegraph warning flash on water surface
-    if (fish.state === "TELEGRAPH") {
-      px(targetX - 10 * scale, targetY - 6 * scale, 20 * scale, 12 * scale, "rgba(255, 209, 102, 0.45)");
-    }
-
-    // Pixel Fish Shadow under water
-    const bodyW = 14 * scale, bodyH = 6 * scale;
-    const col = fish.state === "EXHAUSTED" ? "#8d99ae" : (fish.state === "SULK" ? "#0d1b2a" : fish.col);
-    px(targetX - bodyW / 2, targetY - bodyH / 2, bodyW, bodyH, col);
-    // Tail wag
-    const dir = fish.swimX >= 0 ? -1 : 1;
-    const wag = Math.sin(fish.phase * 2) * 2 * scale;
-    px(targetX + dir * (bodyW / 2), targetY - (bodyH / 2) + wag, 4 * scale, bodyH, col);
-  }
-
-  // 4. First-Person Fishing Rod & Line (Bottom foreground)
-  const rodTipX = 148 + (fish ? fish.swimX * 0.25 : 0);
-  const rodTipY = 96 + (holding ? 6 : 0) + rodKick;
-
-  if (fish) {
-    ctx.strokeStyle = (fish.state === "SURGE" && holding) ? "#ff4d6d" : "#f1faee";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(rodTipX, rodTipY);
-    ctx.lineTo(targetX, targetY);
-    ctx.stroke();
-  }
-
-  // Pixel Rod Shaft angled from bottom-right corner
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    const rx = 205 + (rodTipX - 205) * t;
-    const ry = 150 + (rodTipY - 150) * t;
-    const thick = Math.max(1, Math.round(4 - t * 3));
-    px(rx, ry, thick, thick, i % 4 === 0 ? "#e76f51" : "#6f4e37");
-  }
-}
-
-function loop(now) {
-  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-  update(dt); draw(); requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-function pStart(e) { if (e) e.preventDefault(); if (!btn.disabled) { holding = true; holdStart = performance.now(); btn.classList.add("holding"); } }
-function pEnd(e) { if (e) e.preventDefault(); if (!holding) return; holding = false; btn.classList.remove("holding"); if (performance.now() - holdStart < 220) doTap(); }
-
-btn.addEventListener("mousedown", pStart); window.addEventListener("mouseup", pEnd);
-btn.addEventListener("touchstart", pStart, { passive: false }); window.addEventListener("touchend", pEnd);
-window.addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat) pStart(e); });
-window.addEventListener("keyup", e => { if (e.code === "Space") pEnd(e); });
-
-document.getElementById("castBtn").onclick = startFish;
-function updUI() {
-  document.getElementById("upgReel").textContent = `Reel Power: Lv ${upg.reel}`;
-  document.getElementById("upgDrag").textContent = `Drag Resistance: Lv ${upg.drag}`;
-  document.getElementById("upgTug").textContent = `Hook Grip: Lv ${upg.tug}`;
-  document.getElementById("upgSense").textContent = `Intuition: Lv ${upg.sense}`;
-}
-document.getElementById("upgReel").onclick = () => { if (upg.reel < 6) upg.reel++; updUI(); };
-document.getElementById("upgDrag").onclick = () => { if (upg.drag < 6) upg.drag++; updUI(); };
-document.getElementById("upgTug").onclick = () => { if (upg.tug < 6) upg.tug++; updUI(); };
-document.getElementById("upgSense").onclick = () => { if (upg.sense < 6) upg.sense++; updUI(); };
-document.getElementById("maxAllBtn").onclick = () => { upg.reel = upg.drag = upg.tug = upg.sense = 6; updUI(); };
-</script>
+<script src="js/names.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
