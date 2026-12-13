@@ -1,7 +1,7 @@
 // ============================================================
 // scene.js — builds the lake from the hand-drawn sprites in art/scene.png
 // using the layout in art/scene.json, per season; sky and lighting by hour.
-// The view is 216 x 384; the world is 640 x 640 and gets deeper to the right.
+// The view is 304 x 540 world pixels (drawn at 2x); the world is 1450 x 870.
 // ============================================================
 const SEASON_NAMES = ["spring", "summer", "autumn", "winter"];
 const atlasCache = {};
@@ -10,13 +10,39 @@ function lerpPts(pts, v, ai, bi) {
     if ((v >= a[ai] && v <= b[ai]) || (v <= a[ai] && v >= b[ai])) { const t = (v - a[ai]) / ((b[ai] - a[ai]) || 1); return a[bi] + (b[bi] - a[bi]) * t; } }
   return v < pts[0][ai] ? pts[0][bi] : pts[pts.length - 1][bi];
 }
+// ---------- scene setup ----------
+// The lake is your painting (art/lake_bg.png, 1450 x 870, sky cut out) with the sky,
+// the seasonal tree and the dock as separate layers. Old pixel sprites (gifts, icons,
+// sun & moon) are drawn at 2x; the fisher and cat come from art/characters.png at 1.5x.
+const OLD_SPRITE_SCALE = 2, CHAR_SCALE = 1.5;
+function setupScene(old, lake, chars) {
+  const sc = Object.assign({}, old);
+  sc.world = lake.world; sc.surface = lake.surface;
+  sc.bedPts = lake.bed.map((y, i) => [i * lake.bed_step, y]);
+  sc.bankEdge = [[178, lake.surface], [250, 300], [330, 380], [400, 450], [450, 476]];
+  sc.bed = sc.bedPts.filter(([x]) => x >= 450);
+  sc.deck = [116, 353, 187]; sc.grassY = 196; sc.dockAt = lake.dock_at; sc.trees = lake.trees;
+  sprites: {
+    const sp = {};
+    for (const k in old.sprites) sp[k] = old.sprites[k].concat(["scene", OLD_SPRITE_SCALE]);
+    for (const k in chars.sprites) sp[k] = chars.sprites[k].concat(["characters", CHAR_SCALE]);
+    sc.sprites = sp;
+  }
+  const L = sc.layout = Object.assign({}, old.layout);
+  L.weeds = []; L.lily = [];
+  L.angler = [310, 117];
+  L.mug = [292, 172];
+  L.decor = { lantern: ["lantern_post", 222, 148], plant: ["plant_pot", 128, 174], chime: ["chime", 120, 104], catbed: ["cat_bed", 188, 174],
+    bunting: [[232, 150], [330, 150]], cushion: ["cushion", 300, 182], radio: ["radio", 164, 172] };
+  return sc;
+}
 function bankEdgeX(y) { return y < SC.surface ? SC.bankEdge[0][0] : lerpPts(SC.bankEdge, y, 1, 0); }
 const BED_CACHE = [];
 function bedY(x) {
   x = Math.max(0, Math.min(SC.world[0] - 1, Math.round(x)));
   if (BED_CACHE[x] != null) return BED_CACHE[x];
-  let y; if (x < SC.bankEdge[0][0]) y = SC.surface; else if (x <= SC.bed[0][0]) y = lerpPts(SC.bankEdge, x, 0, 1); else y = lerpPts(SC.bed, x, 0, 1);
-  return (BED_CACHE[x] = Math.round(y + (x > SC.bed[0][0] ? Math.sin(x * 0.07) * 1.5 : 0)));
+  let y; if (x < SC.bankEdge[0][0]) y = SC.surface; else if (x < 450) y = lerpPts(SC.bankEdge, x, 0, 1); else y = lerpPts(SC.bedPts, x, 0, 1);
+  return (BED_CACHE[x] = Math.round(y));
 }
 function recolor(img, map) {
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
@@ -27,92 +53,36 @@ function recolor(img, map) {
     if (h in lut) { const c2 = lut[h]; if (!c2) d[i + 3] = 0; else { d[i] = c2[0]; d[i + 1] = c2[1]; d[i + 2] = c2[2]; } } }
   x.putImageData(id, 0, 0); return c;
 }
-function seasonAtlas(season, dark) {
-  const key = season + (dark ? "-dark" : ""); if (atlasCache[key]) return atlasCache[key];
-  let map = Object.assign({}, SC.seasons[season]);
-  if (dark) { const m = {}; for (const k in SC.dark) { const to = SC.dark[k]; m[k] = to in (SC.seasons[season] || {}) ? SC.seasons[season][to] : to; } for (const k in map) if (!(k in m)) m[k] = map[k]; map = m; }
-  return (atlasCache[key] = recolor(ART.sceneImg, map));
-}
+function seasonAtlas(season) { return ART.sceneImg; }
+function sprImg(r, atlas) { return r[4] === "characters" ? ART.img.characters : atlas || ART.sceneImg; }
 function spr(ctx, atlas, name, x, y, flip) {
-  const r = SC.sprites[name]; if (!r) return;
-  if (flip) { ctx.save(); ctx.translate(Math.round(x) + r[2], Math.round(y)); ctx.scale(-1, 1); ctx.drawImage(atlas, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); ctx.restore(); }
-  else ctx.drawImage(atlas, r[0], r[1], r[2], r[3], Math.round(x), Math.round(y), r[2], r[3]);
+  const r = SC.sprites[name]; if (!r) return; const k = r[5] || 1, w = r[2] * k, h = r[3] * k, img = sprImg(r, atlas);
+  if (flip) { ctx.save(); ctx.translate(Math.round(x * 2) / 2 + w, Math.round(y * 2) / 2); ctx.scale(-1, 1); ctx.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, w, h); ctx.restore(); }
+  else ctx.drawImage(img, r[0], r[1], r[2], r[3], Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h);
 }
-function sprSize(name) { const r = SC.sprites[name]; return r ? { w: r[2], h: r[3] } : { w: 0, h: 0 }; }
+function sprSize(name) { const r = SC.sprites[name]; return r ? { w: r[2] * (r[5] || 1), h: r[3] * (r[5] || 1) } : { w: 0, h: 0 }; }
 function tileX(ctx, atlas, name, x0, x1, y) { const w = sprSize(name).w; for (let x = x0; x < x1; x += w) spr(ctx, atlas, name, x, y); }
 
 function buildWorld(season, spot, decor) {
-  const [W, H] = SC.world, SURF = SC.surface, L = SC.layout, A = seasonAtlas(season), AD = seasonAtlas(season, true), base = ART.sceneImg;
+  const [W, H] = SC.world, SURF = SC.surface, L = SC.layout, base = ART.sceneImg;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
-  // water: hand-picked bands getting darker with depth, checker-dithered between bands, tinted a touch by the spot
-  const tint = BIOMES[spot].pal, bands = SC.water.map((col, i) => mix(col, tint[Math.min(7, 2 + (i >> 1))], 0.08)), bandH = (H - SURF) / bands.length;
-  for (let y = SURF; y < H; y++) { const f = (y - SURF) / bandH, i = Math.min(bands.length - 1, Math.floor(f)), n = Math.min(bands.length - 1, i + 1), fr = f - i;
-    for (let x = 0; x < W; x++) { if (y >= bedY(x)) continue; const useN = (fr > 0.8 && (x + y) % 2 === 0) || (fr > 0.9 && ((x + y) % 2 === 1 || x % 2 === 0)); g.fillStyle = useN ? bands[n] : bands[i]; g.fillRect(x, y, 1, 1); } }
-  // light shafts near the surface
-  for (let k = 0; k < 17; k++) { const x0 = 140 + k * 56 + (k * 37 % 13); for (let y = SURF; y < SURF + 150; y++) { const a = 0.09 * (1 - (y - SURF) / 150); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x0 + (y - SURF) * 0.45, y, 7 + (k % 3) * 3, 1); } }
-  g.fillStyle = "#d9f3ff"; g.fillRect(bankEdgeX(SURF), SURF, W, 1); g.fillStyle = "#93d8f7"; g.fillRect(bankEdgeX(SURF), SURF + 1, W, 1);
-  // ground: one earth tile under the bank and the lake bed, cut along the hand-placed edges, darker with depth
-  const earth = document.createElement("canvas"); earth.width = W; earth.height = H; const eg = earth.getContext("2d");
-  for (let y = SC.grassY; y < H; y += 24) for (let x = 0; x < W; x += 32) spr(eg, base, "earth", x, y);
-  eg.globalCompositeOperation = "destination-in"; eg.fillStyle = "#000"; eg.beginPath(); eg.moveTo(0, SC.grassY + 4); eg.lineTo(SC.bankEdge[0][0], SC.grassY + 4);
-  for (let x = SC.bankEdge[0][0]; x <= W; x++) eg.lineTo(x, bedY(x)); eg.lineTo(W, H); eg.lineTo(0, H); eg.closePath(); eg.fill();
-  g.drawImage(earth, 0, 0);
-  for (let y = SURF; y < H; y++) { g.fillStyle = `rgba(30,15,5,${Math.min(0.5, (y - SURF) / 600)})`; g.fillRect(0, y, W, 1); }
-  for (let x = SC.bankEdge[0][0]; x < W; x++) { const top = bedY(x); g.fillStyle = "#e6d3a8"; g.fillRect(x, top, 1, 1); g.fillStyle = "#c9ae7c"; g.fillRect(x, top + 1, 1, 1); g.fillStyle = "rgba(90,60,30,0.6)"; g.fillRect(x, top + 2, 1, 1); }
-  g.fillStyle = "#3e2614"; for (let y = SURF; y < SC.bed[0][1]; y++) g.fillRect(Math.round(bankEdgeX(y)), y, 2, 1);
-  (L.bankBits || []).forEach(([n, x, y]) => spr(g, base, n, x, y));
-  tileX(g, A, "grass_top", 0, SC.bankEdge[0][0] + 4, SC.grassY - 2);
-  // lily stems
-  // lily stems trail a little way down and fade out
-  L.lily.forEach(([lx], i) => { const x0 = lx + 7; for (let y = SURF + 2; y < SURF + 40; y++) { g.fillStyle = `rgba(47,110,58,${1 - (y - SURF) / 40})`; g.fillRect(Math.round(x0 + Math.sin(y * 0.08 + i) * 2), y, 1, 1); } });
-  // the lake bed, getting stranger the deeper it goes
-  L.rocks.forEach(([n, x, dy]) => spr(g, base, n, x, bedY(x + 5) + dy));
-  spr(g, base, "log", L.log[0], bedY(L.log[0] + 18) + L.log[1]);
-  spr(g, base, "boat", L.boat[0], bedY(L.boat[0] + 16) + L.boat[1]);
-  spr(g, base, "anchor", L.anchor[0], bedY(L.anchor[0] + 5) + L.anchor[1]);
-  spr(g, base, "chest", L.chest[0], bedY(L.chest[0] + 8) + L.chest[1]);
-  L.glow.forEach(([x, dy]) => spr(g, base, "glow_plant", x, bedY(x + 3) + dy));
-  (L.bones || []).forEach(([x, dy]) => spr(g, base, "bones", x, bedY(x + 10) + dy));
-  L.bedPlants.forEach(([x, dy]) => spr(g, base, "bed_plant", x, bedY(x + 6) + dy));
-  L.shells.forEach(([x, dy]) => spr(g, base, "shell", x, bedY(x + 2) + dy));
-  L.pebbles.forEach(([x, dy]) => spr(g, base, "pebbles", x, bedY(x + 8) + dy));
-  L.cattails.forEach(([x, y]) => spr(g, A, "cattails", x, y));
-  L.bushes.forEach(([x, y]) => spr(g, A, "bush", x, y));
-  L.flowers.forEach(([x, y]) => spr(g, A, "flowers", x, y));
-  // tree
-  const T = L.tree;
-  for (let y = T.trunkTop; y < SC.grassY - 6; y += 8) { spr(g, A, "bark", T.x, y); spr(g, A, "bark", T.x + 7, y + 4); }
-  spr(g, A, "roots", T.x - 2, SC.grassY - 8);
-  T.branches.forEach(([n, x, y]) => spr(g, A, n, x, y));
-  if (season === "winter") { for (let y = T.trunkTop - 24; y < T.trunkTop; y += 8) spr(g, A, "bark", T.x + 4, y);
-    spr(g, A, "branch_r", T.x + 13, T.trunkTop - 30); spr(g, A, "branch_l", T.x - 11, T.trunkTop - 20); spr(g, A, "branch_r", T.x + 13, T.trunkTop - 10); spr(g, A, "branch_l", T.x - 11, T.trunkTop + 2); }
-  else {
-    const leaf2 = (SC.seasons[season] || {})[SC.leafColors[1]] || SC.leafColors[1];
-    g.fillStyle = leaf2; g.beginPath(); T.crown.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
-    const id = g.getImageData(0, 0, 100, 90), d = id.data; for (let i = 3; i < d.length; i += 4) if (d[i] && d[i] < 255) d[i] = d[i] > 127 ? 255 : 0; g.putImageData(id, 0, 0);
-    T.leaves.forEach(([n, x, y, layer]) => spr(g, layer === 0 ? AD : A, n, x, y));
-  }
-  // dock
-  const [dx0, dx1, dy] = SC.deck;
-  L.posts.forEach(px => { for (let y = dy + 6; y < bedY(px + 3) + 2; y += 6) spr(g, base, "post", px, y); });
-  g.fillStyle = "rgba(10,30,60,0.35)"; L.posts.forEach(px => g.fillRect(px, SURF, 6, bedY(px + 3) + 2 - SURF));
-  L.braces.forEach(([x, y]) => spr(g, base, "brace", x, y));
-  tileX(g, base, "deck", dx0, dx1, dy); spr(g, base, "deck_end", dx1, dy); spr(g, base, "post_top", dx1 - 2, dy - 6);
+  g.drawImage(ART.img.lake_bg, 0, 0);
+  // each dock's water carries a hint of its own colour family
+  const tint = BIOMES[spot].pal[4]; g.save(); g.globalAlpha = 0.14; g.fillStyle = tint;
+  g.beginPath(); g.moveTo(bankEdgeX(SURF), SURF + 3); for (let x = Math.round(bankEdgeX(SURF)); x <= W; x += 4) g.lineTo(x, Math.max(SURF + 3, bedY(x) - 2)); g.lineTo(W, SURF + 3); g.closePath(); g.fill(); g.restore();
+  // seasonal tree
+  const T = SC.trees[season]; g.drawImage(ART.img.lake_trees, T.rect[0], T.rect[1], T.rect[2], T.rect[3], T.at[0], T.at[1], T.rect[2], T.rect[3]);
   // museum gifts
   const D = L.decor, has = k => decor.includes(k);
   if (has("bunting")) { const [[ax, ay], [bx, by]] = D.bunting, n = 9;
-    for (let i = 0; i <= n; i++) { const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t + Math.sin(t * Math.PI) * 6; g.fillStyle = "#3a2a20"; g.fillRect(Math.round(x), Math.round(y), 1, 1);
-      if (i % 2 === 1) spr(g, base, ["flag_r", "flag_y", "flag_b"][(i >> 1) % 3], x - 1, y + 1); } }
+    for (let i = 0; i <= n; i++) { const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t + Math.sin(t * Math.PI) * 10; g.fillStyle = "#3a2a20"; g.fillRect(Math.round(x), Math.round(y), 2, 2);
+      if (i % 2 === 1) spr(g, base, ["flag_r", "flag_y", "flag_b"][(i >> 1) % 3], x - 2, y + 2); } }
   ["chime", "radio", "lantern", "plant", "catbed", "cushion"].forEach(k => { if (has(k)) spr(g, base, D[k][0], D[k][1], D[k][2]); });
   spr(g, base, "mug", L.mug[0], L.mug[1]);
-  if (season === "winter") {   // snow settles on everything above the water
-    const id = g.getImageData(0, 0, W, SURF), d = id.data;
-    for (let x = 0; x < W; x++) for (let y = 1; y < SURF; y++) { const i = (y * W + x) * 4; if (d[i + 3] && !d[i - W * 4 + 3]) { d[i] = 244; d[i + 1] = 248; d[i + 2] = 252;
-      if (y + 1 < SURF && d[i + W * 4 + 3] && (x % 3)) { const j = i + W * 4; d[j] = 226; d[j + 1] = 236; d[j + 2] = 244; } } }
-    g.putImageData(id, 0, 0);
-  }
   return c;
 }
+// the dock is drawn again in front of the fish so they swim behind its posts
+function drawDockFront(ctx, cx, cy) { const [x, y] = SC.dockAt; ctx.drawImage(ART.img.lake_dock, x - cx, y - cy); }
 
 // ---------- sky ----------
 const skyCache = {};
@@ -120,6 +90,12 @@ function skyColors(hour) {
   const k = SC.sky; let a = k[0], b = k[k.length - 1];
   for (let i = 0; i < k.length - 1; i++) if (hour >= k[i][0] && hour <= k[i + 1][0]) { a = k[i]; b = k[i + 1]; break; }
   const t = (hour - a[0]) / ((b[0] - a[0]) || 1); return [1, 2, 3].map(j => mix(a[j], b[j], t));
+}
+function drawPaintedSky(ctx, hour, cx, cy, VW) {
+  ctx.drawImage(ART.img.lake_sky, cx, 0, VW, ART.img.lake_sky.height, 0, -cy, VW, ART.img.lake_sky.height);
+  const [top, mid, hor] = skyColors(hour), k = Math.min(0.85, nightness(hour) * 0.9 + (hour > 16.5 && hour < 20.5 ? 0.25 : 0) + (hour > 5 && hour < 7.5 ? 0.25 : 0));
+  if (k > 0.01) { const gr = ctx.createLinearGradient(0, -cy, 0, SC.surface - cy); gr.addColorStop(0, top); gr.addColorStop(0.6, mid); gr.addColorStop(1, hor);
+    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = gr; ctx.fillRect(0, -cy, VW, SC.surface + 2); ctx.restore(); }
 }
 function skyCanvas(hour, VW, horizon) {
   const key = Math.round(hour * 6); if (skyCache[key]) return skyCache[key];

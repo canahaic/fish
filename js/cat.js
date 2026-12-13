@@ -9,7 +9,7 @@
 // including while you're away.
 // ============================================================
 const CAT_STAGE_AT = [0, 25, 60, 90];
-const CAT_SPOTS = [[0, 0], [26, 0], [44, 1], [54, 1]];     // x, on dock? per stage
+const CAT_SPOTS = [[30, 0], [100, 0], [190, 1], [262, 1]];     // x, on dock? per stage
 const BAIT_TYPES = {
   worm:   { name: "Worm",       icon: "bait_worm",   desc: "Ordinary bait. Never runs out." },
   grub:   { name: "Glow grub",  icon: "bait_grub",   desc: "Rarer fish take notice.", mods: { rare: 0.12 } },
@@ -29,7 +29,7 @@ class Cat {
   }
   get stage() { return catStage(this.s.trust); }
   get companion() { return this.stage >= 3; }
-  spot() { const [x, onDock] = CAT_SPOTS[this.stage]; return { x, y: onDock ? SC.deck[2] - 14 : SC.grassY - 13, onDock }; }
+  spot() { const [x, onDock] = CAT_SPOTS[this.stage], h = sprSize("cat_sit").h; return { x, y: onDock ? SC.deck[2] - h + 2 : SC.grassY - h + 2, onDock }; }
   // called once on load: a companion has been finding bait while you were away
   offline(now) {
     if (!this.companion) { this.s.baitAt = now; return; }
@@ -56,7 +56,7 @@ class Cat {
     if (this.stage >= 2) { this.adjust(1.5); this.heart = 1.2; this.petCool = 20; this.say(this.companion ? "Purring." : "It lets you scratch behind its ears."); }
     else { this.adjust(-3); this.leave(true); this.say("Too soon. It bolted."); }
   }
-  hit(wx, wy) { return this.present && wx >= this.x - 4 && wx <= this.x + 18 && wy >= this.y - 6 && wy <= this.y + 16; }
+  hit(wx, wy) { const s = sprSize("cat_sit"); return this.present && wx >= this.x - 6 && wx <= this.x + s.w + 6 && wy >= this.y - 8 && wy <= this.y + s.h + 6; }
   // fightCtx: { resting, timeToTell } lets a companion warn you before a pull
   update(dt, busy, fightCtx) {
     this.petCool = Math.max(0, this.petCool - dt); this.heart = Math.max(0, this.heart - dt); this.t += dt;
@@ -67,10 +67,10 @@ class Cat {
       if (this.visitT <= 0) { this.visitT = 40 + this.rnd() * 60; if (this.rnd() < 0.55 + this.stage * 0.15) this.arrive(); }
       return;
     }
-    const target = this.spot(); this.y = (target.onDock && this.x > SC.deck[0] - 2) ? SC.deck[2] - 14 : SC.grassY - 13;
-    if (this.mode === "walkin") { this.x += 14 * dt; this.frame += dt * 6; if (this.x >= target.x) { this.x = target.x; this.mode = "sit"; } }
-    else if (this.mode === "walkout") { this.x -= 14 * dt; this.frame += dt * 6; if (this.x < -20) { this.present = false; this.mode = "away"; } }
-    else if (this.mode === "flee") { this.x -= 55 * dt; this.frame += dt * 14; if (this.x < -20) { this.present = false; this.mode = "away"; } }
+    const target = this.spot(), ch = sprSize("cat_sit").h; this.y = (target.onDock && this.x > SC.deck[0] - 2) ? SC.deck[2] - ch + 2 : SC.grassY - ch + 2;
+    if (this.mode === "walkin") { this.x += 24 * dt; this.frame += dt * 6; if (this.x >= target.x) { this.x = target.x; this.mode = "sit"; } }
+    else if (this.mode === "walkout") { this.x -= 24 * dt; this.frame += dt * 6; if (this.x < -20) { this.present = false; this.mode = "away"; } }
+    else if (this.mode === "flee") { this.x -= 90 * dt; this.frame += dt * 14; if (this.x < -20) { this.present = false; this.mode = "away"; } }
     else if (this.mode === "eat") { if (this.t > 6) { this.mode = this.companion ? "sit" : "loaf"; this.t = 0; } }
     else if (this.mode === "sit" || this.mode === "loaf") {
       // calm company builds trust slowly
@@ -80,8 +80,8 @@ class Cat {
       if (this.mode === "loaf" && this.t > 12 && this.rnd() < dt * 0.1) this.mode = "sit";
       // companion: fetch bait now and then
       if (this.companion && !busy && Date.now() - this.s.baitAt > BAIT_EVERY) { this.s.baitAt = Date.now(); this.mode = "fetchout"; }
-    } else if (this.mode === "fetchout") { this.x -= 18 * dt; this.frame += dt * 6; if (this.x < -20) { this.mode = "fetchback"; this.fetch = this.randomBait(); } }
-    else if (this.mode === "fetchback") { this.x += 18 * dt; this.frame += dt * 6; if (this.x >= target.x) { this.x = target.x; this.mode = "sit"; this.addBait(this.fetch); this.say(`The cat dropped a ${BAIT_TYPES[this.fetch].name.toLowerCase()} by your feet.`); this.fetch = null; this.heart = 1; } }
+    } else if (this.mode === "fetchout") { this.x -= 30 * dt; this.frame += dt * 6; if (this.x < -20) { this.mode = "fetchback"; this.fetch = this.randomBait(); } }
+    else if (this.mode === "fetchback") { this.x += 30 * dt; this.frame += dt * 6; if (this.x >= target.x) { this.x = target.x; this.mode = "sit"; this.addBait(this.fetch); this.say(`The cat dropped a ${BAIT_TYPES[this.fetch].name.toLowerCase()} by your feet.`); this.fetch = null; this.heart = 1; } }
     // ear twitch just before a pull
     this.alert = (this.companion && fightCtx && fightCtx.resting && fightCtx.timeToTell < 0.45 && this.mode !== "eat") ? 0.2 : Math.max(0, this.alert - dt);
   }
@@ -94,7 +94,7 @@ class Cat {
     if (this.alert > 0) name = "cat_alert";
     const sz = sprSize(name), baseY = this.y + sprSize("cat_sit").h - sz.h - cam.y, x = this.x - cam.x;
     spr(g, ART.sceneImg, name, x, baseY, flip);
-    if (this.fetch && this.mode === "fetchback") spr(g, ART.sceneImg, BAIT_TYPES[this.fetch].icon, x + sz.w - 4, baseY + sz.h - 7);
-    if (this.heart > 0) { g.globalAlpha = Math.min(1, this.heart); spr(g, ART.sceneImg, "heart", x + 4, baseY - 9 - (1.5 - this.heart) * 4); g.globalAlpha = 1; }
+    if (this.fetch && this.mode === "fetchback") spr(g, ART.sceneImg, BAIT_TYPES[this.fetch].icon, x + sz.w - 8, baseY + sz.h - 14);
+    if (this.heart > 0) { g.globalAlpha = Math.min(1, this.heart); spr(g, ART.sceneImg, "heart", x + 8, baseY - 16 - (1.5 - this.heart) * 8); g.globalAlpha = 1; }
   }
 }

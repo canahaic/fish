@@ -1,21 +1,22 @@
 // ============================================================
 // main.js — portrait pixel game: camera, casting, bite, fight, clock & seasons,
-// lighting, docks & mysteries, UI sheets, saves. View is 216 x 384 pixels.
+// lighting, docks & mysteries, UI sheets, saves. View is 304 x 540 world pixels, drawn at 2x.
 // ============================================================
-const VW = 216, VH = 384;
+const VW = 304, VH = 540, PXR = 2;   // canvas pixels per world pixel
+const IDLE_CAM = 130;
 const cv = document.getElementById("view"), ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
 const $ = id => document.getElementById(id);
 const rnd = mulberry32((Date.now() & 0x7fffffff) ^ 0x5f3759df);
 const rand = (a, b) => a + (b - a) * rnd();
-const CAST_MIN = 128, CAST_REF = 620;   // CAST_REF: the longest cast with a mid rod (distance 1.0)
-const castMax = () => 400 + (save.up.rod - 1) * 66;   // a fully upgraded rod reaches the deep end
+const CAST_MIN = 395, CAST_REF = 985;   // CAST_REF: the longest cast with a mid rod (distance 1.0)
+const castMax = () => 717 + (save.up.rod - 1) * 79;   // a fully upgraded rod reaches the deep end
 let WW, WH, SURF, DOCK_END, HAND, TIP0, PX_PER_M;
 
 // ---------- save ----------
 const SAVE_KEY = "quietwaters_proto_v6";
 function freshSave() {
   return { coins: 0, up: { rod: 1, drag: 1, line: 1, hooks: 1, net: 1 }, fam: { tail: Array(10).fill(0), body: Array(10).fill(0), head: Array(10).fill(0) },
-    journal: {}, settings: { hints: true, debug: false, tier: -1, catSpot: false, dev: false },
+    journal: {}, settings: { hints: true, debug: false, tier: -1, catSpot: false, dev: false, fisher: null },
     tut: { step: 0, catCasts: 0, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", catches: 0, clock: 7 * 60,
     bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false },
     museum: { specimens: {}, reached: [], decor: [] }, progress: freshProgress() };
@@ -65,7 +66,7 @@ function setPhase(p) { phase = p; pt = 0; }
 function baitMods() { const b = BAIT_TYPES[save.baitSel], m = Object.assign({}, (b && b.mods) || {}), luck = bobber && taps ? taps.luckAt(bobber.x) : null;
   if (luck) { m.rare = (m.rare || 0) + luck.rare; m.speed = (m.speed || 1) * luck.speed; } return m; }
 // the cat's tap spot: the dock right under the angler (and the cat itself)
-const CAT_SPOT = { x: 70, y: 150, w: 36, h: 24 };
+const CAT_SPOT = { x: 244, y: 150, w: 64, h: 40 };
 function inCatSpot(w) { return w.x >= CAT_SPOT.x && w.x <= CAT_SPOT.x + CAT_SPOT.w && w.y >= CAT_SPOT.y && w.y <= CAT_SPOT.y + CAT_SPOT.h; }
 function tapCatSpot() {
   if (cat.present) cat.onPet();
@@ -76,6 +77,7 @@ function showCatSpot() { return save.settings.catSpot || (save.tut.catCasts > 0 
 function pondCtx(hook) { return { spot: save.spot, weather: save.weather, forceTier: save.settings.tier, baitMod: hook ? baitMods() : null, hook: hook || { x: 0, y: 0 } }; }
 function ensureWorld() { const key = [when.seasonName, save.spot, save.museum.decor.join(",")].join("|"); if (key !== worldKey) { world = buildWorld(when.seasonName, save.spot, save.museum.decor); worldKey = key; } }
 function focus(x, y) { camT.x = x - VW * 0.55; camT.y = y - VH * 0.5; }
+function anglerSprite() { return save.settings.fisher === "f" ? "angler_f" : "angler"; }
 const fishArt = f => composeFish(f.ind);
 function mouthOf(f) { return anchorWorld(fishArt(f).anchors.mouth, f.x, f.y, f.scale, f.facing); }
 
@@ -115,11 +117,11 @@ function pline(x0, y0, x1, y1, col, w = 1) { ctx.fillStyle = col; const n = Math
   for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w); }
 function pquad(x0, y0, qx, qy, x1, y1, col, segs = 24, wFn) { let px = x0, py = y0;
   for (let i = 1; i <= segs; i++) { const t = i / segs, u = 1 - t, x = u * u * x0 + 2 * u * t * qx + t * t * x1, y = u * u * y0 + 2 * u * t * qy + t * t * y1; pline(px, py, x, y, col, wFn ? wFn(t) : 1); px = x; py = y; } }
-function rodTip(tension) { return { x: TIP0.x - tension * 6, y: TIP0.y + tension * 20 }; }
+function rodTip(tension) { return { x: TIP0.x - tension * 14, y: TIP0.y + tension * 44 }; }
 function drawRod(tip) {
   const hx = HAND.x - cx, hy = HAND.y - cy, tx = tip.x - cx, ty = tip.y - cy;
-  pquad(hx, hy, (hx + tx) / 2 - 3, (hy + ty) / 2 - 8 + (tip.y - TIP0.y) * 0.3, tx, ty, "#5a3418", 20, t => (t < 0.3 ? 2 : 1));
-  ctx.fillStyle = "#d6b27a"; ctx.fillRect(hx - 3, hy + 1, 3, 2); ctx.fillStyle = "#c9c9c9"; ctx.fillRect(hx + 1, hy - 2, 2, 2);
+  pquad(hx, hy, (hx + tx) / 2 - 6, (hy + ty) / 2 - 16 + (tip.y - TIP0.y) * 0.3, tx, ty, "#3a2414", 40, t => (t < 0.35 ? 3 : t < 0.7 ? 2 : 1.5));
+  ctx.fillStyle = "#c9c9c9"; ctx.fillRect(hx + 2, hy - 4, 4, 4); ctx.fillStyle = "#8a8a8a"; ctx.fillRect(hx + 3, hy - 3, 2, 2);
 }
 function drawLine(tip, to, tension) {
   const sag = (1 - Math.min(1, tension)) * 22, col = tension > 0.75 ? mix("#eef3f6", "#ff9e80", Math.min(1, (tension - 0.75) * 4)) : "#e2eaef";
@@ -133,17 +135,16 @@ function drawWeeds(time) {
 function drawSurfaceFX(time) {
   const y = SURF - cy; if (y < -10 || y > VH + 10) return;
   ctx.fillStyle = "rgba(255,255,255,0.25)";
-  for (let k = 0; k < 30; k++) { const wx = ((k * 41 + time * 6) % (WW - 60)) + 52, x = wx - cx; if (x < 0 || x > VW) continue; ctx.fillRect(Math.round(x), y + 3 + (k % 3) * 4, 3 + (k % 3), 1); }
+  for (let k = 0; k < 50; k++) { const wx = ((k * 41 + time * 6) % (WW - 200)) + 190, x = wx - cx; if (x < 0 || x > VW) continue; ctx.fillRect(Math.round(x), y + 3 + (k % 3) * 4, 3 + (k % 3), 1); }
   ripples.forEach(r => { const x = r.x - cx; if (x < -20 || x > VW + 20) return; ctx.strokeStyle = `rgba(235,248,255,${Math.max(0, r.a)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, r.y - cy + 0.5, r.r * 1.6 + 1, r.r * 0.35 + 0.5, 0, 0, 7); ctx.stroke(); });
   SC.layout.lily.forEach(([lx, n], i) => { const s = sprSize(n); spr(ctx, ART.sceneImg, n, lx - cx, y - s.h + 2 + (Math.sin(time * 1.3 + i) > 0.6 ? 1 : 0)); });
 }
 function drawSky(time) {
-  const night = nightness(when.hour); ctx.drawImage(skyCanvas(when.hour, VW, SURF), 0, -cy);
+  const night = nightness(when.hour); drawPaintedSky(ctx, when.hour, cx, cy, VW);
   if (night > 0.2) { starField.forEach(s => { ctx.globalAlpha = Math.max(0, (night - 0.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.p))); ctx.fillStyle = "#fff8e0"; const y = s.y - cy; ctx.fillRect(s.x, y, 1, 1);
     if (s.b) { ctx.fillRect(s.x - 1, y, 3, 1); ctx.fillRect(s.x, y - 1, 1, 3); } }); ctx.globalAlpha = 1; }
   const isDay = when.hour >= 5.5 && when.hour < 19.5, t = isDay ? (when.hour - 5.5) / 14 : ((when.hour + 24 - 19.5) % 24) / 10;
-  if (save.weather !== "rain") spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 10 + t * (VW - 30), 96 - Math.sin(t * Math.PI) * 74 - cy);
-  clouds.forEach(c => spr(ctx, ART.sceneImg, c.n, c.x, c.y - cy * 0.5));
+  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 10 + t * (VW - 30), 120 - Math.sin(t * Math.PI) * 96 - cy); ctx.globalAlpha = 1; }
   if (save.weather === "rain") { ctx.fillStyle = "rgba(70,80,95,0.35)"; ctx.fillRect(0, 0, VW, Math.max(0, SURF - cy)); }
   ctx.fillStyle = "#33404c"; birds.forEach(b => { const u = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x), y = Math.round(b.y - cy * 0.5);
     ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + u, 1, 1); ctx.fillRect(x + 1, y + u, 1, 1); ctx.fillRect(x - 2, y + u * 2, 1, 1); ctx.fillRect(x + 2, y + u * 2, 1, 1); });
@@ -156,7 +157,7 @@ function drawLighting(time) {
   if (night > 0.15) {
     if (save.museum.decor.includes("lantern")) { const L = SC.layout.decor.lantern, flick = 0.92 + 0.08 * Math.sin(time * 9) * Math.sin(time * 5.3);
       glow(L[1] + 3 - cx, L[2] + 4 - cy, 42, "#ffb85c", night * flick); ctx.fillStyle = "#ffe9a8"; ctx.fillRect(L[1] + 2 - cx, L[2] + 2 - cy, 3, 3); }
-    else glow(HAND.x - 6 - cx, HAND.y - cy, 16, "#ffcf87", night * 0.5);
+    else glow(HAND.x - 10 - cx, HAND.y - cy, 30, "#ffcf87", night * 0.5);
   }
   drift.forEach(d => { if (d.k !== "firefly" || Math.sin(d.p * 3) < 0) return; ctx.fillStyle = "#f6ff9a"; ctx.fillRect(Math.round(d.x - cx), Math.round(d.y - cy), 1, 1); glow(d.x - cx, d.y - cy, 4, "#e8ff70", 0.6); });
   if (hooked && (phase === "fight" || phase === "landing") && night > 0.15) { const a2 = fishArt(hooked).anchors; if (a2.lure) { const p = anchorWorld(a2.lure, hooked.x, hooked.y, hooked.scale, hooked.facing); glow(p.x - cx, p.y - cy, 8, "#fff3a0", night); } }
@@ -212,7 +213,7 @@ function frame(now) {
   cat.update(dt, ["fight", "landing", "reveal"].includes(phase), fight && phase === "fight" ? { resting: fight.state === "rest" && fight.tell !== "gap", timeToTell: fight.t } : null);
 
   switch (phase) {
-    case "idle": camT.x = 0; camT.y = 0; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold anywhere to charge a cast." : "Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
+    case "idle": camT.x = IDLE_CAM; camT.y = 0; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold anywhere to charge a cast." : "Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
     case "charging": { power = 1 - Math.abs(((pt / 1.9) % 2) - 1); const x = castX(power), d = castFrac(x); focus(x, SURF + 40 + Math.max(0, d - 1) * 120);
       setStatus(d < 0.35 ? "Near the dock · common fish" : d < 0.8 ? "Open water · deeper" : d < 1.2 ? "Far out · rarer fish" : "The deep · almost only rare fish"); if (!hold) releaseCast(); break; }
     case "casting": { const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 700));
@@ -238,23 +239,23 @@ function frame(now) {
       if (hold && (!nibbler || nibbler.state !== "nibble")) { holdT += dt; if (holdT > 0.6) { if (nibbler) { nibbler.state = "wander"; nibbler = null; } setPhase("reeling"); } } else holdT = 0;
       break; }
     case "reeling": bobber.x += (TIP0.x - bobber.x) * Math.min(1, dt * 4); bobber.y += (TIP0.y - bobber.y) * Math.min(1, dt * 4);
-      lineTo = bobber; camT.x = 0; camT.y = 0; setStatus("Reeling in…"); if (Math.abs(bobber.x - TIP0.x) < 4) { bobber = null; setPhase("idle"); } break;
+      lineTo = bobber; camT.x = IDLE_CAM; camT.y = 0; setStatus("Reeling in…"); if (Math.abs(bobber.x - TIP0.x) < 4) { bobber = null; setPhase("idle"); } break;
     case "fight": { const f = fight; stepFight(f, dt, hold);
       f.events.forEach(e => { if (e === "dig") { splash(hooked.x, 6, "#bfe3ff"); for (let i = 0; i < 8; i++) bubbles.push({ x: hooked.x + rand(-8, 8), y: hooked.y, v: rand(10, 30), life: 2 }); pond.scare(hooked.x, 60); cat.onDig(); } });
-      f.events.length = 0; updateHooked(hooked, dt, f); tension = f.tension; lineTo = mouthOf(hooked); focus(Math.max(hooked.x - 20, 110), hooked.y);
+      f.events.length = 0; updateHooked(hooked, dt, f); tension = f.tension; lineTo = mouthOf(hooked); focus(Math.max(hooked.x - 30, 330), hooked.y);
       setStatus((save.settings.hints || save.tut.step < 3 ? HINT : PLAIN)[f.state === "rest" && f.tell === "gap" ? "gap" : f.state] || "");
       if (f.state === "landed") { setPhase("landing"); splash(hooked.x, 14); } break; }
     case "landing": { const t = Math.min(1, pt / 0.6);
       hooked.x += (DOCK_END - 4 - hooked.x) * Math.min(1, dt * 8); hooked.y = SURF + 4 - Math.sin(t * Math.PI) * 26 - t * 10; hooked.tilt = -0.6; hooked.phase += dt * 10; hooked.amp = 1.5;
-      lineTo = mouthOf(hooked); tension = 0.4; camT.x = 0; camT.y = 0; setStatus(""); if (t >= 1) { setPhase("reveal"); openReveal(); } break; }
-    case "reveal": camT.x = 0; camT.y = 0; break;
+      lineTo = mouthOf(hooked); tension = 0.4; camT.x = IDLE_CAM; camT.y = 0; setStatus(""); if (t >= 1) { setPhase("reveal"); openReveal(); } break; }
+    case "reveal": camT.x = IDLE_CAM; camT.y = 0; break;
   }
   camT.x = Math.max(0, Math.min(WW - VW, camT.x)); camT.y = Math.max(0, Math.min(WH - VH, camT.y));
   cam.x += (camT.x - cam.x) * Math.min(1, dt * 2.4); cam.y += (camT.y - cam.y) * Math.min(1, dt * 2.4);
   cx = Math.round(cam.x); cy = Math.round(cam.y);
 
   // ---- draw ----
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(PXR, 0, 0, PXR, 0, 0); ctx.imageSmoothingEnabled = false;
   drawSky(time);
   ctx.drawImage(world, cx, cy, VW, VH, 0, 0, VW, VH);
   if (save.weather === "rain") { ctx.fillStyle = "rgba(20,30,50,0.15)"; ctx.fillRect(0, SURF - cy, VW, VH); }
@@ -269,14 +270,15 @@ function frame(now) {
   if (bobber && phase === "waiting") { const bx = Math.round(bobber.x - cx); ctx.fillStyle = "rgba(230,240,245,0.5)"; for (let y = SURF + 2; y < bobber.hookY; y += 2) ctx.fillRect(bx, y - cy, 1, 1);
     spr(ctx, ART.sceneImg, BAIT_TYPES[save.baitSel].icon, bx - 3, bobber.hookY - 3 - cy); }
   drawSurfaceFX(time);
+  drawDockFront(ctx, cx, cy);
   taps.draw(ctx, cx, cy, time);
-  if (showCatSpot() && phase !== "fight") { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(time * 2.5); spr(ctx, ART.sceneImg, "paw", CAT_SPOT.x + 14 - cx, CAT_SPOT.y + 9 - cy); ctx.globalAlpha = 1; }
-  const A = SC.layout.angler; spr(ctx, ART.sceneImg, "angler", A[0] - cx, A[1] - cy);
+  if (showCatSpot() && phase !== "fight") { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(time * 2.5); spr(ctx, ART.sceneImg, "paw", CAT_SPOT.x + 26 - cx, CAT_SPOT.y + 26 - cy); ctx.globalAlpha = 1; }
+  const A = SC.layout.angler; spr(ctx, ART.sceneImg, anglerSprite(), A[0] - cx, A[1] - cy);
   cat.draw(ctx, { x: cx, y: cy });
   const tip = rodTip(tension); drawRod(tip);
   if (lineTo) drawLine(tip, lineTo, phase === "fight" || phase === "landing" ? tension : 0.15);
   if (bobber && phase !== "fight") { const bx = Math.round(bobber.x - cx), by = Math.round(bobber.y + (bobber.dip || 0) - cy);
-    ctx.fillStyle = "#2b1d14"; ctx.fillRect(bx - 2, by - 3, 5, 5); ctx.fillStyle = "#f2f2f2"; ctx.fillRect(bx - 1, by - 2, 3, 2); ctx.fillStyle = "#d63a3a"; ctx.fillRect(bx - 1, by, 3, 2); ctx.fillStyle = "#222"; ctx.fillRect(bx, by - 4, 1, 1); }
+    ctx.fillStyle = "#2b1d14"; ctx.fillRect(bx - 3, by - 5, 7, 8); ctx.fillStyle = "#f2f2f2"; ctx.fillRect(bx - 2, by - 4, 5, 3); ctx.fillStyle = "#d63a3a"; ctx.fillRect(bx - 2, by - 1, 5, 3); ctx.fillStyle = "#222"; ctx.fillRect(bx, by - 7, 1, 2); }
   parts.forEach(p => { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), 1, 1); });
   drawDrift();
   const pk = precipKind(); if (pk) { ctx.fillStyle = pk === "snow" ? "rgba(255,255,255,0.9)" : "rgba(215,228,238,0.5)"; drops.forEach(d => ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, pk === "snow" ? 1 : 3)); }
@@ -425,8 +427,12 @@ $("spotSelect").onchange = e => { save.spot = parseInt(e.target.value, 10); pers
 function refreshWeather() { $("weatherBtn").textContent = save.weather === "rain" ? (when.season === 3 ? "Snow" : "Rain") : "Clear"; }
 $("weatherBtn").onclick = e => { e.preventDefault(); save.weather = save.weather === "rain" ? "clear" : "rain"; persist(); refreshWeather(); };
 $("moreBtn").onclick = () => { $("optHints").checked = save.settings.hints; $("optDebug").checked = save.settings.debug; $("optTier").value = String(save.settings.tier);
-  $("optCatSpot").checked = save.settings.catSpot; $("optDev").checked = save.settings.dev; $("devSection").classList.toggle("hidden", !save.settings.dev); refreshBait(); refreshSpots(); $("more").classList.remove("hidden"); };
+  $("optCatSpot").checked = save.settings.catSpot; $("optFisher").value = save.settings.fisher || "m"; $("optDev").checked = save.settings.dev; $("devSection").classList.toggle("hidden", !save.settings.dev); refreshBait(); refreshSpots(); $("more").classList.remove("hidden"); };
 $("optCatSpot").onchange = e => { save.settings.catSpot = e.target.checked; persist(); };
+$("optFisher").onchange = e => { save.settings.fisher = e.target.value; persist(); };
+function drawPortrait(id, name) { const c = $(id), r = SC.sprites[name]; c.width = r[2] * 2; c.height = r[3] * 2; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(ART.img.characters, r[0], r[1], r[2], r[3], 0, 0, r[2] * 2, r[3] * 2); }
+function askFisher() { drawPortrait("pickMc", "angler"); drawPortrait("pickFc", "angler_f"); $("pickFisher").classList.remove("hidden"); }
+["m", "f"].forEach(k => $(k === "m" ? "pickM" : "pickF").onclick = () => { save.settings.fisher = k; persist(); $("pickFisher").classList.add("hidden"); });
 $("optDev").onchange = e => { save.settings.dev = e.target.checked; if (!e.target.checked) { save.settings.debug = false; save.settings.tier = -1; } $("devSection").classList.toggle("hidden", !e.target.checked); persist(); };
 $("replayTut").onclick = () => { save.tut = Object.assign(freshSave().tut, { catIntro: false }); persist(); $("more").classList.add("hidden"); if (phase === "idle") lastStatus = null; say("Tutorial restarted.", 2); };
 $("optHints").onchange = e => { save.settings.hints = e.target.checked; persist(); };
@@ -449,9 +455,10 @@ document.querySelectorAll(".sheet").forEach(m => m.addEventListener("pointerdown
 // ---------- boot ----------
 loadArt().then(() => {
   WW = SC.world[0]; WH = SC.world[1]; SURF = SC.surface; DOCK_END = SC.deck[1] + 4; PX_PER_M = (CAST_REF - DOCK_END - 8) / 58;
-  HAND = { x: SC.layout.angler[0] + 19, y: SC.layout.angler[1] + 15 }; TIP0 = { x: HAND.x + 36, y: HAND.y - 54 };
+  HAND = { x: SC.layout.angler[0] + 47, y: SC.layout.angler[1] + 47 }; TIP0 = { x: HAND.x + 88, y: HAND.y - 118 };
   pond = new Pond(rnd); pond.populate(pondCtx()); taps = new Tappables(rnd, say);
   cat = new Cat(save, rnd, say); cat.offline(Date.now()); persist();
   initAmbient(); refreshCoins(); refreshWeather(); refreshBait(); refreshSpots(); setPhase("idle");
+  if (!save.settings.fisher) askFisher();
 }).catch(err => { $("status").textContent = "Couldn't load the art: " + err; });
 requestAnimationFrame(frame);

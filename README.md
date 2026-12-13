@@ -1,6 +1,6 @@
 # Quiet Waters (prototype)
 
-A cozy pixel-art fishing game for phones that's secretly an incremental game. Plain HTML/CSS/JS with no build step; runs on GitHub Pages as-is (Settings → Pages → deploy from branch).
+A cozy pixel-art fishing game for phones, using your painted lake, characters, fish parts and museum, that's secretly an incremental game. Plain HTML/CSS/JS with no build step; runs on GitHub Pages as-is (Settings → Pages → deploy from branch).
 
 ## Playing
 - **Cast:** hold to charge and let go. Near the dock the water is shallow and fish are common; far out it gets deep and rare fish are more likely. Hold while waiting to reel in and recast.
@@ -21,10 +21,14 @@ Each spot has a *family* of colors (`js/palettes.js`), and each species picks it
 ## Files
 | File | What it is |
 |---|---|
-| `art/fish_parts.png` | Fish sprite sheet: 10 tails, 10 bodies, 10 heads and modifiers, painted in gray and recolored per fish |
-| `art/scene.png` + `art/scene.json` | Hand-drawn scene sprites plus the layout, lake-bed depth and season colors |
+| `art/fish_parts.png` | Fish sprite sheet: 64x80 cells of 10 tails, 10 bodies, 10 heads and modifiers, in gray and recolored per fish. Joints get a soft shade blend and gill line when assembled |
+| `art/lake_bg.png`, `lake_sky.png`, `lake_dock.png`, `lake_trees.png`, `lake.json` | The painted lake (deepened toward the far side), sky, dock front layer, four seasonal trees, lake-bed line |
+| `art/characters.png` + `characters.json` | Both fishers (chosen on first launch or in More) and the cat |
+| `art/museum_hall.png`, `tank_styles.png`, `museum.json` | The museum hall (a start piece plus a repeating two-tank piece), eight tank styles, swim areas and plates |
+| `art/scene.png` + `art/scene.json` | Small sprites still in use: dock gifts, sun and moon, bait, tappables (drawn at 2x) |
 | `tools/fish_painter.js` | Paints the starter fish sheet (`node tools/fish_painter.js`) |
 | `tools/pixel_art.py` | **Where the scene art is drawn**: every sprite is a text pixel map (`python3 tools/pixel_art.py`) |
+| `tools/convert_fish_parts.py` | Turns a painted fish-parts concept sheet into `art/fish_parts.png` |
 | `tools/pack_art.py` | Embeds the art into `js/sheets.js` so the game also opens straight from disk |
 | `js/palettes.js` | Biome color families, species colors, variants |
 | `js/progress.js` | Dock unlocks and mystery-fish identification |

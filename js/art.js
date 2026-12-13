@@ -1,23 +1,27 @@
 // ============================================================
 // art.js — loads the sprite sheets and assembles fish from parts.
-// art/fish_parts.png: 10 x 4 cells of 32x40 (tails, bodies, heads, modifiers),
+// art/fish_parts.png: 10 x 4 cells of 64x80 (tails, bodies, heads, modifiers),
 // painted in gray (recoloured per fish) with marker pixels for anchors.
 // See tools/fish_painter.js for the colour key.
 // ============================================================
-const FW = 64, FH = 40, CW = 32, CH = 40;
-const PART_OFF = [-14, 12, 36];
+const FW = 160, FH = 80, CW = 64, CH = 80;
+const PART_OFF = [-4, 48, 96];
 const MOD_INDEX = { antennae: 0, fangs: 1, tallDorsal: 2, scar: 3 };
-const ART = { ready: false, parts: null, scene: null, sceneImg: null };
+const ART = { ready: false, parts: null, scene: null, sceneImg: null, img: {} };
+const ART_FILES = ["fish_parts.png", "scene.png", "lake_sky.png", "lake_bg.png", "lake_dock.png", "lake_trees.png", "characters.png", "museum_hall.png", "tank_styles.png"];
+const ART_JSON = ["scene.json", "lake.json", "characters.json", "museum.json"];
 let SC = null;
 
 function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 async function loadArt() {
   const http = location.protocol.startsWith("http");
   const src = n => (http ? `art/${n}` : EMBEDDED_ART[n]);
-  const [parts, scene] = await Promise.all([loadImage(src("fish_parts.png")), loadImage(src("scene.png"))]);
-  ART.sceneImg = scene;
-  ART.scene = http ? await (await fetch("art/scene.json")).json() : EMBEDDED_ART["scene.json"];
-  SC = ART.scene; ART.parts = decodeParts(parts); ART.ready = true;
+  const imgs = await Promise.all(ART_FILES.map(n => loadImage(src(n))));
+  ART_FILES.forEach((n, i) => { ART.img[n.replace(".png", "")] = imgs[i]; });
+  const js = await Promise.all(ART_JSON.map(async n => http ? (await fetch(`art/${n}`)).json() : EMBEDDED_ART[n]));
+  ART_JSON.forEach((n, i) => { ART[n.replace(".json", "")] = js[i]; });
+  ART.sceneImg = ART.img.scene;
+  SC = setupScene(ART.scene, ART.lake, ART.characters); ART.parts = decodeParts(ART.img.fish_parts); ART.ready = true;
 }
 function decodeParts(img) {
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
@@ -43,6 +47,8 @@ function decodeParts(img) {
         const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [mx + dx, my + dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < CW && b < CH).map(([a, b]) => b * CW + a).filter(j => cell.shade[j] >= 0);
         if (nb.length >= 2) { cell.shade[k] = cell.shade[nb[0]]; cell.tag[k] = cell.tag[nb[0]]; }
       }
+      { let x0 = CW, x1 = -1, y0 = CH, y1 = -1; for (let y = 0; y < CH; y++) for (let xx = 0; xx < CW; xx++) if (cell.shade[y * CW + xx] >= 0) { x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        cell.box = { x0, x1, y0, y1 }; }
       if (cell.lure) { const n = cell.lure.length; cell.anchors.lure = { x: cell.lure.reduce((s, p) => s + p[0], 0) / n, y: cell.lure.reduce((s, p) => s + p[1], 0) / n }; }
       cells[row][col] = cell;
     } }
@@ -52,20 +58,40 @@ function blitCell(g, cell, ox, oy, part) {
   for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const k = y * CW + x; if (cell.shade[k] < 0) continue;
     const fx = x + ox, fy = y + oy; if (fx < 0 || fy < 0 || fx >= FW || fy >= FH) continue; const i = fy * FW + fx; g.shade[i] = cell.shade[k]; g.tag[i] = cell.tag[k]; if (part) g.part[i] = part; }
 }
+// longest filled run in one column of the grid (ignores thin spines, whiskers)
+function coreRun(g, x) { let best = null, start = -1;
+  for (let y = 0; y <= FH; y++) { const on = y < FH && g.shade[y * FW + x] >= 0;
+    if (on && start < 0) start = y; if (!on && start >= 0) { if (!best || y - 1 - start > best[1] - best[0]) best = [start, y - 1]; start = -1; } }
+  return best; }
+// soften the texture step across a joint (narrow 3x3 average of plain shaded pixels)
+function blendSeam(g, seam, half) { const src = g.shade.slice();
+  for (let x = Math.max(1, seam - half); x <= Math.min(FW - 2, seam + half); x++) for (let y = 1; y < FH - 1; y++) { const i = y * FW + x; if (src[i] < 0 || g.tag[i]) continue;
+    let s = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = i + dy * FW + dx; if (src[j] >= 0 && !g.tag[j]) { s += src[j]; n++; } }
+    g.shade[i] = Math.round(s / n); } }
+// a soft gill line over the body/head joint, so the join reads as anatomy
+function gillLine(g, seam) { const col = coreRun(g, Math.min(FW - 1, seam + 2)); if (!col) return; const h = col[1] - col[0], top = col[0] + Math.floor(h * 0.18), bot = col[1] - Math.floor(h * 0.22);
+  for (let y = top; y <= bot; y++) { const t = (y - top) / Math.max(1, bot - top), x = seam + 2 + Math.round(3.5 * Math.sin(Math.PI * t)), i = y * FW + x;
+    if (x < 0 || x >= FW - 1 || g.shade[i] < 0 || g.tag[i]) continue; g.shade[i] = Math.max(1, g.shade[i] - 2); if (g.shade[i + 1] >= 0 && !g.tag[i + 1]) g.shade[i + 1] = Math.min(6, g.shade[i + 1] + 1); } }
 function assembleGrid(ind) {
   const sp = ind.sp, P = ART.parts, g = { shade: new Int8Array(FW * FH).fill(-1), tag: new Uint8Array(FW * FH), part: new Uint8Array(FW * FH) };
   blitCell(g, P[0][sp.tail], PART_OFF[0], 0, 1); blitCell(g, P[1][sp.body], PART_OFF[1], 0, 2); blitCell(g, P[2][sp.head], PART_OFF[2], 0, 3);
+  const s1 = PART_OFF[1] + P[1][sp.body].box.x0 + 2, s2 = PART_OFF[2] + P[2][sp.head].box.x0 + 1;
+  blendSeam(g, s1, 2); blendSeam(g, s2, 3); gillLine(g, s2);
   const sh = (a, off) => a && { x: a.x + off, y: a.y }, hb = P[2][sp.head].anchors, bb = P[1][sp.body].anchors;
-  g.anchors = { eye: sh(hb.eye, PART_OFF[2]), mouth: sh(hb.mouth, PART_OFF[2]) || { x: 60, y: 21 }, top: sh(hb.top, PART_OFF[2]) || { x: 52, y: 14 },
-    lure: sh(hb.lure, PART_OFF[2]), glowEye: hb.glowEye, dorsal: sh(bb.dorsal, PART_OFF[1]) || { x: 30, y: 12 } };
-  const m = ind.mods || [], at = (name, a) => blitCell(g, P[3][MOD_INDEX[name]], Math.round(a.x) - 16, Math.round(a.y) - 20, 0);
-  if (m.includes("tallDorsal")) at("tallDorsal", g.anchors.dorsal);
-  if (m.includes("antennae")) at("antennae", g.anchors.top);
-  if (m.includes("fangs")) at("fangs", g.anchors.mouth);
+  g.anchors = { eye: sh(hb.eye, PART_OFF[2]), mouth: sh(hb.mouth, PART_OFF[2]) || { x: 150, y: 42 }, top: sh(hb.top, PART_OFF[2]) || { x: 128, y: 26 },
+    lure: sh(hb.lure, PART_OFF[2]), glowEye: hb.glowEye, dorsal: sh(bb.dorsal, PART_OFF[1]) || { x: 80, y: 22 } };
+  // modifiers: dorsal & antennae grow up from their anchor, fangs hang from the mouth, a scar sits on the flank
+  const m = ind.mods || [], at = (name, a, mode) => { const c = P[3][MOD_INDEX[name]], b = c.box; if (b.x1 < 0) return;
+    const ax = Math.round(a.x), ay = Math.round(a.y), cxm = (b.x0 + b.x1) >> 1;
+    const ox = mode === "fang" ? ax - b.x1 + 1 : ax - cxm, oy = mode === "up" ? ay - b.y1 : mode === "fang" ? ay - b.y0 : ay - ((b.y0 + b.y1) >> 1);
+    blitCell(g, c, ox, oy, 0); };
+  if (m.includes("tallDorsal")) at("tallDorsal", g.anchors.dorsal, "up");
+  if (m.includes("antennae")) at("antennae", g.anchors.top, "up");
+  if (m.includes("fangs")) at("fangs", { x: g.anchors.mouth.x - 3, y: g.anchors.mouth.y + 1 }, "fang");
   for (let i = 0; i < FW * FH; i++) { if (g.part[i] !== 2 || g.tag[i] || g.shade[i] < 0) continue; const x = i % FW, y = (i / FW) | 0;
-    if (m.includes("stripes") && x % 6 < 2 && x > 16 && x < 42) g.shade[i] = 1;
-    if (m.includes("spots") && hash2(x + (ind.seed || 0) % 97, y) < 0.08) g.shade[i] = 6; }
-  if (m.includes("scar")) at("scar", { x: 24 + ((ind.seed || 0) % 8), y: 16 });
+    if (m.includes("stripes") && x % 12 < 3 && x > 60 && x < 104) g.shade[i] = 1;
+    if (m.includes("spots") && hash2((x >> 1) + (ind.seed || 0) % 97, y >> 1) < 0.08) g.shade[i] = 6; }
+  if (m.includes("scar")) at("scar", { x: 64 + ((ind.seed || 0) % 16), y: 36 }, "mid");
   return g;
 }
 function hexRGB(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
@@ -96,7 +122,7 @@ function composeFish(ind) {
 function makeGlow(src, color) {
   const c = document.createElement("canvas"); c.width = FW + 8; c.height = FH + 8; const ctx = c.getContext("2d");
   const sd = src.getContext("2d").getImageData(0, 0, FW, FH).data; ctx.fillStyle = color; ctx.globalAlpha = 0.35;
-  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (sd[(y * FW + x) * 4 + 3]) ctx.fillRect(x + 2, y + 2, 4, 4);
+  for (let y = 0; y < FH; y += 2) for (let x = 0; x < FW; x += 2) if (sd[(y * FW + x) * 4 + 3]) ctx.fillRect(x + 1, y + 1, 6, 6);
   return c;
 }
 function silhouetteOf(fish) {
@@ -108,17 +134,17 @@ function silhouetteOf(fish) {
 // one spine wave for the whole fish (head steady, tail whips).
 // The waved frame is built at full opacity on a scratch canvas, then drawn once,
 // so semi-transparent shadows never double up where strips overlap (no flicker).
-const waveBuf = (() => { const c = typeof document !== "undefined" ? document.createElement("canvas") : null; if (c) { c.width = FW + 8; c.height = FH + 12; } return c; })();
+const waveBuf = (() => { const c = typeof document !== "undefined" ? document.createElement("canvas") : null; if (c) { c.width = FW + 8; c.height = FH + 20; } return c; })();
 function drawFish(ctx, fish, x, y, o = {}) {
   const s = o.scale || 1, f = o.facing || 1, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
   const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, b = waveBuf.getContext("2d");
   b.clearRect(0, 0, waveBuf.width, waveBuf.height);
-  for (let sx = 0; sx < FW; sx++) { const k = Math.pow(Math.max(0, (46 - sx) / 46), 1.6), off = Math.round(Math.sin(ph - sx * 0.18) * 2.2 * amp * k + Math.sin(ph * 0.5) * 0.6);
-    b.drawImage(src, sx, 0, 1, FH, sx + 4, 6 + off, 1, FH); }
+  for (let sx = 0; sx < FW; sx++) { const k = Math.pow(Math.max(0, (112 - sx) / 112), 1.6), off = Math.round(Math.sin(ph - sx * 0.08) * 4.4 * amp * k + Math.sin(ph * 0.5) * 1.2);
+    b.drawImage(src, sx, 0, 1, FH, sx + 4, 10 + off, 1, FH); }
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s); if (o.tilt) ctx.rotate(o.tilt);
   ctx.imageSmoothingEnabled = false;
   if (fish.glow && !o.silhouette) { ctx.globalAlpha = A * (0.6 + 0.4 * Math.sin(ph * 0.5)); ctx.drawImage(fish.glow, -FW / 2 - 4, -FH / 2 - 4); }
-  ctx.globalAlpha = A; ctx.drawImage(waveBuf, -FW / 2 - 4, -FH / 2 - 6);
+  ctx.globalAlpha = A; ctx.drawImage(waveBuf, -FW / 2 - 4, -FH / 2 - 10);
   ctx.restore();
 }
 function anchorWorld(a, x, y, scale, facing) { return { x: x + (a.x - FW / 2) * scale * facing, y: y + (a.y - FH / 2) * scale }; }

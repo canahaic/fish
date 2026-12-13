@@ -13,7 +13,7 @@
 <body>
 <div id="app">
   <div id="stage">
-    <canvas id="view" width="216" height="384"></canvas>
+    <canvas id="view" width="608" height="1080"></canvas>
     <div class="hud top">
       <span id="coins" class="pill coins">0</span>
       <span id="clock" class="pill"></span>
@@ -62,7 +62,7 @@
 <!-- The museum: a place you visit -->
 <div id="museumPlace" class="place hidden">
   <div class="placeTop"><button id="mvBack" class="back">‹ Back to the lake</button></div>
-  <div class="hall"><canvas id="hallCanvas"></canvas></div>
+  <div class="hall" id="hallScroll"><canvas id="hallCanvas"></canvas></div><div id="mvTip" class="hallTip"></div>
   <div class="placeBody">
     <div class="mvInfo"><b id="mvCount"></b><span id="mvNext" class="muted"></span></div>
     <div id="mvWings" class="wings"></div>
@@ -84,6 +84,7 @@
   <label class="opt">Bait <select id="baitSelect"></select></label>
   <label class="opt">Weather <button id="weatherBtn">Clear</button></label>
   <h3>Settings</h3>
+  <label class="opt"><span>Fisher <small class="muted">who sits on the dock</small></span><select id="optFisher"><option value="m">Him</option><option value="f">Her</option></select></label>
   <label class="opt"><span>Beginner hints <small class="muted">spell out what the fish is doing</small></span><input type="checkbox" id="optHints"></label>
   <label class="opt"><span>Show the cat's tap spot <small class="muted">a faint paw on the dock</small></span><input type="checkbox" id="optCatSpot"></label>
   <label class="opt"><span>Developer tools</span><input type="checkbox" id="optDev"></label>
@@ -104,6 +105,9 @@
   </div>
 </div></div>
 
+<div id="pickFisher" class="place hidden"><div class="pickBox"><h2>Who's fishing today?</h2>
+  <div class="pickRow"><button id="pickM"><canvas id="pickMc" class="px"></canvas><span>Him</span></button><button id="pickF"><canvas id="pickFc" class="px"></canvas><span>Her</span></button></div>
+  <p class="muted">You can change this any time in More.</p></div></div>
 <script src="js/names.js"></script>
 <script src="js/sheets.js"></script>
 <script src="js/fish.js"></script>

@@ -24,9 +24,9 @@ class Tappables {
     this.t -= dt * this.rate();
     if (active && this.t <= 0 && this.items.length < 2) {
       this.t = 35 + r() * 45;
-      const k = this.kinds()[Math.floor(r() * this.kinds().length)], x = Math.max(140, view.x + 30 + r() * (view.w - 60));
+      const k = this.kinds()[Math.floor(r() * this.kinds().length)], x = Math.max(400, view.x + 40 + r() * (view.w - 80));
       const it = { k, x, y: SURF - 2, life: 9 + r() * 5, age: 0, vx: 0 };
-      if (k === "dragonfly") { it.y = SURF - 20 - r() * 40; it.vx = (r() < 0.5 ? -1 : 1) * 14; }
+      if (k === "dragonfly") { it.y = SURF - 30 - r() * 60; it.vx = (r() < 0.5 ? -1 : 1) * 22; }
       if (k === "bottle") { it.vx = -4; it.life = 18; }
       if (k === "leaper") { it.life = 4; it.ind = makeIndividual(pickSpecies(spawnWeights(save.spot, save.weather, -1, castFrac(x) + 0.4), r), r); }
       this.items.push(it);
