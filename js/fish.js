@@ -65,10 +65,13 @@ const PART_WEIGHT = Array.from({ length: 10 }, (_, i) => Math.pow(0.72, i));
 // How far from the dock (0 = right by it, 1 = longest cast). Far water favours rarer fish
 // and thins out common ones; near the dock it's the other way round.
 // d = 0 right by the dock … 1 at the longest cast
+// Past d = 1 (only reachable with an upgraded rod) the tilt keeps getting stronger,
+// so the deep water is almost all rare fish.
 function distanceTilt(score, d) {
   if (d == null) return 1;
-  d = Math.max(0, Math.min(1, d));
-  return Math.exp(2.6 * (d - 0.3) * (score / 13.5 - 1));
+  d = Math.max(0, Math.min(1.8, d));
+  const k = 2.6 + Math.max(0, d - 1) * 4;
+  return Math.exp(k * (d - 0.3) * (score / 13.5 - 1));
 }
 const FOREIGN = 0.015;   // fish from other docks' waters: rare, and a mystery until you know their home
 function spawnWeights(spot, weather, forceTier, d) {

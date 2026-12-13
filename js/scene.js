@@ -49,7 +49,7 @@ function buildWorld(season, spot, decor) {
   for (let y = SURF; y < H; y++) { const f = (y - SURF) / bandH, i = Math.min(bands.length - 1, Math.floor(f)), n = Math.min(bands.length - 1, i + 1), fr = f - i;
     for (let x = 0; x < W; x++) { if (y >= bedY(x)) continue; const useN = (fr > 0.8 && (x + y) % 2 === 0) || (fr > 0.9 && ((x + y) % 2 === 1 || x % 2 === 0)); g.fillStyle = useN ? bands[n] : bands[i]; g.fillRect(x, y, 1, 1); } }
   // light shafts near the surface
-  for (let k = 0; k < 9; k++) { const x0 = 140 + k * 56 + (k * 37 % 13); for (let y = SURF; y < SURF + 150; y++) { const a = 0.09 * (1 - (y - SURF) / 150); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x0 + (y - SURF) * 0.45, y, 7 + (k % 3) * 3, 1); } }
+  for (let k = 0; k < 17; k++) { const x0 = 140 + k * 56 + (k * 37 % 13); for (let y = SURF; y < SURF + 150; y++) { const a = 0.09 * (1 - (y - SURF) / 150); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x0 + (y - SURF) * 0.45, y, 7 + (k % 3) * 3, 1); } }
   g.fillStyle = "#d9f3ff"; g.fillRect(bankEdgeX(SURF), SURF, W, 1); g.fillStyle = "#93d8f7"; g.fillRect(bankEdgeX(SURF), SURF + 1, W, 1);
   // ground: one earth tile under the bank and the lake bed, cut along the hand-placed edges, darker with depth
   const earth = document.createElement("canvas"); earth.width = W; earth.height = H; const eg = earth.getContext("2d");
@@ -72,6 +72,7 @@ function buildWorld(season, spot, decor) {
   spr(g, base, "anchor", L.anchor[0], bedY(L.anchor[0] + 5) + L.anchor[1]);
   spr(g, base, "chest", L.chest[0], bedY(L.chest[0] + 8) + L.chest[1]);
   L.glow.forEach(([x, dy]) => spr(g, base, "glow_plant", x, bedY(x + 3) + dy));
+  (L.bones || []).forEach(([x, dy]) => spr(g, base, "bones", x, bedY(x + 10) + dy));
   L.bedPlants.forEach(([x, dy]) => spr(g, base, "bed_plant", x, bedY(x + 6) + dy));
   L.shells.forEach(([x, dy]) => spr(g, base, "shell", x, bedY(x + 2) + dy));
   L.pebbles.forEach(([x, dy]) => spr(g, base, "pebbles", x, bedY(x + 8) + dy));

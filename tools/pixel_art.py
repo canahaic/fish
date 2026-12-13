@@ -130,12 +130,41 @@ S["anchor"] = ["....kkk....", "...k/./k...", "....kkk....", ".....?.....", "..kk
 S["chest"] = ["..kkkkkkkkkkkk..", ".kvwwwwwwwwwwvk.", "kvwWWWWWWWWWWwvk", "kkkkkkk$$kkkkkkk", "kwwwwwk$$kwwwwwk", "kwvwwwwkkwwwwvwk", "kwwwwwwwwwwwwwwk", "kvwwwwvwwwwvwwwk", "kkkkkkkkkkkkkkkk"]
 S["glow_plant"] = ["..~....~", ".^~...^~", ".^....^.", "~^..~.^.", "^^..^^^.", ".^...^..", ".^^.^^..", "..^^^...", "...^....", "...^...."]
 
+
+# ---------------------------------------------------------------- things you can tap
+S["bottle"] = ["...kk...", "...kZk..", "...kzk..", "..kiiik.", ".kiIxiik", ".kiIziik", ".kiIziik", ".kiIziik", ".kiiiiik", "..kkkkk."]
+S["dragonfly1"] = ["..i...i..", ".iIi.iIi.", "kkkkkkkkI", ".iIi.iIi.", "..i...i.."]
+S["dragonfly2"] = [".........", "iIiI.iIiI", "kkkkkkkkI", "iIiI.iIiI", "........."]
+S["sparkle"] = ["..x..", "..l..", "xlxlx", "..l..", "..x.."]
+S["paw"] = [".k.k.", "k.k.k", ".kkk.", "kkkkk", ".kkk."]
+S["bones"] = ["..kk.k.k.k.k.k......", ".kzzkzkzkzkzkzkkk...", "kzkzzzzzzzzzzzzzzkk.", ".kzzkzkzkzkzkzkzkzZk", "..kk.k.k.k.k.k..kkk."]
+# ---------------------------------------------------------------- museum pieces
+S["m_window"] = [
+    ".......kkkkkkkkkk.......", ".....kkvvvvvvvvvvkk.....", "....kvvkkkkkkkkkkvvk....", "...kvkk0000k07777kkvk...", "..kvk000000k0777777kvk..",
+    "..kvk000000k0077777kvk..", ".kvk0000000k00007777kvk.", ".kvk0077000k00000000kvk.", ".kvkkkkkkkkkkkkkkkkkkvk.", ".kvk7777700k00000000kvk.",
+    ".kvk7777000k00000000kvk.", ".kvk0000000k00000700kvk.", ".kvk0000000k00007770kvk.", ".kvk0000000k00007770kvk.", ".kvkkkkkkkkkkkkkkkkkkvk.",
+    ".kvk0000000k00000000kvk.", ".kvk0000000k00000000kvk.", ".kvk0000000k00000000kvk.", ".kvk0000000k00000000kvk.", "kkWWWWWWWWWWWWWWWWWWWWkk",
+    "kvvvvvvvvvvvvvvvvvvvvvvk", ".kkkkkkkkkkkkkkkkkkkkkk.",
+]
+S["m_lamp"] = ["....k....", "....k....", "....k....", "...kmk...", "..kUUUk..", ".kUHHHUk.", "kUUUUUUUk", "kkkkkkkkk", "..klllk..", "...klk...", "....k...."]
+S["m_fern"] = ["...H...U...H...", "..HU..HU..UH...", ".HU..HUUH..UH..", "HU..HU..UH..UH.", "U..HU.HH.UH..UH", "..HU.HUUH.UH...", ".HU.HU..UH.UH..", "....HUHHUH.....",
+               "...kkkkkkkkk...", "..kdddddddddk..", "...kdDdddDdk...", "...kddDdDddk...", "....kdddddk....", "....kkkkkkk...."]
+S["m_bench"] = ["kkkkkkkkkkkkkkkkkkkkkkkkkkkk", "kWWWWWWWWWWWWWWWWWWWWWWWWWWk", "kwwwwwwwwwwwwwwwwwwwwwwwwwwk", "kvvvvvvvvvvvvvvvvvvvvvvvvvvk", "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+               ".kvk..................kvk..", ".kvk..................kvk..", ".kvk..................kvk..", ".kkk..................kkk.."]
+S["m_pic"] = ["kkkkkkkkkkkkkkkk", "kYyyyyyyyyyyyyYk", "kyiiiiiiiiiiiiyk", "kyiiiiIIIIiiiiyk", "kyiiIIIIIIIi.iyk", "kyi.IIIIIIIIIiyk", "kyiiIIIIIIIi.iyk", "kyiiiiIIIIiiiiyk",
+             "kyiiiiiiiiiiiiyk", "kyGGgGGgGGgGGgyk", "kYyyyyyyyyyyyyYk", "kkkkkkkkkkkkkkkk"]
+S["m_pic2"] = ["kkkkkkkkkkkkkkkk", "kYyyyyyyyyyyyyYk", "ky00000000000lyk", "ky000000000lllyk", "ky0000000000llyk", "ky00000000000.yk", "kyGGG00000GGGGyk", "kyGgGGG0GGGgGGyk",
+              "kyiiiiiiiiiiiiyk", "kyIiIiiIiiIiIiyk", "kYyyyyyyyyyyyyYk", "kkkkkkkkkkkkkkkk"]
+S["t_castle"] = ["k.k.k...k.k.k", "kkkkk...kkkkk", "ksssk...ksssk", "kssskkkkksssk", "ksSsssSssssSk", "ksssskkksssk.", "kssskRRRksssk", "ksssk.R.ksssk", "kkkkkkkkkkkkk"]
+S["t_rock"] = ["...kkkk...", ".kkSsssk..", "kSssssrrk.", "kssrrrrRRk", "kkkkkkkkkk"]
+S["t_shipwreck"] = ["......k.........", "......kk........", "......kzk.......", "......kzzk......", "......kkkkk.....", "kkkkkkkkkkkkkkkk", "kWWWWWWWWWWWWWWk", ".kwwwvwwwwvwwwk.", "..kvvvvvvvvvvk..", "...kkkkkkkkkk..."]
+
 # ---------------------------------------------------------------- world layout
 # portrait view 216 x 384; the world is 640 wide and 640 deep. The lake runs off to the horizon.
-WW, WH, SURF, GRASS_Y = 640, 640, 168, 158
+WW, WH, SURF, GRASS_Y = 1120, 960, 168, 158
 DECK_Y, DECK_X0, DECK_X1 = 150, 26, 108
 BANK_EDGE = [(46, SURF), (48, 190), (52, 214), (58, 238), (66, 262), (80, 288), (98, 310), (122, 320)]
-BED = [(122, 322), (160, 328), (210, 338), (270, 356), (340, 384), (410, 420), (480, 462), (550, 506), (600, 540), (640, 566)]
+BED = [(122, 322), (160, 328), (210, 338), (270, 356), (340, 384), (410, 420), (480, 462), (550, 506), (620, 552), (700, 604), (780, 660), (860, 716), (940, 770), (1000, 806), (1060, 836), (1120, 858)]
 LAYOUT = {
     "tree": {"x": 12, "trunkTop": 66,
              "crown": [[-14, 40], [-8, 16], [8, 4], [30, 0], [52, 8], [70, 24], [80, 44], [74, 64], [56, 74], [30, 78], [6, 74], [-12, 64]],
@@ -153,22 +182,23 @@ LAYOUT = {
     "cattails": [[40, 150], [102, 152]],
     "bankBits": [["deep_roots", 6, 166], ["rock_a", 4, 214], ["rock_c", 30, 236], ["pebbles", 8, 262], ["rock_b", 2, 300], ["rock_c", 40, 296],
                  ["pebbles", 26, 334], ["rock_a", 56, 352], ["rock_c", 12, 364], ["shell", 74, 372]],
-    "rocks": [["rock_b", 140, -6], ["rock_c", 196, -4], ["rock_a", 300, -5], ["rock_c", 352, -4], ["rock_b", 446, -6], ["rock_a", 520, -5], ["rock_b", 600, -6]],
-    "log": [250, -9], "boat": [380, -8], "anchor": [488, -11], "chest": [588, -8],
-    "glow": [[470, -9], [540, -9], [612, -9], [628, -9]],
+    "rocks": [["rock_b", 140, -6], ["rock_c", 196, -4], ["rock_a", 300, -5], ["rock_c", 352, -4], ["rock_b", 446, -6], ["rock_a", 520, -5], ["rock_b", 600, -6],
+              ["rock_c", 650, -4], ["rock_b", 724, -6], ["rock_a", 812, -5], ["rock_b", 884, -6], ["rock_c", 944, -4], ["rock_a", 978, -5], ["rock_b", 1046, -6], ["rock_c", 1090, -4]],
+    "log": [250, -9], "boat": [380, -8], "anchor": [488, -11], "chest": [588, -8], "bones": [[700, -4], [905, -4], [1058, -4]],
+    "glow": [[470, -9], [540, -9], [612, -9], [628, -9], [664, -9], [742, -9], [790, -9], [836, -9], [876, -9], [930, -9], [962, -9], [990, -9], [1030, -9], [1072, -9], [1100, -9]],
     "shells": [[176, -3], [226, -2], [336, -3], [430, -3]],
     "bedPlants": [[154, -9], [286, -9], [322, -9], [400, -9], [560, -9]],
     "pebbles": [[188, -2], [270, -2], [366, -2], [500, -2]],
     "weeds": [[128, "weed_a"], [160, "weed_b"], [182, "weed_a"], [214, "weed_b"], [240, "weed_a"], [278, "weed_b"], [300, "weed_a"], [334, "weed_b"],
-              [356, "weed_a"], [372, "weed_b"], [404, "weed_a"], [420, "weed_b"], [452, "weed_a"], [478, "weed_b"], [510, "weed_a"], [532, "weed_b"], [566, "weed_a"], [598, "weed_b"], [622, "weed_a"]],
-    "lily": [[150, "lily1"], [236, "lily2"], [318, "lily1"], [392, "lily2"], [470, "lily1"]],
+              [356, "weed_a"], [372, "weed_b"], [404, "weed_a"], [420, "weed_b"], [452, "weed_a"], [478, "weed_b"], [510, "weed_a"], [532, "weed_b"], [566, "weed_a"], [598, "weed_b"], [622, "weed_a"], [654, "weed_b"], [688, "weed_a"], [732, "weed_b"], [768, "weed_a"], [818, "weed_b"], [852, "weed_a"], [896, "weed_b"], [922, "weed_a"], [968, "weed_b"]],
+    "lily": [[150, "lily1"], [236, "lily2"], [318, "lily1"], [392, "lily2"], [470, "lily1"], [610, "lily2"], [760, "lily1"]],
     "angler": [74, DECK_Y - 21], "mug": [64, DECK_Y - 7],
     "decor": {"lantern": ["lantern_post", 26, DECK_Y - 20], "plant": ["plant_pot", 38, DECK_Y - 11], "chime": ["chime", 52, 72],
               "catbed": ["cat_bed", 48, DECK_Y - 7], "bunting": [[20, 96], [28, 131]], "cushion": ["cushion", 78, DECK_Y - 3], "radio": ["radio", 0, GRASS_Y - 8]},
 }
 SKY = [[0, "#0b1430", "#16234a", "#24345e"], [5, "#1a2350", "#3a3f72", "#6a5a86"], [6.5, "#5d7fc0", "#e8a8a0", "#ffcf9a"], [8, "#6fc3f0", "#9ad6f5", "#cfeefa"],
        [16.5, "#6fc3f0", "#9ad6f5", "#cfeefa"], [18.5, "#4a5fa8", "#d78aa0", "#ffb070"], [20, "#1e2652", "#3c3a6e", "#6a4f7e"], [21.5, "#0b1430", "#16234a", "#24345e"], [24, "#0b1430", "#16234a", "#24345e"]]
-WATER = ["#57bdf0", "#41a6e6", "#3190d6", "#2778c2", "#2062aa", "#1a4f92", "#153f7a", "#113366", "#0e2a55"]
+WATER = ["#57bdf0", "#41a6e6", "#3190d6", "#2778c2", "#2062aa", "#1a4f92", "#153f7a", "#113366", "#0e2a55", "#0b2247", "#091b3a"]
 
 
 def build():

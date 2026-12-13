@@ -105,16 +105,20 @@ function silhouetteOf(fish) {
   ctx.drawImage(fish.canvas, 0, 0); ctx.globalCompositeOperation = "source-in"; ctx.fillStyle = "#06182b"; ctx.fillRect(0, 0, FW, FH);
   return (fish._sil = c);
 }
-// one spine wave for the whole fish (head steady, tail whips)
+// one spine wave for the whole fish (head steady, tail whips).
+// The waved frame is built at full opacity on a scratch canvas, then drawn once,
+// so semi-transparent shadows never double up where strips overlap (no flicker).
+const waveBuf = (() => { const c = typeof document !== "undefined" ? document.createElement("canvas") : null; if (c) { c.width = FW + 8; c.height = FH + 12; } return c; })();
 function drawFish(ctx, fish, x, y, o = {}) {
   const s = o.scale || 1, f = o.facing || 1, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
+  const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, b = waveBuf.getContext("2d");
+  b.clearRect(0, 0, waveBuf.width, waveBuf.height);
+  for (let sx = 0; sx < FW; sx++) { const k = Math.pow(Math.max(0, (46 - sx) / 46), 1.6), off = Math.round(Math.sin(ph - sx * 0.18) * 2.2 * amp * k + Math.sin(ph * 0.5) * 0.6);
+    b.drawImage(src, sx, 0, 1, FH, sx + 4, 6 + off, 1, FH); }
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s); if (o.tilt) ctx.rotate(o.tilt);
-  ctx.imageSmoothingEnabled = false; ctx.globalAlpha = A;
-  const src = o.silhouette ? silhouetteOf(fish) : fish.canvas;
-  if (fish.glow && !o.silhouette) { ctx.globalAlpha = A * (0.6 + 0.4 * Math.sin(ph * 0.5)); ctx.drawImage(fish.glow, -FW / 2 - 4, -FH / 2 - 4); ctx.globalAlpha = A; }
-  const step = s < 0.5 ? 2 : 1;
-  for (let sx = 0; sx < FW; sx += step) { const k = Math.pow(Math.max(0, (46 - sx) / 46), 1.6), off = Math.round(Math.sin(ph - sx * 0.18) * 2.2 * amp * k + Math.sin(ph * 0.5) * 0.6);
-    ctx.drawImage(src, sx, 0, step, FH, sx - FW / 2, -FH / 2 + off, step, FH); }
+  ctx.imageSmoothingEnabled = false;
+  if (fish.glow && !o.silhouette) { ctx.globalAlpha = A * (0.6 + 0.4 * Math.sin(ph * 0.5)); ctx.drawImage(fish.glow, -FW / 2 - 4, -FH / 2 - 4); }
+  ctx.globalAlpha = A; ctx.drawImage(waveBuf, -FW / 2 - 4, -FH / 2 - 6);
   ctx.restore();
 }
 function anchorWorld(a, x, y, scale, facing) { return { x: x + (a.x - FW / 2) * scale * facing, y: y + (a.y - FH / 2) * scale }; }

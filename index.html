@@ -83,17 +83,24 @@
   <label class="opt">Fishing spot <select id="spotSelect"></select></label>
   <label class="opt">Bait <select id="baitSelect"></select></label>
   <label class="opt">Weather <button id="weatherBtn">Clear</button></label>
-  <label class="opt"><input type="checkbox" id="optHints"> Beginner hints</label>
-  <h3>Prototype tools</h3>
-  <label class="opt"><input type="checkbox" id="optDebug"> Show fight numbers</label>
-  <label class="opt">Only hook <select id="optTier">
-    <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
-    <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
-  <div class="btnrow">
-    <button id="devTime">+3 hours</button><button id="devSeason">Next season</button>
-    <button id="devCoins">+500 coins</button><button id="devMax">Max gear</button>
-    <button id="devCat">+25 cat trust</button><button id="devBait">+3 bait each</button>
-    <button id="devDonate">+10 museum</button><button id="devDocks">Open all docks</button><button id="devReset" class="danger">Reset save</button>
+  <h3>Settings</h3>
+  <label class="opt"><span>Beginner hints <small class="muted">spell out what the fish is doing</small></span><input type="checkbox" id="optHints"></label>
+  <label class="opt"><span>Show the cat's tap spot <small class="muted">a faint paw on the dock</small></span><input type="checkbox" id="optCatSpot"></label>
+  <label class="opt"><span>Developer tools</span><input type="checkbox" id="optDev"></label>
+  <button id="replayTut" class="wide">Replay tutorial</button>
+  <div id="devSection" class="hidden">
+    <h3>Developer tools</h3>
+    <label class="opt"><span>Show fight numbers</span><input type="checkbox" id="optDebug"></label>
+    <label class="opt">Only hook <select id="optTier">
+      <option value="-1">Any fish</option><option value="0">Common</option><option value="1">Uncommon</option>
+      <option value="2">Rare</option><option value="3">Epic</option><option value="4">Legendary</option></select></label>
+    <div class="btnrow">
+      <button id="devTime">+3 hours</button><button id="devSeason">Next season</button>
+      <button id="devCoins">+500 coins</button><button id="devMax">Max gear</button>
+      <button id="devCat">+25 cat trust</button><button id="devBait">+3 bait each</button>
+      <button id="devDonate">+10 museum</button><button id="devDocks">Open all docks</button>
+      <button id="devReset" class="danger">Reset save</button>
+    </div>
   </div>
 </div></div>
 
@@ -107,6 +114,7 @@
 <script src="js/progress.js"></script>
 <script src="js/fight.js"></script>
 <script src="js/pond.js"></script>
+<script src="js/tappables.js"></script>
 <script src="js/cat.js"></script>
 <script src="js/museum.js"></script>
 <script src="js/museumview.js"></script>

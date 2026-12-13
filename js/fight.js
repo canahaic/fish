@@ -50,7 +50,7 @@ const PART_NOTES = {
 
 // ---------- gear ----------
 const UPGRADES = [
-  { key: "rod",   name: "Rod",   desc: "Reel harder while it rests",        base: 15 },
+  { key: "rod",   name: "Rod",   desc: "Reel harder, and cast farther into deeper, rarer water", base: 15 },
   { key: "drag",  name: "Drag",  desc: "Runs tire it faster",               base: 15 },
   { key: "line",  name: "Line",  desc: "More forgiving when you mistime",   base: 20 },
   { key: "hooks", name: "Hooks", desc: "Fish start the fight already tired", base: 30 },
@@ -80,7 +80,7 @@ function fishStamina(ind) {
 function startFight(ind, upgrades, fam, rnd, startDist) {
   const g = gearStats(upgrades), S0 = fishStamina(ind);
   const f = {
-    ind, g, rnd, fam, S0, S: S0 * g.hookStart, D0: startDist || 30, D: startDist || 30, Dmax: 58,
+    ind, g, rnd, fam, S0, S: S0 * g.hookStart, D0: startDist || 30, D: startDist || 30, Dmax: Math.max(58, (startDist || 30) + 12),
     state: "rest", t: 1.2, tension: 0, elapsed: 0, mistakes: 0, tell: null, pending: 0, pullSpeed: 0, events: [],
     tail: TAIL_B[ind.sp.tail], body: BODY_B[ind.sp.body], head: HEAD_B[ind.sp.head],
   };
@@ -159,7 +159,7 @@ function stepFight(f, dt, holding) {
       break;
     case "spent":
       f.tension += ((holding ? 0.35 : 0.05) - f.tension) * Math.min(1, dt * 5);
-      if (holding) f.D -= g.reelSpeed * 2.2 * dt;
+      if (holding) f.D -= Math.max(g.reelSpeed * 2.2, f.D * 0.7) * dt;   // a spent fish comes in quickly, even from far out
       if (f.D <= 1.2) { f.state = "landed"; f.events.push("landed"); }
       break;
   }
