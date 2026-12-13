@@ -123,7 +123,7 @@ function makeIndividual(sp, rnd) {
 
 
 // On-screen size from real length: most fish are small, giants are big.
-const FISH_SCALE = 0.62;   // world pixels per fish-art pixel at the reference size
+const FISH_SCALE = 0.72;   // world pixels per fish-art pixel at the reference size
 function displayScale(ind) { return FISH_SCALE * Math.max(0.26, Math.min(1.35, ind.lengthCm / 62)); }
 
 if (typeof module !== "undefined") module.exports = { BIOMES, MORPH_PAL, SPECIES, TIER_NAMES, TAIL_NAMES, BODY_NAMES, HEAD_NAMES, MODIFIERS, PART_WEIGHT,

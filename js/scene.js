@@ -70,6 +70,7 @@ function buildWorld(season, spot, decor) {
   // each dock's water carries a hint of its own colour family
   const tint = BIOMES[spot].pal[4]; g.save(); g.globalAlpha = 0.14; g.fillStyle = tint;
   g.beginPath(); g.moveTo(bankEdgeX(SURF), SURF + 3); for (let x = Math.round(bankEdgeX(SURF)); x <= W; x += 4) g.lineTo(x, Math.max(SURF + 3, bedY(x) - 2)); g.lineTo(W, SURF + 3); g.closePath(); g.fill(); g.restore();
+  if (season === "winter") snowify(g, W, SURF - 2);
   // seasonal tree
   const T = SC.trees[season]; g.drawImage(ART.img.lake_trees, T.rect[0], T.rect[1], T.rect[2], T.rect[3], T.at[0], T.at[1], T.rect[2], T.rect[3]);
   // museum gifts
@@ -81,8 +82,19 @@ function buildWorld(season, spot, decor) {
   spr(g, base, "mug", L.mug[0], L.mug[1]);
   return c;
 }
+// snow settles on every surface that faces the sky (bank, hills, dock), above the given row
+function snowify(g, W, maxY) {
+  const id = g.getImageData(0, 0, W, maxY), d = id.data, rr = mulberry32(5);
+  for (let x = 0; x < W; x++) for (let y = 1; y < maxY; y++) { const i = (y * W + x) * 4;
+    if (d[i + 3] && !d[i - W * 4 + 3]) { const depth = 1 + (rr() < 0.6 ? 1 : 0) + (rr() < 0.25 ? 1 : 0);
+      for (let k = 0; k < depth && y + k < maxY; k++) { const j = i + k * W * 4; if (!d[j + 3]) break; const v = k === depth - 1 ? 222 : 246; d[j] = v - 4; d[j + 1] = v; d[j + 2] = 255; } } }
+  g.putImageData(id, 0, 0);
+}
 // the dock is drawn again in front of the fish so they swim behind its posts
-function drawDockFront(ctx, cx, cy) { const [x, y] = SC.dockAt; ctx.drawImage(ART.img.lake_dock, x - cx, y - cy); }
+let dockWinter = null;
+function drawDockFront(ctx, cx, cy, season) { const [x, y] = SC.dockAt; let img = ART.img.lake_dock;
+  if (season === "winter") { if (!dockWinter) { dockWinter = document.createElement("canvas"); dockWinter.width = img.width; dockWinter.height = img.height; const g = dockWinter.getContext("2d"); g.drawImage(img, 0, 0); snowify(g, img.width, 40); } img = dockWinter; }
+  ctx.drawImage(img, x - cx, y - cy); }
 
 // ---------- sky ----------
 const skyCache = {};
@@ -92,10 +104,16 @@ function skyColors(hour) {
   const t = (hour - a[0]) / ((b[0] - a[0]) || 1); return [1, 2, 3].map(j => mix(a[j], b[j], t));
 }
 function drawPaintedSky(ctx, hour, cx, cy, VW) {
-  ctx.drawImage(ART.img.lake_sky, cx, 0, VW, ART.img.lake_sky.height, 0, -cy, VW, ART.img.lake_sky.height);
+  if (cy < 0) {   // open sky above the painting: the painted sky's top colour, deepening upward
+    const top = ART.skyTop || (ART.skyTop = (() => { const c = document.createElement("canvas"); c.width = 1; c.height = 1; const g = c.getContext("2d"); g.drawImage(ART.img.lake_sky, 600, 1, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; })());
+    const gr = ctx.createLinearGradient(0, 0, 0, -cy + 2); gr.addColorStop(0, mix("#2f7fd0", "#4a9be0", 0.5)); gr.addColorStop(1, top); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, -cy + 2); }
+  const sky = ART.img.lake_sky, SW = sky.width, SH = sky.height, P = SW * 2, off = ((performance.now() / 1000) * 2.5 + cx * 0.6) % P;
+  for (let k = -1; k <= 1; k++) { const bx = k * P - off;
+    if (bx + SW > 0 && bx < VW) ctx.drawImage(sky, 0, 0, SW, SH, bx, -cy, SW, SH);
+    if (bx + P > 0 && bx + SW < VW) { ctx.save(); ctx.translate(bx + P, -cy); ctx.scale(-1, 1); ctx.drawImage(sky, 0, 0, SW, SH, 0, 0, SW, SH); ctx.restore(); } }
   const [top, mid, hor] = skyColors(hour), k = Math.min(0.85, nightness(hour) * 0.9 + (hour > 16.5 && hour < 20.5 ? 0.25 : 0) + (hour > 5 && hour < 7.5 ? 0.25 : 0));
-  if (k > 0.01) { const gr = ctx.createLinearGradient(0, -cy, 0, SC.surface - cy); gr.addColorStop(0, top); gr.addColorStop(0.6, mid); gr.addColorStop(1, hor);
-    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = gr; ctx.fillRect(0, -cy, VW, SC.surface + 2); ctx.restore(); }
+  if (k > 0.01) { const y0 = Math.min(0, -cy), gr = ctx.createLinearGradient(0, y0 - cy * 0, 0, SC.surface - cy); gr.addColorStop(0, top); gr.addColorStop(0.6, mid); gr.addColorStop(1, hor);
+    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = gr; ctx.fillRect(0, Math.min(0, -cy), VW, SC.surface - Math.min(0, -cy) - cy + 2); ctx.restore(); }
 }
 function skyCanvas(hour, VW, horizon) {
   const key = Math.round(hour * 6); if (skyCache[key]) return skyCache[key];

@@ -4,7 +4,7 @@
 // dock (plus Mysteries); shared tanks where related species swim together.
 // Everything is drawn at low resolution and scaled up crisply.
 // ============================================================
-const MV = { open: false, wing: 2, tanks: [], big: null, raf: 0, hero: [] };
+const MV = { open: false, wing: 2, tanks: [], big: null, raf: 0, hero: [], wig: {}, hits: [] };
 // The hall is your painting (art/museum_hall.png): a start piece with two tanks, then a
 // middle piece with two more, repeated so every wing has room for all ten tanks.
 // Each tank gets a style (water, gravel, frame, decor) drawn over it from art/tank_styles.png.
@@ -32,14 +32,14 @@ function buildHall(wing, tanks) {
     if (si > 0) g.drawImage(ART.img.tank_styles, si * cw, s.slot * ch, cw, ch, at[0] + s.dx, at[1], cw, ch);
     // name card on the cabinet
     const T = H.tanks[s.slot], [plx, ply] = T.plaque, name = tk ? tk.name.replace(" tank", "") : "Empty";
-    g.font = "bold 13px Georgia, serif"; g.textAlign = "center"; const w = g.measureText(name).width + 14;
-    px(g, plx + s.dx - w / 2, ply + 14, w, 20, "#2a1d12"); px(g, plx + s.dx - w / 2 + 2, ply + 16, w - 4, 16, tk ? "#e8c45a" : "#9a8a70");
-    g.fillStyle = "#2a1d12"; g.fillText(name, plx + s.dx, ply + 29);
+    g.font = "bold 24px Georgia, serif"; g.textAlign = "center"; const w = Math.min(200, g.measureText(name).width + 22);
+    px(g, plx + s.dx - w / 2, ply + 14, w, 34, "#2a1d12"); px(g, plx + s.dx - w / 2 + 3, ply + 17, w - 6, 28, tk ? "#e8c45a" : "#9a8a70");
+    g.fillStyle = "#2a1d12"; g.fillText(name, plx + s.dx, ply + 40, w - 10);
   });
   return c;
 }
 function tankRect(i) { const s = hallSlots()[i], r = ART.museum.tanks[s.slot].swim; return [r[0] + s.dx, r[1], r[2] + s.dx, r[3]]; }
-function drawTankFish(g, rect, inds, t, k = 1) {
+function drawTankFish(g, rect, inds, t, k = 1, hits) {
   const [x0, y0, x1, y1] = rect, w = x1 - x0, h = y1 - y0, n = inds.length; if (!n) return;
   const base = Math.min(w * 0.3 / FW, h / (FH * Math.max(1.3, Math.sqrt(n) * 1.05)));
   g.save(); g.beginPath(); g.rect(x0, y0 - 4, w, h + 8); g.clip();
@@ -47,14 +47,16 @@ function drawTankFish(g, rect, inds, t, k = 1) {
     const sc = Math.max(0.12, base * (0.7 + displayScale(ind) / FISH_SCALE * 0.35)) * k, half = FW * sc / 2, span = Math.max(0, w / 2 - half - 2);
     const sp = 0.05 + ((ind.seed >> 3) % 7) * 0.01, p = (t * sp + ((ind.seed % 97) / 97) * 2) % 2, dir = p < 1 ? 1 : -1, u = p < 1 ? p : 2 - p, e = (1 - Math.cos(u * Math.PI)) / 2;
     const lane = n === 1 ? 0.5 : 0.12 + 0.76 * ((i + 0.5) / n);
-    drawFish(g, composeFish(ind), x0 + w / 2 - span + e * 2 * span, y0 + h * lane + Math.sin(t * 1.3 + i) * 2, { scale: sc, facing: dir, phase: t * 6 + i, amp: 0.7 });
+    const wig = Math.max(0, (MV.wig[ind.seed] || 0) - t), fx = x0 + w / 2 - span + e * 2 * span, fy = y0 + h * lane + Math.sin(t * 1.3 + i) * 2;
+    drawFish(g, composeFish(ind), fx, fy, { scale: sc, facing: dir, phase: t * (6 + wig * 16) + i, amp: 0.7 + wig * 2.4, tilt: wig > 0 ? Math.sin(t * 14) * 0.15 * wig : 0 });
+    if (hits) hits.push({ x: fx, y: fy, r: FW * sc * 0.45, seed: ind.seed });
   });
   g.restore();
 }
 function drawHall(g, t) {
   g.imageSmoothingEnabled = false; g.drawImage(MV.hallImg, 0, 0);
   const box = $("hallScroll"), vis0 = box.scrollLeft / box.clientWidth * 0, sx = box.scrollLeft * (MV.hallImg.width / box.scrollWidth), sw = box.clientWidth * (MV.hallImg.width / box.scrollWidth);
-  MV.tanks.forEach((tk, i) => { const r = tankRect(i); if (r[2] < sx - 20 || r[0] > sx + sw + 20) return; drawTankFish(g, r, tk.inds, t); });
+  MV.hallHits = []; MV.tanks.forEach((tk, i) => { const r = tankRect(i); if (r[2] < sx - 20 || r[0] > sx + sw + 20) return; drawTankFish(g, r, tk.inds, t, 1, MV.hallHits); });
 }
 
 function sizeCanvas(c, w, h) { c.width = w; c.height = h; c.classList.add("px"); }
@@ -82,6 +84,7 @@ function renderMuseumPlace() {
   const tanks = museumTanks(MV.wing).slice(0, TANKS_PER_WING); MV.tanks = tanks.map(tk => ({ tk, inds: tk.recs.map(specimenInd) }));
   MV.hallImg = buildHall(MV.wing, tanks); hc.width = MV.hallImg.width; hc.height = MV.hallImg.height;
   hc.onclick = e => { const r = hc.getBoundingClientRect(), x = (e.clientX - r.left) * hc.width / r.width, y = (e.clientY - r.top) * hc.height / r.height;
+    const fishHit = (MV.hallHits || []).find(h => Math.hypot(h.x - x, h.y - y) < h.r + 6); if (fishHit) { MV.wig[fishHit.seed] = performance.now() / 1000 + 1.1; return; }
     MV.tanks.forEach((t, i) => { const q = tankRect(i); if (x >= q[0] - 10 && x <= q[2] + 10 && y >= q[1] - 40 && y <= q[3] + 110) openTank(t.tk, i); }); };
   $("mvTip").textContent = MV.wing === "mystery" ? "Fish you can't place yet. Catch fish at their home dock and you'll start to recognise them." : tanks.length ? "Swipe along the hall · tap a tank to look closer" : "No residents in this wing yet.";
 }
@@ -96,8 +99,14 @@ function openTank(tk, idx) {
     info.innerHTML = `<b>${displayName(ind.sp)}</b> <span class="stars">${starText(stars(ind.grade))}</span><div class="muted">${ind.lengthCm} cm · from ${displayHome(ind.sp)}${traits.length ? " · " + traits.join(", ") : ""}</div><div class="curator">${curatorNote(ind).replace(/^[★☆]+\s+/, "")}</div>`;
     row.appendChild(info); list.appendChild(row);
   });
-  sizeCanvas($("tankCanvas"), BIG_W, BIG_H);
+  sizeCanvas($("tankCanvas"), BIG_W, BIG_H); $("tankCanvas").onpointerdown = tankTap;
   $("tankView").classList.remove("hidden"); $("tankView").scrollTop = 0;
+}
+function tankTap(e) {
+  const c = $("tankCanvas"), r = c.getBoundingClientRect(), m = MV.bigMap; if (!m) return;
+  const x = (e.clientX - r.left) * c.width / r.width / m.kx + m.sx, y = (e.clientY - r.top) * c.height / r.height / m.ky + m.sy, t = performance.now() / 1000;
+  let best = null; MV.hits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r + 8 && (!best || d < best.d)) best = { d, h }; });
+  if (best) MV.wig[best.h.seed] = t + 1.1;
 }
 function loopMuseum() {
   if (!MV.open) return;
@@ -108,7 +117,8 @@ function loopMuseum() {
     const sx = sl[0] + s.dx - 6, sy = sl[1] - 18, sw = cw + 12, sh = ch + 70; g.imageSmoothingEnabled = false;
     g.drawImage(MV.hallImg, sx, sy, sw, sh, 0, 0, BIG_W, BIG_H);
     const r = tankRect(MV.big.idx), kx = BIG_W / sw, ky = BIG_H / sh;
-    g.save(); g.scale(kx, ky); g.translate(-sx, -sy); drawTankFish(g, r, MV.big.inds, t, 1); g.restore();
+    MV.hits = []; MV.bigMap = { sx, sy, kx, ky };
+    g.save(); g.scale(kx, ky); g.translate(-sx, -sy); drawTankFish(g, r, MV.big.inds, t, 1, MV.hits); g.restore();
   }
   MV.raf = requestAnimationFrame(loopMuseum);
 }

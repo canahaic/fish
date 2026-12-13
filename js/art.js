@@ -15,6 +15,8 @@ let SC = null;
 function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 async function loadArt() {
   const http = location.protocol.startsWith("http");
+  // the embedded copy of the art (1 MB) is only fetched when the page is opened straight from disk
+  if (!http && typeof EMBEDDED_ART === "undefined") await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "js/sheets.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const src = n => (http ? `art/${n}` : EMBEDDED_ART[n]);
   const imgs = await Promise.all(ART_FILES.map(n => loadImage(src(n))));
   ART_FILES.forEach((n, i) => { ART.img[n.replace(".png", "")] = imgs[i]; });
@@ -100,16 +102,40 @@ const artCache = new Map();
 function composeFish(ind) {
   const key = `${ind.sp.id}|${ind.morph}|${(ind.mods || []).join(",")}|${ind.seed}`;
   if (artCache.has(key)) return artCache.get(key);
-  const g = assembleGrid(ind), pal = fishPalette(ind), P = pal.ramp.map(hexRGB), A = pal.accent.map(hexRGB), RED = hexRGB("#e63946");
+  const g = assembleGrid(ind), pal = fishPalette(ind), P = pal.ramp.map(hexRGB), P2 = (pal.ramp2 || pal.ramp).map(hexRGB), PB = (pal.belly || pal.ramp).map(hexRGB),
+    A = pal.accent.map(hexRGB), RED = hexRGB("#e63946"), pat = pal.pattern || { kind: "plain" };
   const c = document.createElement("canvas"); c.width = FW; c.height = FH;
   const ctx = c.getContext("2d"), img = ctx.createImageData(FW, FH), d = img.data, filled = i => g.shade[i] >= 0, mods = ind.mods || [];
+  // per column: the main mass (core) vs fins and spines sticking out of it
+  const core = []; for (let x = 0; x < FW; x++) core[x] = coreRun(g, x);
+  const body0 = PART_OFF[1] + 8, body1 = PART_OFF[1] + 60, seed = ind.sp.id * 13 + 7;
+  const clampS = v => Math.max(1, Math.min(6, v));
   for (let i = 0; i < FW * FH; i++) {
     const x = i % FW, y = (i / FW) | 0; let col = null;
-    if (filled(i)) { const t = g.tag[i], s = g.shade[i];
+    if (filled(i)) { const t = g.tag[i], s = g.shade[i], cr = core[x], part = g.part[i];
       if (t === 2) col = mods.includes("redEyes") ? RED : g.anchors.glowEye ? A[2] : P[7];
       else if (t === 6) col = P[0]; else if (t === 3 || t === 4) col = P[7];
       else if (t === 5) col = A[Math.min(2, Math.max(0, s - 5))];
-      else col = P[Math.max(1, Math.min(6, s))];
+      else {
+        const inCore = cr && y >= cr[0] && y <= cr[1], fin = part === 1 || part === 0 || !inCore;
+        if (fin) {   // fins and the tail in the second colour, lighter at the edges
+          const edge = pat.edge && !(filled(i - 1) && filled(i + 1) && filled(i - FW) && filled(i + FW));
+          col = edge ? A[1] : P2[clampS(s)];
+        } else {
+          const tt = (y - cr[0]) / Math.max(1, cr[1] - cr[0]);
+          let ss = clampS(s + (tt < 0.28 ? -1 : 0)), R = tt > 0.7 ? PB : P;       // darker back, pale belly
+          const onBody = x >= body0 && x <= body1 && tt > 0.08 && tt < 0.92;
+          switch (pat.kind) {
+            case "spots": if (onBody && tt < 0.75 && hash2((x >> 2) + seed, (y >> 2)) < pat.size * 2.2 && hash2(x + seed, y) < 0.85) { R = P2; ss = clampS(s + 1); } break;
+            case "bands": if (onBody && (x - body0) % (pat.period + 6) < 4) { R = P2; ss = clampS(s - 1); } break;
+            case "stripe": if (Math.abs(tt - 0.46) < 0.07 && x > body0 - 20) { R = P2; ss = clampS(s + 1); } break;
+            case "speckle": if (onBody && hash2(x + seed, y * 3) < 0.12) ss = clampS(s - 2); break;
+            case "saddle": if (tt < 0.45 && onBody && ((x - body0) % (pat.period * 2 + 8)) < pat.period) { R = P2; ss = clampS(s - 1); } break;
+            case "fade": { const k = Math.max(0, Math.min(1, (x - 20) / (FW - 40))); if (hash2(x, y + seed) < 1 - k) R = tt > 0.7 ? PB : P2; break; }
+          }
+          col = R[ss];
+        }
+      }
     } else if ((x > 0 && filled(i - 1)) || (x < FW - 1 && filled(i + 1)) || (y > 0 && filled(i - FW)) || (y < FH - 1 && filled(i + FW))) col = P[0];
     if (col) { d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = 255; }
   }
@@ -139,8 +165,8 @@ function drawFish(ctx, fish, x, y, o = {}) {
   const s = o.scale || 1, f = o.facing || 1, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
   const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, b = waveBuf.getContext("2d");
   b.clearRect(0, 0, waveBuf.width, waveBuf.height);
-  for (let sx = 0; sx < FW; sx++) { const k = Math.pow(Math.max(0, (112 - sx) / 112), 1.6), off = Math.round(Math.sin(ph - sx * 0.08) * 4.4 * amp * k + Math.sin(ph * 0.5) * 1.2);
-    b.drawImage(src, sx, 0, 1, FH, sx + 4, 10 + off, 1, FH); }
+  for (let sx = 0; sx < FW; sx += 2) { const k = Math.pow(Math.max(0, (112 - sx) / 112), 1.6), off = Math.round(Math.sin(ph - sx * 0.08) * 4.4 * amp * k + Math.sin(ph * 0.5) * 1.2);
+    b.drawImage(src, sx, 0, 2, FH, sx + 4, 10 + off, 2, FH); }
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s); if (o.tilt) ctx.rotate(o.tilt);
   ctx.imageSmoothingEnabled = false;
   if (fish.glow && !o.silhouette) { ctx.globalAlpha = A * (0.6 + 0.4 * Math.sin(ph * 0.5)); ctx.drawImage(fish.glow, -FW / 2 - 4, -FH / 2 - 4); }
@@ -148,8 +174,28 @@ function drawFish(ctx, fish, x, y, o = {}) {
   ctx.restore();
 }
 function anchorWorld(a, x, y, scale, facing) { return { x: x + (a.x - FW / 2) * scale * facing, y: y + (a.y - FH / 2) * scale }; }
-function fishThumb(ind, w = 64, h = 40, bg) {   // a crisp upscaled portrait for the UI
-  const c = document.createElement("canvas"), k = Math.max(1, Math.floor(Math.min(w / FW, h / FH) * 2)); c.width = FW * k; c.height = FH * k;
-  const g = c.getContext("2d"); g.imageSmoothingEnabled = false; if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
-  g.drawImage(composeFish(ind).canvas, 0, 0, c.width, c.height); c.className = "px"; return c;
+// fish portraits in the UI are alive: they idle-swim, and wiggle when you tap them
+const LIVE = new Set(); let liveRaf = 0;
+function fishThumb(ind, w = 64, h = 40, bg, wiggleNow) {
+  const c = document.createElement("canvas"), k = Math.max(1, Math.floor(Math.min(w / FW, h / FH) * 2)); c.width = (FW + 16) * k; c.height = (FH + 24) * k;
+  c.className = "px live"; c._ind = ind; c._k = k; c._bg = bg; c._wig = wiggleNow ? 1.2 : 0; c._ph = Math.random() * 6;
+  c.addEventListener("pointerdown", () => { c._wig = 1; });
+  LIVE.add(c); drawLive(c, 0); if (!liveRaf) liveRaf = requestAnimationFrame(liveLoop);
+  return c;
+}
+function drawLive(c, dt) {
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0);
+  if (c._bg) { g.fillStyle = c._bg; g.fillRect(0, 0, c.width, c.height); } else g.clearRect(0, 0, c.width, c.height);
+  const w = Math.max(0, c._wig); c._wig -= dt; c._ph += dt * (2.5 + w * 18);
+  drawFish(g, composeFish(c._ind), c.width / 2, c.height / 2, { scale: c._k, phase: c._ph, amp: 0.45 + w * 2.6, tilt: w > 0 ? Math.sin(c._ph * 0.7) * 0.18 * w : 0 });
+}
+let liveLast = 0;
+function liveLoop(now) {
+  const dt = Math.min(0.05, liveLast ? (now - liveLast) / 1000 : 0.016); liveLast = now;
+  for (const c of LIVE) {
+    if (!c.isConnected) { LIVE.delete(c); continue; }
+    const r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || r.width === 0) continue;
+    drawLive(c, dt);
+  }
+  liveRaf = LIVE.size ? requestAnimationFrame(liveLoop) : 0; if (!liveRaf) liveLast = 0;
 }

@@ -1,9 +1,9 @@
 // ============================================================
 // main.js — portrait pixel game: camera, casting, bite, fight, clock & seasons,
-// lighting, docks & mysteries, UI sheets, saves. View is 304 x 540 world pixels, drawn at 2x.
+// lighting, docks & mysteries, UI sheets, saves. View is 480 x 853 world pixels, drawn at 2x.
 // ============================================================
-const VW = 304, VH = 540, PXR = 2;   // canvas pixels per world pixel
-const IDLE_CAM = 130;
+const VW = 480, VH = 853, PXR = 2;   // canvas pixels per world pixel
+const IDLE_CAM = 0, SKY_UP = 240;   // the camera can rise SKY_UP pixels above the painting into open sky
 const cv = document.getElementById("view"), ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
 const $ = id => document.getElementById(id);
 const rnd = mulberry32((Date.now() & 0x7fffffff) ^ 0x5f3759df);
@@ -84,13 +84,13 @@ function mouthOf(f) { return anchorWorld(fishArt(f).anchors.mouth, f.x, f.y, f.s
 // ---------- ambient ----------
 function initAmbient() {
   for (let i = 0; i < 4; i++) clouds.push({ x: rand(-40, VW), y: rand(14, 100), v: rand(1.5, 4), n: i % 2 ? "cloud_a" : "cloud_b" });
-  const sr = mulberry32(42); for (let i = 0; i < 60; i++) starField.push({ x: Math.floor(sr() * VW), y: Math.floor(sr() * (SURF - 20)), p: sr() * 6, b: sr() < 0.2 });
+  const sr = mulberry32(42); for (let i = 0; i < 110; i++) starField.push({ x: Math.floor(sr() * VW), y: Math.floor(sr() * (SURF - 20 + SKY_UP)) - SKY_UP, p: sr() * 6, b: sr() < 0.2 });
 }
 function splash(x, n = 10, col = "#e6f6ff") { for (let i = 0; i < n; i++) parts.push({ x, y: SURF, vx: rand(-28, 28), vy: rand(-75, -30), life: 0.9, col }); ripples.push({ x, y: SURF, r: 0, a: 0.9, s: 14 }); }
 function precipKind() { return save.weather === "rain" ? (when.season === 3 ? "snow" : "rain") : null; }
 function updateAmbient(dt) {
   clouds.forEach(c => { c.x += c.v * dt; if (c.x > VW + 10) { c.x = -60; c.y = rand(14, 100); } });
-  if (when.tod !== 3 && birds.length < 2 && rnd() < dt * 0.08) { const d = rnd() < 0.5 ? 1 : -1; birds.push({ x: d > 0 ? -8 : VW + 8, y: rand(20, 110), v: d * rand(12, 20), p: rand(0, 6) }); }
+  if (when.tod !== 3 && birds.length < 2 && rnd() < dt * 0.08) { const d = rnd() < 0.5 ? 1 : -1; birds.push({ x: d > 0 ? -8 : VW + 8, y: rand(-160, 90), v: d * rand(14, 24), p: rand(0, 6) }); }
   for (let i = birds.length - 1; i >= 0; i--) { const b = birds[i]; b.x += b.v * dt; b.p += dt * 9; if (b.x < -30 || b.x > VW + 30) birds.splice(i, 1); }
   const pk = precipKind();
   if (pk) { while (drops.length < (pk === "snow" ? 70 : 110)) drops.push({ x: rand(0, VW + 40), y: rand(-VH, 0), v: pk === "snow" ? rand(14, 26) : rand(170, 220), s: rand(0, 6) });
@@ -144,7 +144,7 @@ function drawSky(time) {
   if (night > 0.2) { starField.forEach(s => { ctx.globalAlpha = Math.max(0, (night - 0.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.p))); ctx.fillStyle = "#fff8e0"; const y = s.y - cy; ctx.fillRect(s.x, y, 1, 1);
     if (s.b) { ctx.fillRect(s.x - 1, y, 3, 1); ctx.fillRect(s.x, y - 1, 1, 3); } }); ctx.globalAlpha = 1; }
   const isDay = when.hour >= 5.5 && when.hour < 19.5, t = isDay ? (when.hour - 5.5) / 14 : ((when.hour + 24 - 19.5) % 24) / 10;
-  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 10 + t * (VW - 30), 120 - Math.sin(t * Math.PI) * 96 - cy); ctx.globalAlpha = 1; }
+  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 10 + t * (VW - 30), 150 - Math.sin(t * Math.PI) * 330 - cy); ctx.globalAlpha = 1; }
   if (save.weather === "rain") { ctx.fillStyle = "rgba(70,80,95,0.35)"; ctx.fillRect(0, 0, VW, Math.max(0, SURF - cy)); }
   ctx.fillStyle = "#33404c"; birds.forEach(b => { const u = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x), y = Math.round(b.y - cy * 0.5);
     ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + u, 1, 1); ctx.fillRect(x + 1, y + u, 1, 1); ctx.fillRect(x - 2, y + u * 2, 1, 1); ctx.fillRect(x + 2, y + u * 2, 1, 1); });
@@ -213,7 +213,7 @@ function frame(now) {
   cat.update(dt, ["fight", "landing", "reveal"].includes(phase), fight && phase === "fight" ? { resting: fight.state === "rest" && fight.tell !== "gap", timeToTell: fight.t } : null);
 
   switch (phase) {
-    case "idle": camT.x = IDLE_CAM; camT.y = 0; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold anywhere to charge a cast." : "Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
+    case "idle": camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold anywhere to charge a cast." : "Hold to charge a cast"); if (pressed) { setPhase("charging"); power = 0; } break;
     case "charging": { power = 1 - Math.abs(((pt / 1.9) % 2) - 1); const x = castX(power), d = castFrac(x); focus(x, SURF + 40 + Math.max(0, d - 1) * 120);
       setStatus(d < 0.35 ? "Near the dock · common fish" : d < 0.8 ? "Open water · deeper" : d < 1.2 ? "Far out · rarer fish" : "The deep · almost only rare fish"); if (!hold) releaseCast(); break; }
     case "casting": { const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 700));
@@ -239,25 +239,25 @@ function frame(now) {
       if (hold && (!nibbler || nibbler.state !== "nibble")) { holdT += dt; if (holdT > 0.6) { if (nibbler) { nibbler.state = "wander"; nibbler = null; } setPhase("reeling"); } } else holdT = 0;
       break; }
     case "reeling": bobber.x += (TIP0.x - bobber.x) * Math.min(1, dt * 4); bobber.y += (TIP0.y - bobber.y) * Math.min(1, dt * 4);
-      lineTo = bobber; camT.x = IDLE_CAM; camT.y = 0; setStatus("Reeling in…"); if (Math.abs(bobber.x - TIP0.x) < 4) { bobber = null; setPhase("idle"); } break;
+      lineTo = bobber; camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus("Reeling in…"); if (Math.abs(bobber.x - TIP0.x) < 4) { bobber = null; setPhase("idle"); } break;
     case "fight": { const f = fight; stepFight(f, dt, hold);
       f.events.forEach(e => { if (e === "dig") { splash(hooked.x, 6, "#bfe3ff"); for (let i = 0; i < 8; i++) bubbles.push({ x: hooked.x + rand(-8, 8), y: hooked.y, v: rand(10, 30), life: 2 }); pond.scare(hooked.x, 60); cat.onDig(); } });
-      f.events.length = 0; updateHooked(hooked, dt, f); tension = f.tension; lineTo = mouthOf(hooked); focus(Math.max(hooked.x - 30, 330), hooked.y);
+      f.events.length = 0; updateHooked(hooked, dt, f); tension = f.tension; lineTo = mouthOf(hooked); focus(Math.max(hooked.x - 40, 300), hooked.y);
       setStatus((save.settings.hints || save.tut.step < 3 ? HINT : PLAIN)[f.state === "rest" && f.tell === "gap" ? "gap" : f.state] || "");
       if (f.state === "landed") { setPhase("landing"); splash(hooked.x, 14); } break; }
     case "landing": { const t = Math.min(1, pt / 0.6);
       hooked.x += (DOCK_END - 4 - hooked.x) * Math.min(1, dt * 8); hooked.y = SURF + 4 - Math.sin(t * Math.PI) * 26 - t * 10; hooked.tilt = -0.6; hooked.phase += dt * 10; hooked.amp = 1.5;
-      lineTo = mouthOf(hooked); tension = 0.4; camT.x = IDLE_CAM; camT.y = 0; setStatus(""); if (t >= 1) { setPhase("reveal"); openReveal(); } break; }
-    case "reveal": camT.x = IDLE_CAM; camT.y = 0; break;
+      lineTo = mouthOf(hooked); tension = 0.4; camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(""); if (t >= 1) { setPhase("reveal"); openReveal(); } break; }
+    case "reveal": camT.x = IDLE_CAM; camT.y = -SKY_UP; break;
   }
-  camT.x = Math.max(0, Math.min(WW - VW, camT.x)); camT.y = Math.max(0, Math.min(WH - VH, camT.y));
+  camT.x = Math.max(0, Math.min(WW - VW, camT.x)); camT.y = Math.max(-SKY_UP, Math.min(WH - VH, camT.y));
   cam.x += (camT.x - cam.x) * Math.min(1, dt * 2.4); cam.y += (camT.y - cam.y) * Math.min(1, dt * 2.4);
   cx = Math.round(cam.x); cy = Math.round(cam.y);
 
   // ---- draw ----
   ctx.setTransform(PXR, 0, 0, PXR, 0, 0); ctx.imageSmoothingEnabled = false;
   drawSky(time);
-  ctx.drawImage(world, cx, cy, VW, VH, 0, 0, VW, VH);
+  { const sy = Math.max(0, cy), dy = sy - cy; ctx.drawImage(world, cx, sy, VW, VH - dy, 0, dy, VW, VH - dy); }
   if (save.weather === "rain") { ctx.fillStyle = "rgba(20,30,50,0.15)"; ctx.fillRect(0, SURF - cy, VW, VH); }
   drawWeeds(time);
   pond.fish.forEach(f => { if (f === hooked) return; const [t, b] = pond.waterBand(f.x), k = (f.y - t) / Math.max(1, b - t); drawShadow(f, 0.62 - 0.3 * k); });
@@ -270,7 +270,7 @@ function frame(now) {
   if (bobber && phase === "waiting") { const bx = Math.round(bobber.x - cx); ctx.fillStyle = "rgba(230,240,245,0.5)"; for (let y = SURF + 2; y < bobber.hookY; y += 2) ctx.fillRect(bx, y - cy, 1, 1);
     spr(ctx, ART.sceneImg, BAIT_TYPES[save.baitSel].icon, bx - 3, bobber.hookY - 3 - cy); }
   drawSurfaceFX(time);
-  drawDockFront(ctx, cx, cy);
+  drawDockFront(ctx, cx, cy, when.seasonName);
   taps.draw(ctx, cx, cy, time);
   if (showCatSpot() && phase !== "fight") { ctx.globalAlpha = 0.3 + 0.15 * Math.sin(time * 2.5); spr(ctx, ART.sceneImg, "paw", CAT_SPOT.x + 26 - cx, CAT_SPOT.y + 26 - cy); ctx.globalAlpha = 1; }
   const A = SC.layout.angler; spr(ctx, ART.sceneImg, anglerSprite(), A[0] - cx, A[1] - cy);
@@ -332,7 +332,7 @@ function openReveal() {
   progressMsgs.forEach(m => notes.push(m));
   if (save.tut.step < 3) { save.tut.step = 3; notes.unshift("Your first fish! Sell it for coins, release it to learn more about it, or donate it to the museum."); }
   refreshSpots(); persist(); current = { h, ind };
-  const box = $("revealArt"); box.innerHTML = ""; box.appendChild(fishThumb(ind, 256, 160));
+  const box = $("revealArt"); box.innerHTML = ""; box.appendChild(fishThumb(ind, 256, 160, null, true));
   $("rvName").textContent = displayName(sp);
   const secs = fight ? fight.elapsed : 0;
   $("rvMeta").textContent = `${ind.lengthCm} cm · ${ind.weightKg} kg · from ${displayHome(sp)} · landed in ${secs >= 60 ? Math.floor(secs / 60) + "m " : ""}${Math.round(secs % 60)}s`;
@@ -381,7 +381,7 @@ $("baitSelect").onchange = e => { save.baitSel = e.target.value; persist(); };
 
 // ---------- journal ----------
 const thumbCache = {};
-function speciesThumb(sp) { return thumbCache[sp.id] || (thumbCache[sp.id] = fishThumb({ sp, mods: [], morph: "normal", seed: 1 }, 64, 40)); }
+function speciesThumb(sp) { return fishThumb({ sp, mods: [], morph: "normal", seed: 1 }, 64, 40); }
 function cloneCanvas(src) { const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); c.className = "px"; return c; }
 let jTab = null, jSel = null;
 function renderJournal() {

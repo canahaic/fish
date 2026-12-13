@@ -56,12 +56,26 @@ function speciesPalette(sp) {
     distinct = true; h = r() * 360; s = 0.6 + r() * 0.25; l = 0.48 + r() * 0.16;
     const all = BIOME_COLORS.flatMap(b => b.acc); acc = all[Math.floor(r() * all.length)];
   }
-  return (speciesPalCache[sp.id] = { ramp: ramp(h, s, l), accent: accentRamp(acc), distinct });
+  // a second colour for fins and markings: another hue from the same family, pushed apart in lightness
+  let [h2, s2, l2] = B.fam[Math.floor(r() * B.fam.length)];
+  if (Math.abs(((h2 - h + 540) % 360) - 180) < 25) h2 += 40 + r() * 80;
+  if (distinct) { h2 = h + 150 + r() * 60; s2 = 0.55; }
+  l2 = l + (l > 0.5 ? -0.18 : 0.16) + (r() - 0.5) * 0.08;
+  return (speciesPalCache[sp.id] = { ramp: ramp(h, s, l), ramp2: ramp(h2, Math.max(0.3, s2), l2), belly: ramp(towards(h, 50, 20), s * 0.45, Math.min(0.85, l + 0.16)),
+    accent: accentRamp(acc), pattern: pickPattern(sp, r), distinct });
+}
+// every species gets a marking; rarer ones lean towards the bolder kinds
+const PATTERNS = ["plain", "spots", "bands", "stripe", "speckle", "saddle", "fade", "finsOnly", "bands", "spots"];
+function pickPattern(sp, r) {
+  const bold = ["bands", "fade", "saddle", "spots"], calm = ["plain", "speckle", "stripe", "finsOnly", "spots"];
+  const list = sp.tier >= 3 ? bold.concat(["stripe"]) : sp.tier >= 1 ? bold.concat(calm) : calm.concat(["bands"]);
+  return { kind: list[Math.floor(r() * list.length)], period: 8 + Math.floor(r() * 8), size: 0.06 + r() * 0.08, edge: sp.tier >= 2 };
 }
 // colours for one individual (morphs and one-off variants override the species colours)
 function fishPalette(ind) {
-  if (ind.morph === "variant") { const r = mulberry32(ind.seed + 99); const h = r() * 360;
-    return { ramp: ramp(h, 0.55 + r() * 0.3, 0.45 + r() * 0.2), accent: accentRamp(hsl(h + 150 + r() * 60, 0.8, 0.65)) }; }
-  if (MORPH_RAMPS[ind.morph]) { const R = MORPH_RAMPS[ind.morph]; return { ramp: R, accent: [R[5], R[6], R[7]] }; }
+  const base = speciesPalette(ind.sp);
+  if (ind.morph === "variant") { const r = mulberry32(ind.seed + 99); const h = r() * 360, h2 = h + 150 + r() * 60;
+    return { ramp: ramp(h, 0.55 + r() * 0.3, 0.45 + r() * 0.2), ramp2: ramp(h2, 0.6, 0.55), belly: ramp(h, 0.3, 0.72), accent: accentRamp(hsl(h2, 0.8, 0.65)), pattern: base.pattern }; }
+  if (MORPH_RAMPS[ind.morph]) { const R = MORPH_RAMPS[ind.morph]; return { ramp: R, ramp2: R, belly: R, accent: [R[5], R[6], R[7]], pattern: { kind: "plain" } }; }
   return speciesPalette(ind.sp);
 }
