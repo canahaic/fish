@@ -311,11 +311,3 @@ document.getElementById("maxAllBtn").onclick = () => { upg.reel = upg.drag = upg
 </script>
 </body>
 </html>
-
-  let targetX = 120, targetY = 92;
-  if (fish) {
-    const closeness = 1 - (fish.dist / fish.maxD); // 0 = far, 1 = close
-    const scale = (0.45 + closeness * 0.95) * fish.sz;
-    targetX = 120 + fish.swimX + (Math.random() - 0.5) * fish.shake;
-    targetY = getDepthY() + (fish.state === "SULK" ? 5 : 0);
-
