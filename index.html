@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chill Fishing Minigame POC</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; font-family: system-ui, sans-serif;
+    background: #141e26; color: #e6f0f5;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px; gap: 14px;
+  }
+  .panel {
+    background: #1d2b36; border: 1px solid #2e4252; border-radius: 10px;
+    padding: 14px; width: 100%; max-width: 540px;
+  }
+  canvas {
+    width: 100%; height: 180px; background: #102a38;
+    border-radius: 8px; display: block; image-rendering: pixelated;
+  }
+  .bars { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .bar-wrap { background: #0f171e; border-radius: 6px; height: 22px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width 0.08s linear; }
+  .bar-label {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 600; text-shadow: 0 1px 2px #000;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  button, select {
+    background: #2b4152; color: #fff; border: 1px solid #43627a;
+    border-radius: 6px; padding: 8px 12px; font-size: 14px; cursor: pointer;
+  }
+  button:active { transform: scale(0.98); }
+  #actionBtn {
+    width: 100%; padding: 18px; font-size: 18px; font-weight: bold;
+    background: #2b7a78; border-color: #3aafa9; margin-top: 10px;
+  }
+  #actionBtn.holding { background: #3aafa9; color: #0b191e; }
+  .upgrades { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .upg-btn { text-align: left; font-size: 12px; }
+  .status { font-size: 14px; color: #8ecae6; min-height: 20px; text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="row" style="margin-bottom: 10px;">
+    <div>
+      <label style="font-size:12px;color:#9bb1c0;">Target Fish:</label>
+      <select id="tierSelect">
+        <option value="0">Tier 0: Common Minnow (Easy / Fast)</option>
+        <option value="1">Tier 4: Rare Reefback (Medium)</option>
+        <option value="2">Tier 7: Epic Abyssal (Hard)</option>
+        <option value="3">Tier 9: Legendary Leviathan (~5m Base)</option>
+      </select>
+    </div>
+    <button id="castBtn">Cast Line</button>
+  </div>
+
+  <canvas id="pond" width="500" height="180"></canvas>
+  <div class="status" id="statusText">Select a fish tier and press Cast Line.</div>
+
+  <div class="bars">
+    <div class="bar-wrap">
+      <div class="bar-fill" id="distBar" style="width: 100%; background: #3aafa9;"></div>
+      <div class="bar-label" id="distLabel">Distance: 0m</div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-fill" id="stamBar" style="width: 100%; background: #e07a5f;"></div>
+      <div class="bar-label" id="stamLabel">Stamina: 0</div>
+    </div>
+  </div>
+
+  <button id="actionBtn" disabled>HOLD to Reel | RELEASE on Surge | TAP on Sulk</button>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <strong style="font-size:14px;">Test Incremental Upgrades (Free Sandbox)</strong>
+    <button id="maxAllBtn" style="font-size:12px; padding:4px 8px;">Max All</button>
+  </div>
+  <div class="upgrades">
+    <button class="upg-btn" id="upgReel">Reel Power: Lv 1<br><span style="color:#9bb1c0">Faster pull when Gliding</span></button>
+    <button class="upg-btn" id="upgDrag">Drag Resistance: Lv 1<br><span style="color:#9bb1c0">Fish tires faster on Surge</span></button>
+    <button class="upg-btn" id="upgTug">Hook Grip: Lv 1<br><span style="color:#9bb1c0">Stronger Taps on Sulk</span></button>
+    <button class="upg-btn" id="upgSense">Intuition: Lv 1<br><span style="color:#9bb1c0">Longer Surge warning + Auto-Land</span></button>
+  </div>
+</div>
+
+<script>
+const FISH_TIERS = [
+  { name: "Common Minnow", dist: 15, stam: 80, speed: 1.0, surgeChance: 0.25, sulkChance: 0.15, color: "#7bdff2" },
+  { name: "Rare Reefback", dist: 45, stam: 450, speed: 1.3, surgeChance: 0.40, sulkChance: 0.30, color: "#b2f7ef" },
+  { name: "Epic Abyssal",  dist: 75, stam: 1600, speed: 1.6, surgeChance: 0.45, sulkChance: 0.35, color: "#f7d6e0" },
+  { name: "Legendary Leviathan", dist: 100, stam: 5500, speed: 1.9, surgeChance: 0.50, sulkChance: 0.40, color: "#f2b5d4" }
+];
+
+const upgrades = { reel: 1, drag: 1, tug: 1, sense: 1 };
+let fish = null;
+let isHolding = false;
+let holdStartTime = 0;
+let timerStart = 0;
+let lastTime = performance.now();
+
+const canvas = document.getElementById("pond");
+const ctx = canvas.getContext("2d");
+const statusText = document.getElementById("statusText");
+const actionBtn = document.getElementById("actionBtn");
+
+function startFish() {
+  const t = FISH_TIERS[document.getElementById("tierSelect").value];
+  fish = {
+    ...t,
+    maxDist: t.dist,
+    maxStam: t.stam,
+    state: "GLIDE", // GLIDE, TELEGRAPH, SURGE, SULK, EXHAUSTED
+    stateTimer: 2.5,
+    x: 400, y: 90, phase: 0, shake: 0
+  };
+  timerStart = performance.now();
+  actionBtn.disabled = false;
+  statusText.textContent = `Hooked a ${fish.name}! Hold to reel while it glides.`;
+}
+
+function setFishState(newState, duration) {
+  fish.state = newState;
+  fish.stateTimer = duration;
+}
+
+function chooseNextState() {
+  if (fish.stam <= 0) {
+    setFishState("EXHAUSTED", 999);
+    statusText.textContent = "EXHAUSTED! Hold to pull it straight in!";
+    return;
+  }
+  const r = Math.random();
+  if (r < fish.surgeChance) {
+    const warnTime = 0.8 + (upgrades.sense * 0.25);
+    setFishState("TELEGRAPH", warnTime);
+    statusText.textContent = "FINS FLARING! Get ready to RELEASE...";
+  } else if (r < fish.surgeChance + fish.sulkChance) {
+    setFishState("SULK", 3.5 / fish.speed);
+    statusText.textContent = "SULKING! TAP rapidly to break its stance!";
+  } else {
+    setFishState("GLIDE", 3.0 / fish.speed);
+    statusText.textContent = "GLIDING — HOLD to reel in!";
+  }
+}
+
+function handleTap() {
+  if (!fish || fish.state === "EXHAUSTED") return;
+  if (fish.state === "SULK") {
+    const tugDmg = 18 * Math.pow(1.45, upgrades.tug - 1);
+    fish.stam = Math.max(0, fish.stam - tugDmg);
+    fish.stateTimer -= 0.45;
+    fish.shake = 6;
+    if (fish.stateTimer <= 0) chooseNextState();
+  }
+}
+
+function update(dt) {
+  if (!fish) return;
+  fish.phase += dt * (fish.state === "SURGE" ? 18 : 5);
+  fish.shake = Math.max(0, fish.shake - dt * 25);
+
+  const reelPower = 6 * Math.pow(1.5, upgrades.reel - 1);
+  const dragPower = 22 * Math.pow(1.55, upgrades.drag - 1);
+  const autoLandRatio = (upgrades.sense - 1) * 0.06; // Up to 24% auto-land
+
+  fish.stateTimer -= dt;
+
+  if (fish.state === "EXHAUSTED") {
+    if (isHolding) fish.dist -= reelPower * 3 * dt;
+  } else if (fish.state === "GLIDE") {
+    if (isHolding) {
+      fish.dist -= reelPower * dt;
+      fish.stam -= (reelPower * 1.2) * dt;
+    }
+    if (fish.stateTimer <= 0) chooseNextState();
+  } else if (fish.state === "TELEGRAPH") {
+    if (isHolding) {
+      fish.dist -= (reelPower * 0.3) * dt;
+    }
+    if (fish.stateTimer <= 0) {
+      setFishState("SURGE", 2.2);
+      statusText.textContent = "SURGING! RELEASE the button to let it tire out!";
+    }
+  } else if (fish.state === "SURGE") {
+    if (isHolding) {
+      // Mistake: fish pulls line out (soft-capped at maxDist) and recovers stamina
+      fish.dist = Math.min(fish.maxDist, fish.dist + (12 / Math.sqrt(upgrades.tug)) * dt);
+      fish.stam = Math.min(fish.maxStam, fish.stam + (fish.maxStam * 0.015) * dt);
+      fish.shake = 4;
+    } else {
+      // Correct: fish burns massive stamina against drag
+      fish.stam -= dragPower * dt;
+    }
+    if (fish.stateTimer <= 0) chooseNextState();
+  } else if (fish.state === "SULK") {
+    if (isHolding) {
+      // Holding during sulk lets fish rest slightly
+      fish.stam = Math.min(fish.maxStam, fish.stam + (fish.maxStam * 0.008) * dt);
+    }
+    if (fish.stateTimer <= 0) chooseNextState();
+  }
+
+  fish.stam = Math.max(0, fish.stam);
+
+  // Instant catch check if upgraded enough or distance hits 0
+  if (fish.dist <= 0 || (fish.stam / fish.maxStam <= autoLandRatio && isHolding)) {
+    const elapsed = ((performance.now() - timerStart) / 1000).toFixed(1);
+    statusText.textContent = `CAUGHT ${fish.name} in ${elapsed}s!`;
+    fish = null;
+    isHolding = false;
+    actionBtn.classList.remove("holding");
+    actionBtn.disabled = true;
+    updateBars(0, 1, 0, 1);
+    return;
+  }
+
+  updateBars(fish.dist, fish.maxDist, fish.stam, fish.maxStam);
+}
+
+function updateBars(d, maxD, s, maxS) {
+  document.getElementById("distBar").style.width = `${Math.max(0, (d / maxD) * 100)}%`;
+  document.getElementById("distLabel").textContent = `Distance: ${Math.ceil(d)}m / ${maxD}m`;
+  document.getElementById("stamBar").style.width = `${Math.max(0, (s / maxS) * 100)}%`;
+  document.getElementById("stamLabel").textContent = `Stamina: ${Math.ceil(s)} / ${maxS}`;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Shore & water line
+  ctx.fillStyle = "#1b4332";
+  ctx.fillRect(0, 0, 45, canvas.height);
+  ctx.fillStyle = "#40916c";
+  ctx.fillRect(42, 0, 4, canvas.height);
+
+  if (!fish) return;
+
+  // Map distance to X coordinate
+  const ratio = fish.dist / fish.maxDist;
+  const targetX = 75 + ratio * 380;
+  fish.x += (targetX - fish.x) * 0.12;
+
+  const wobbleY = Math.sin(fish.phase) * (fish.state === "SURGE" ? 12 : 4);
+  const shakeX = (Math.random() - 0.5) * fish.shake;
+  const drawX = fish.x + shakeX;
+  const drawY = fish.y + wobbleY;
+
+  // Fishing line
+  ctx.strokeStyle = (fish.state === "SURGE" && isHolding) ? "#ff4d6d" : "#a8dadc";
+  ctx.lineWidth = (fish.state === "SURGE" && isHolding) ? 3 : 1.5;
+  ctx.beginPath();
+  ctx.moveTo(44, 60);
+  ctx.lineTo(drawX - 18, drawY);
+  ctx.stroke();
+
+  // Draw Fish (Rotated based on state)
+  ctx.save();
+  ctx.translate(drawX, drawY);
+
+  if (fish.state === "SULK") ctx.rotate(-0.75); // Nose-down sulk posture
+  if (fish.state === "SURGE") ctx.scale(-1, 1); // Faces away during surge
+
+  // Telegraph aura
+  if (fish.state === "TELEGRAPH") {
+    ctx.fillStyle = "rgba(255, 209, 102, 0.35)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 32 + Math.sin(fish.phase * 3) * 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Body
+  ctx.fillStyle = fish.state === "EXHAUSTED" ? "#8d99ae" : fish.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tail
+  const tailWag = Math.sin(fish.phase * 1.5) * 6;
+  ctx.beginPath();
+  ctx.moveTo(18, 0);
+  ctx.lineTo(32, -10 + tailWag);
+  ctx.lineTo(32, 10 + tailWag);
+  ctx.closePath();
+  ctx.fill();
+
+  // Eye
+  ctx.fillStyle = "#141e26";
+  ctx.beginPath();
+  ctx.arc(-11, -3, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// Input Handling (Mouse, Touch, and Spacebar)
+function pressStart(e) {
+  if (e) e.preventDefault();
+  if (actionBtn.disabled) return;
+  isHolding = true;
+  holdStartTime = performance.now();
+  actionBtn.classList.add("holding");
+}
+
+function pressEnd(e) {
+  if (e) e.preventDefault();
+  if (!isHolding) return;
+  isHolding = false;
+  actionBtn.classList.remove("holding");
+  // Short press (< 220ms) counts as a Tap for Sulking fish
+  if (performance.now() - holdStartTime < 220) handleTap();
+}
+
+actionBtn.addEventListener("mousedown", pressStart);
+window.addEventListener("mouseup", pressEnd);
+actionBtn.addEventListener("touchstart", pressStart, { passive: false });
+window.addEventListener("touchend", pressEnd);
+window.addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat) pressStart(e); });
+window.addEventListener("keyup", e => { if (e.code === "Space") pressEnd(e); });
+
+document.getElementById("castBtn").onclick = startFish;
+
+// Sandbox Upgrade Buttons
+function refreshUpgradeUI() {
+  document.getElementById("upgReel").innerHTML = `Reel Power: Lv ${upgrades.reel}<br><span style="color:#9bb1c0">Faster pull when Gliding</span>`;
+  document.getElementById("upgDrag").innerHTML = `Drag Resistance: Lv ${upgrades.drag}<br><span style="color:#9bb1c0">Fish tires faster on Surge</span>`;
+  document.getElementById("upgTug").innerHTML = `Hook Grip: Lv ${upgrades.tug}<br><span style="color:#9bb1c0">Stronger Taps on Sulk</span>`;
+  document.getElementById("upgSense").innerHTML = `Intuition: Lv ${upgrades.sense}<br><span style="color:#9bb1c0">Longer Surge warning + Auto-Land</span>`;
+}
+
+document.getElementById("upgReel").onclick = () => { if (upgrades.reel < 6) upgrades.reel++; refreshUpgradeUI(); };
+document.getElementById("upgDrag").onclick = () => { if (upgrades.drag < 6) upgrades.drag++; refreshUpgradeUI(); };
+document.getElementById("upgTug").onclick = () => { if (upgrades.tug < 6) upgrades.tug++; refreshUpgradeUI(); };
+document.getElementById("upgSense").onclick = () => { if (upgrades.sense < 6) upgrades.sense++; refreshUpgradeUI(); };
+document.getElementById("maxAllBtn").onclick = () => {
+  upgrades.reel = upgrades.drag = upgrades.tug = upgrades.sense = 6;
+  refreshUpgradeUI();
+};
+</script>
+</body>
+</html>
+
