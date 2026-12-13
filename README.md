@@ -1,40 +1,31 @@
 # Quiet Waters (prototype)
 
-A cozy fishing game for phones that's secretly an incremental game. Plain HTML/CSS/JS with no build step and no image files: everything is drawn as illustrated shapes, so it stays tiny and sharp on any screen. Runs on GitHub Pages as-is (Settings → Pages → deploy from branch).
+A cozy pixel-art fishing game for phones that's secretly an incremental game. Plain HTML/CSS/JS with no build step; runs on GitHub Pages as-is (Settings → Pages → deploy from branch).
 
 ## Playing
-- **Cast:** hold to charge (the bar swings between near and far) and let go. Near the dock the water is shallow and fish are common. Far out, the lake gets deeper and rarer fish are more likely. Hold while waiting to reel in and recast.
+- **Cast:** hold to charge and let go. Near the dock the water is shallow and fish are common; far out it gets deep and rare fish are more likely. Hold while waiting to reel in and recast.
 - **Bite:** fish living in the lake notice the hook, swim over and nibble. Tap when the bobber goes under.
 - **Fight:** hold to reel while the fish rests, and let go when it runs. Fish stay shadows until they're landed.
-- **Cat:** shows up after a few catches. Earn its trust slowly; a trusted cat stays by you, warns you before pulls and brings bait.
-- **Museum:** donate one fish per species. Each one gets its own tank in the museum hall, grouped by wing (fishing spot). Tap a tank to watch the fish swim and read its plaque. Donation milestones send cozy gifts for your dock.
-- **Time and seasons:** 1 real second = 1 in-game minute. Each season lasts 3 days. Every species prefers a season and a time of day.
+- **Docks:** you start at Willow Pond. A new dock opens as you find more species (10, 22, 36, …).
+- **Mystery fish:** now and then a fish from another dock's waters bites. You can't place it: it shows as a "Mystery fish" from unknown waters. Catch it at its home dock, or catch 8 fish at that dock, and you'll recognize it.
+- **Museum:** similar species (same body type) share a tank, about 10 per tank in each wing. Mystery fish live in the Mysteries wing until they're identified. Tap a tank to watch it and read every plaque. Donation milestones send cozy gifts for your dock.
+- **Cat, time and seasons:** the cat learns to trust you slowly. 1 real second = 1 in-game minute, each season lasts 3 days, and every species prefers a season and a time of day.
 
-## Odds by distance (no other bonuses)
-| Cast | Common | Uncommon | Rare | Epic | Legendary |
-|---|---|---|---|---|---|
-| By the dock | 38.6% | 42.7% | 15.9% | 2.8% | 0.10% |
-| Middle | 25.3% | 43.0% | 24.5% | 6.9% | 0.39% |
-| Longest cast | 15.2% | 38.1% | 32.0% | 13.6% | 1.21% |
-
-Tune it with `distanceTilt()` in `js/fish.js`.
+## Colors
+Each spot has a *family* of colors (`js/palettes.js`), and each species picks its own colors from its spot's family. A single spot looks varied, but its fish still read as belonging there. Some rare species break the pattern, and any fish can rarely appear in a one-off color variant.
 
 ## Files
 | File | What it is |
 |---|---|
-| `js/fishart.js` | **The fish art**: 10 tails, 10 bodies, 10 heads as hand-placed shapes, plus modifiers. All parts are outlined first and filled second, so joins are seamless |
-| `js/scene.js` | **The lake art**: tree, bank, dock, angler, lake bed, sky. Also the bed depth curve (`BED_PTS`) and season colors |
-| `js/cat.js` | The cat: trust, visits, companion, bait, and its drawing |
-| `js/museum.js` / `js/museumview.js` | Donations and appraisals / the museum hall and tanks |
-| `js/fish.js` | Species table, spawn odds (spot, weather, season, time, distance), sizes, morphs, modifiers |
-| `js/fight.js` | Fight rules (no drawing, so it can be simulated) |
-| `js/pond.js` | The fish living in the lake |
-| `js/time.js` | Clock, seasons, each species' favorite season and time |
-| `js/main.js` | Camera, casting, bite, fight presentation, lighting, UI |
-
-## Editing the art
-Each fish part in `js/fishart.js` is a list of points that a smooth curve runs through. Move a point and the part changes. Tails join bodies around x = −20, and bodies join heads around x = 20. Keep those ends overlapping and any part fits any other.
-The scene in `js/scene.js` is drawn the same way: each piece is its own function (`drawTree`, `drawDock`, `drawAngler`, `drawBoat`…), and season colors live in `SEASON_ART`.
+| `art/fish_parts.png` | Fish sprite sheet: 10 tails, 10 bodies, 10 heads and modifiers, painted in gray and recolored per fish |
+| `art/scene.png` + `art/scene.json` | Hand-drawn scene sprites plus the layout, lake-bed depth and season colors |
+| `tools/fish_painter.js` | Paints the starter fish sheet (`node tools/fish_painter.js`) |
+| `tools/pixel_art.py` | **Where the scene art is drawn**: every sprite is a text pixel map (`python3 tools/pixel_art.py`) |
+| `tools/pack_art.py` | Embeds the art into `js/sheets.js` so the game also opens straight from disk |
+| `js/palettes.js` | Biome color families, species colors, variants |
+| `js/progress.js` | Dock unlocks and mystery-fish identification |
+| `js/museum.js` / `js/museumview.js` | Donations, appraisals and shared tanks / the museum hall |
+| `js/fish.js`, `js/fight.js`, `js/pond.js`, `js/cat.js`, `js/time.js`, `js/scene.js`, `js/art.js`, `js/main.js` | Species and odds, fight rules, the living lake, the cat, clock and seasons, world building, sprite assembly, game loop and UI |
 
 ## Prototype tools
-**More** → beginner hints, fight numbers, hook only one rarity tier, +3 hours, next season, +coins, max gear, +cat trust, +bait, +5 museum donations, reset.
+**More** → beginner hints, fight numbers, hook only one rarity tier, +3 hours, next season, +coins, max gear, +cat trust, +bait, +10 museum donations, open all docks, reset.

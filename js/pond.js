@@ -3,25 +3,26 @@
 // spot where it lives, so far, deep water holds rarer fish. They swim
 // around as shadows; nearby fish may notice the hook, nibble and take it.
 // ============================================================
-const POND_SIZE = 18, POND_X0 = 290, POND_X1 = 1080;
+const POND_SIZE = 16, POND_X0 = 130, POND_X1 = 625;
+const castFrac = x => (x - POND_X0) / (POND_X1 - POND_X0);   // 0 near the dock … 1 far out
 
 function makePondFish(ctx, rnd, x) {
   if (x == null) x = POND_X0 + rnd() * (POND_X1 - POND_X0);
-  const w = spawnWeights(ctx.spot, ctx.weather, ctx.forceTier, x);
+  const w = spawnWeights(ctx.spot, ctx.weather, ctx.forceTier, castFrac(x));
   if (ctx.baitMod && ctx.baitMod.rare) SPECIES.forEach((s, i) => (w[i] *= 1 + s.score * ctx.baitMod.rare));
   const sp = pickSpecies(w, rnd), ind = makeIndividual(sp, rnd);
-  return { ind, scale: fishScale(ind), x, y: 0, vx: 0, vy: 0, facing: rnd() < 0.5 ? 1 : -1, phase: rnd() * 6, home: x,
+  return { ind, scale: displayScale(ind), x, y: 0, vx: 0, vy: 0, facing: rnd() < 0.5 ? 1 : -1, phase: rnd() * 6, home: x,
     depth: Math.max(0.08, Math.min(0.95, 0.2 + 0.6 * Math.min(1, sp.score / 22) + (rnd() - 0.5) * 0.3)),
     tx: 0, ty: 0, retarget: 0, state: "wander", cool: 0, shy: 1 + sp.score * 0.05 + (ind.sizeF > 1.3 ? 0.5 : 0) };
 }
 
 class Pond {
   constructor(rnd) { this.rnd = rnd; this.fish = []; this.spawnT = 0; this.rotateT = 30; }
-  waterBand(x) { return [SURF + 14, bedY(x) - 12]; }
+  waterBand(x) { return [SURF + 8, bedY(x) - 8]; }
   populate(ctx) { this.fish = []; for (let i = 0; i < POND_SIZE; i++) { const f = makePondFish(ctx, this.rnd); this.place(f); this.fish.push(f); } }
   place(f) { const [t, b] = this.waterBand(f.x); f.y = t + (b - t) * f.depth; this.pickTarget(f); }
   pickTarget(f) {
-    const r = this.rnd; f.tx = Math.max(POND_X0 - 20, Math.min(POND_X1 + 20, f.home + (r() - 0.5) * 160));
+    const r = this.rnd; f.tx = Math.max(POND_X0 - 10, Math.min(POND_X1 + 10, f.home + (r() - 0.5) * 100));
     const [t, b] = this.waterBand(f.tx); f.ty = t + (b - t) * Math.max(0.05, Math.min(0.95, f.depth + (r() - 0.5) * 0.15));
     f.retarget = 3 + r() * 6;
   }
@@ -29,17 +30,17 @@ class Pond {
     const r = this.rnd;
     // the lake slowly refills; newcomers swim in from open water
     this.spawnT -= dt;
-    if (this.fish.length < POND_SIZE && this.spawnT <= 0) { const f = makePondFish(ctx, r); this.place(f); f.x = WORLD_W + 30; this.fish.push(f); this.spawnT = 10 + r() * 14; }
+    if (this.fish.length < POND_SIZE && this.spawnT <= 0) { const f = makePondFish(ctx, r); this.place(f); f.x = SC.world[0] + 20; this.fish.push(f); this.spawnT = 10 + r() * 14; }
     // and now and then someone swims off, so the lake follows the time of day
     this.rotateT -= dt;
     if (this.rotateT <= 0) { this.rotateT = 25 + r() * 20; const w = this.fish.filter(f => f.state === "wander"); if (w.length) w[Math.floor(r() * w.length)].state = "leave"; }
-    this.fish = this.fish.filter(f => !(f.state === "leave" && f.x > WORLD_W + 20));
+    this.fish = this.fish.filter(f => !(f.state === "leave" && f.x > SC.world[0] + 14));
     for (const f of this.fish) {
       if (f.state === "hooked") continue;
       f.cool = Math.max(0, f.cool - dt);
-      let tx = f.tx, ty = f.ty, speed = 10 + 12 * (1 - Math.min(1, f.scale));
-      if (f.state === "leave") { tx = WORLD_W + 40; ty = f.y; }
-      if (f.state === "approach" || f.state === "nibble") { tx = ctx.hook.x - 42 * f.scale * (f.x > ctx.hook.x ? -1 : 1); ty = ctx.hook.y; }
+      let tx = f.tx, ty = f.ty, speed = 6 + 8 * (1 - Math.min(1, f.scale));
+      if (f.state === "leave") { tx = SC.world[0] + 30; ty = f.y; }
+      if (f.state === "approach" || f.state === "nibble") { tx = ctx.hook.x - 27 * f.scale * (f.x > ctx.hook.x ? -1 : 1); ty = ctx.hook.y; }
       if (f.state === "flee") speed *= 3;
       if (f.state === "wander") { f.retarget -= dt; if (f.retarget <= 0 || Math.hypot(tx - f.x, ty - f.y) < 3) this.pickTarget(f); }
       const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, want = Math.min(speed, d * 1.5);
@@ -53,7 +54,7 @@ class Pond {
   }
   tryInterest(dt, hook, mods) {
     if (this.fish.some(f => f.state === "approach" || f.state === "nibble")) return null;
-    const R = 150, r = this.rnd; let best = null;
+    const R = 100, r = this.rnd; let best = null;
     for (const f of this.fish) {
       if (f.state !== "wander" || f.cool > 0) continue;
       const d = Math.hypot(f.x - hook.x, (f.y - hook.y) * 0.7); if (d > R) continue;
@@ -65,7 +66,7 @@ class Pond {
     if (best) best.state = "approach";
     return best;
   }
-  bringNewcomer(ctx) { const x = ctx.hook.x + (ctx.hook.x > 700 ? -160 : 160); const f = makePondFish(ctx, this.rnd, ctx.hook.x); this.place(f); f.x = x; f.state = "approach"; this.fish.push(f); return f; }
+  bringNewcomer(ctx) { const x = ctx.hook.x + (ctx.hook.x > 420 ? -100 : 100); const f = makePondFish(ctx, this.rnd, ctx.hook.x); this.place(f); f.x = x; f.state = "approach"; this.fish.push(f); return f; }
   remove(f) { this.fish = this.fish.filter(x => x !== f); }
-  scare(x, radius) { for (const f of this.fish) if (f.state === "wander" && Math.abs(f.x - x) < radius) { f.state = "flee"; f.cool = 1.5; f.tx = f.x + (f.x > x ? 90 : -90); f.ty = f.y; } }
+  scare(x, radius) { for (const f of this.fish) if (f.state === "wander" && Math.abs(f.x - x) < radius) { f.state = "flee"; f.cool = 1.5; f.tx = f.x + (f.x > x ? 60 : -60); f.ty = f.y; } }
 }

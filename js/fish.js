@@ -64,19 +64,20 @@ const PART_WEIGHT = Array.from({ length: 10 }, (_, i) => Math.pow(0.72, i));
 
 // How far from the dock (0 = right by it, 1 = longest cast). Far water favours rarer fish
 // and thins out common ones; near the dock it's the other way round.
-const NEAR_X = 290, FAR_X = 1070;
-function distanceTilt(score, x) {
-  if (x == null) return 1;
-  const d = Math.max(0, Math.min(1, (x - NEAR_X) / (FAR_X - NEAR_X)));
+// d = 0 right by the dock … 1 at the longest cast
+function distanceTilt(score, d) {
+  if (d == null) return 1;
+  d = Math.max(0, Math.min(1, d));
   return Math.exp(2.6 * (d - 0.3) * (score / 13.5 - 1));
 }
-function spawnWeights(spot, weather, forceTier, x) {
+const FOREIGN = 0.015;   // fish from other docks' waters: rare, and a mystery until you know their home
+function spawnWeights(spot, weather, forceTier, d) {
   return SPECIES.map(s => {
     if (forceTier != null && forceTier >= 0 && s.tier !== forceTier) return 0;
     let w = PART_WEIGHT[s.tail] * PART_WEIGHT[s.body] * PART_WEIGHT[s.head];
-    w *= (s.biome === spot) ? 1 : 0.025;                     // anything can show up anywhere, just unlikely
+    w *= (s.biome === spot) ? 1 : FOREIGN;
     if (weather === "rain") w *= 1 + s.score * 0.05;         // rain favours rarer fish a little
-    w *= distanceTilt(s.score, x);
+    w *= distanceTilt(s.score, d);
     if (typeof currentWhen === "function") { const t = currentWhen(); w *= prefMultiplier(s, t.season, t.tod); }   // favourite season & time
     return w;
   });
@@ -99,13 +100,13 @@ const MODIFIERS = {
   scar:       { label: "an old scar",    chance: 1 / 12,  grade: 0.75 },
   glow:       { label: "a faint glow",   chance: 1 / 150, grade: 3.0 },
 };
-const MORPHS = { normal: 1, melanistic: 3, albino: 4, golden: 6 };
+const MORPHS = { normal: 1, variant: 2.5, melanistic: 3, albino: 4, golden: 6 };
 
 function makeIndividual(sp, rnd) {
   // most fish are modest; big ones are uncommon; giants are rare
   const sizeF = Math.max(0.5, Math.min(2.2, Math.exp(gauss(rnd) * 0.3 - 0.12)));
   const m = rnd();
-  const morph = m < 1 / 400 ? "golden" : m < 1 / 400 + 1 / 150 ? "albino" : m < 1 / 400 + 1 / 150 + 1 / 120 ? "melanistic" : "normal";
+  const morph = m < 1 / 400 ? "golden" : m < 1 / 400 + 1 / 150 ? "albino" : m < 1 / 400 + 1 / 150 + 1 / 120 ? "melanistic" : m < 1 / 400 + 1 / 150 + 1 / 120 + 1 / 70 ? "variant" : "normal";
   const mods = [];
   for (const k in MODIFIERS) if (rnd() < MODIFIERS[k].chance) mods.push(k);
   if (morph === "albino" && !mods.includes("redEyes")) mods.push("redEyes");

@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0f1a24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Quiet Waters</title>
-<meta name="claude:search" content="A cozy illustrated fishing game for phones: an angler on a wooden dock beneath a big tree, fish swimming as shadows in a lake that gets deeper the farther you cast, and a skittish ginger cat that slowly learns to trust you. Charge a cast, reel while the fish rests and let go when it runs. Days turn to night, seasons change, and donated catches swim in tanks at a little lakeside museum.">
+<meta name="claude:search" content="A cozy portrait pixel-art fishing game for phones: an angler on a dock under a big tree, fish swimming as shadows in a lake that gets deeper the farther you cast, and a skittish cat that slowly learns to trust you. Unlock new docks, solve mystery fish from faraway waters, and fill shared tanks at a little lakeside museum as days and seasons pass.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <div id="app">
   <div id="stage">
-    <canvas id="view" width="360" height="640"></canvas>
+    <canvas id="view" width="216" height="384"></canvas>
     <div class="hud top">
       <span id="coins" class="pill coins">0</span>
       <span id="clock" class="pill"></span>
@@ -73,11 +73,8 @@
   <div class="placeTop"><button id="tvBack" class="back">‹ Back to the hall</button></div>
   <div class="placeBody">
     <div class="bigTank"><canvas id="tankCanvas"></canvas></div>
-    <div class="plaqueCard">
-      <h2 id="tvName"></h2><div id="tvStars" class="stars"></div>
-      <div id="tvMeta" class="muted"></div><div id="tvParts"></div>
-      <div id="tvNote" class="curator"></div><div id="tvHabits" class="note"></div>
-    </div>
+    <div class="plaqueCard"><h2 id="tvName"></h2><div id="tvSub" class="muted"></div></div>
+    <div id="tvList" class="plaques"></div>
   </div>
 </div>
 
@@ -96,15 +93,18 @@
     <button id="devTime">+3 hours</button><button id="devSeason">Next season</button>
     <button id="devCoins">+500 coins</button><button id="devMax">Max gear</button>
     <button id="devCat">+25 cat trust</button><button id="devBait">+3 bait each</button>
-    <button id="devDonate">+5 museum</button><button id="devReset" class="danger">Reset save</button>
+    <button id="devDonate">+10 museum</button><button id="devDocks">Open all docks</button><button id="devReset" class="danger">Reset save</button>
   </div>
 </div></div>
 
 <script src="js/names.js"></script>
+<script src="js/sheets.js"></script>
 <script src="js/fish.js"></script>
-<script src="js/fishart.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/art.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/time.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/fight.js"></script>
 <script src="js/pond.js"></script>
 <script src="js/cat.js"></script>

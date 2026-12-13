@@ -1,7 +1,7 @@
 """
-pack_art.py — embeds the art files into js/sheets.js so the game also works when
-index.html is opened straight from disk (browsers won't let a page read pixels of
-local image files). On GitHub Pages the game loads art/*.png directly instead.
+pack_art.py — embeds the art into js/sheets.js so the game also works when
+index.html is opened straight from disk (browsers won't let a page read the
+pixels of local image files). On GitHub Pages the game loads art/*.png directly.
 
 Run after editing anything in art/:   python3 tools/pack_art.py
 """

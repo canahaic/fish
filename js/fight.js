@@ -73,7 +73,7 @@ function gearStats(up) {
 function famLevel(count) { return Math.min(6, Math.floor(Math.log2((count || 0) + 1))); }
 
 // ---------- fight ----------
-const MORPH_STAM = { normal: 1, melanistic: 1.25, albino: 1.25, golden: 1.4 };
+const MORPH_STAM = { normal: 1, variant: 1.15, melanistic: 1.25, albino: 1.25, golden: 1.4 };
 function fishStamina(ind) {
   const sp = ind.sp; return 22 * Math.pow(1.13, sp.score) * BODY_B[sp.body].stam * Math.pow(ind.sizeF, 1.2) * MORPH_STAM[ind.morph];
 }

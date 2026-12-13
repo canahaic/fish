@@ -17,6 +17,7 @@ function stars(grade) { return grade < 0.7 ? 1 : grade < 1.2 ? 2 : grade < 2 ? 3
 function starText(n) { return "★".repeat(n) + "☆".repeat(5 - n); }
 function curatorNote(ind) {
   const n = stars(ind.grade);
+  if (typeof originKnown === "function" && !originKnown(ind.sp.id)) return `${starText(n)}  We can't place where this one comes from. Its traits don't match any waters you know yet.`;
   const why = [];
   if (ind.morph !== "normal") why.push({ golden: "that golden colouring is extraordinary", albino: "a true albino", melanistic: "fully melanistic, very fine" }[ind.morph]);
   ind.mods.filter(m => m !== "scar").forEach(m => why.push({ redEyes: "the red eyes", antennae: "those antennae", fangs: "the fangs", tallDorsal: "the tall dorsal",
@@ -39,3 +40,13 @@ function donate(museum, ind) {
   return { ok: true, status: st, count, unlocked };
 }
 function nextMilestone(museum) { const n = Object.keys(museum.specimens).length; return MUSEUM_MILESTONES.find(m => m.at > n); }
+
+// ---------- shared tanks: similar species (same body type) live together ----------
+const TANK_NAMES = ["Scaleback tank", "Armoured tank", "Puffer tank", "Glassfin tank", "Reef tank", "Eel tank", "Shellback tank", "Petalfin tank", "Wisp tank", "Ember tank"];
+// wing: a biome index, or "mystery" for fish you can't place yet
+function museumTanks(wing) {
+  const recs = Object.values(save.museum.specimens).filter(r => wing === "mystery" ? !originKnown(r.id) : (SPECIES[r.id].biome === wing && originKnown(r.id)));
+  const groups = {};
+  recs.forEach(r => { const b = SPECIES[r.id].body; (groups[b] = groups[b] || []).push(r); });
+  return Object.keys(groups).map(Number).sort((a, b) => a - b).map(b => ({ body: b, name: wing === "mystery" ? "Mystery tank · " + BODY_NAMES[b].toLowerCase() : TANK_NAMES[b], recs: groups[b] }));
+}
