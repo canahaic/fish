@@ -42,7 +42,7 @@ function gauss(rnd) { return Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2
 const SPECIES = (function build() {
   const data = (typeof SPECIES_DATA !== "undefined") ? SPECIES_DATA : require("./species.js").SPECIES_DATA;
   return data.map(d => ({ id: d.id, code: d.code, name: d.name, biome: d.dock, tier: d.tier, score: d.score, tail: d.tail, body: d.body, head: d.head,
-    baseLen: d.len, habitat: d.habitat, rect: d.rect }));
+    baseLen: d.len, habitat: d.habitat, page: d.page, rect: d.rect }));
 })();
 const SPECIES_BY_NAME = Object.fromEntries(SPECIES.map(s => [s.name.toLowerCase(), s]));
 const SPECIES_BY_CODE = Object.fromEntries(SPECIES.map(s => [s.code, s]));

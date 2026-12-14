@@ -1,10 +1,9 @@
 // ============================================================
 // scene.js — builds the lake from the hand-drawn sprites in art/scene.png
 // using the layout in art/scene.json, per season; sky and lighting by hour.
-// The view is 304 x 540 world pixels (drawn at 2x); the world is 1450 x 870.
+// The view is 480 x 853 world pixels (drawn at 2x); the world is 1450 x 870.
 // ============================================================
 const SEASON_NAMES = ["spring", "summer", "autumn", "winter"];
-const atlasCache = {};
 function lerpPts(pts, v, ai, bi) {
   for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1];
     if ((v >= a[ai] && v <= b[ai]) || (v <= a[ai] && v >= b[ai])) { const t = (v - a[ai]) / ((b[ai] - a[ai]) || 1); return a[bi] + (b[bi] - a[bi]) * t; } }
@@ -44,16 +43,6 @@ function bedY(x) {
   let y; if (x < SC.bankEdge[0][0]) y = SC.surface; else if (x < 450) y = lerpPts(SC.bankEdge, x, 0, 1); else y = lerpPts(SC.bedPts, x, 0, 1);
   return (BED_CACHE[x] = Math.round(y));
 }
-function recolor(img, map) {
-  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-  if (!map || !Object.keys(map).length) return c;
-  const id = x.getImageData(0, 0, c.width, c.height), d = id.data, lut = {};
-  for (const k in map) lut[k.toLowerCase()] = map[k] ? hexRGB(map[k]) : null;
-  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const h = "#" + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, "0")).join("");
-    if (h in lut) { const c2 = lut[h]; if (!c2) d[i + 3] = 0; else { d[i] = c2[0]; d[i + 1] = c2[1]; d[i + 2] = c2[2]; } } }
-  x.putImageData(id, 0, 0); return c;
-}
-function seasonAtlas(season) { return ART.sceneImg; }
 function sprImg(r, atlas) { return r[4] === "characters" ? ART.img.characters : atlas || ART.sceneImg; }
 function spr(ctx, atlas, name, x, y, flip) {
   const r = SC.sprites[name]; if (!r) return; const k = r[5] || 1, w = r[2] * k, h = r[3] * k, img = sprImg(r, atlas);
@@ -61,7 +50,6 @@ function spr(ctx, atlas, name, x, y, flip) {
   else ctx.drawImage(img, r[0], r[1], r[2], r[3], Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h);
 }
 function sprSize(name) { const r = SC.sprites[name]; return r ? { w: r[2] * (r[5] || 1), h: r[3] * (r[5] || 1) } : { w: 0, h: 0 }; }
-function tileX(ctx, atlas, name, x0, x1, y) { const w = sprSize(name).w; for (let x = x0; x < x1; x += w) spr(ctx, atlas, name, x, y); }
 
 function buildWorld(season, spot, decor) {
   const [W, H] = SC.world, SURF = SC.surface, L = SC.layout, base = ART.sceneImg;
@@ -102,7 +90,6 @@ function drawDockFront(ctx, cx, cy, season) { const [x, y] = SC.dockAt; let img 
   ctx.drawImage(img, x - cx, y - cy); }
 
 // ---------- sky ----------
-const skyCache = {};
 function skyColors(hour) {
   const k = SC.sky; let a = k[0], b = k[k.length - 1];
   for (let i = 0; i < k.length - 1; i++) if (hour >= k[i][0] && hour <= k[i + 1][0]) { a = k[i]; b = k[i + 1]; break; }
@@ -119,17 +106,6 @@ function drawPaintedSky(ctx, hour, cx, cy, VW) {
   const [top, mid, hor] = skyColors(hour), k = Math.min(0.85, nightness(hour) * 0.9 + (hour > 16.5 && hour < 20.5 ? 0.25 : 0) + (hour > 5 && hour < 7.5 ? 0.25 : 0));
   if (k > 0.01) { const y0 = Math.min(0, -cy), gr = ctx.createLinearGradient(0, y0 - cy * 0, 0, SC.surface - cy); gr.addColorStop(0, top); gr.addColorStop(0.6, mid); gr.addColorStop(1, hor);
     ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = gr; ctx.fillRect(0, Math.min(0, -cy), VW, SC.surface - Math.min(0, -cy) - cy + 2); ctx.restore(); }
-}
-function skyCanvas(hour, VW, horizon) {
-  const key = Math.round(hour * 6); if (skyCache[key]) return skyCache[key];
-  const [top, mid, hor] = skyColors(hour), c = document.createElement("canvas"); c.width = VW; c.height = horizon; const g = c.getContext("2d");
-  const cols = [top, mix(top, mid, 0.5), mid, mix(mid, hor, 0.5), hor], bh = horizon / cols.length;
-  for (let y = 0; y < horizon; y++) { const f = y / bh, i = Math.min(cols.length - 1, Math.floor(f)), n = Math.min(cols.length - 1, i + 1), fr = f - i;
-    for (let x = 0; x < VW; x++) { const useN = (fr > 0.75 && (x + y) % 2 === 0) || (fr > 0.88 && (x % 2 === 0 || y % 2 === 0)); g.fillStyle = useN ? cols[n] : cols[i]; g.fillRect(x, y, 1, 1); } }
-  // open water to the horizon: a pale haze band, no far shore
-  for (let y = horizon - 10; y < horizon; y++) { g.fillStyle = `rgba(255,255,255,${0.04 * (y - horizon + 10)})`; g.fillRect(0, y, VW, 1); }
-  const ks = Object.keys(skyCache); if (ks.length > 40) delete skyCache[ks[0]];
-  return (skyCache[key] = c);
 }
 function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
 function ambientTint(hour) {

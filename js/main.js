@@ -9,15 +9,15 @@ const $ = id => document.getElementById(id);
 const rnd = mulberry32((Date.now() & 0x7fffffff) ^ 0x5f3759df);
 const rand = (a, b) => a + (b - a) * rnd();
 const CAST_MIN = 395, CAST_REF = 985;   // CAST_REF: the longest cast with a mid rod (distance 1.0)
-const castMax = () => 717 + (save.up.rod - 1) * 79;   // a fully upgraded rod reaches the deep end
+const castMax = () => Math.min(POND_X1 - 30, 717 + (save.up.rod - 1) * 79);   // a fully upgraded rod reaches the deep end (but stays where fish can reach it)
 let WW, WH, SURF, DOCK_END, HAND, TIP0, PX_PER_M;
 
 // ---------- save ----------
 const SAVE_KEY = "quietwaters_proto_v7";   // v7: real fish (old fantasy-fish saves are not carried over)
 function freshSave() {
   return { coins: 0, up: { rod: 1, drag: 1, line: 1, hooks: 1, net: 1 }, fam: { tail: Array(10).fill(0), body: Array(10).fill(0), head: Array(10).fill(0) },
-    journal: {}, settings: { hints: true, debug: false, tier: -1, catSpot: false, dev: false, fisher: null },
-    tut: { step: 0, catCasts: 0, castHints: 5, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", catches: 0, clock: 7 * 60,
+    journal: {}, settings: { hints: true, debug: false, tier: -1, dev: false, fisher: null },
+    tut: { step: 0, catCasts: 0, castHints: 5, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", rainUntil: 0, catches: 0, clock: 7 * 60,
     bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false },
     museum: { specimens: {}, reached: [], decor: [] }, progress: freshProgress() };
 }
@@ -34,22 +34,35 @@ function say(t, secs = 5) { if (msgT > 0 && msg !== t) msgQ.push([t, secs]); els
 function setStatus(t) { if (msgT <= 0 && msgQ.length) { [msg, msgT] = msgQ.shift(); } const show = msgT > 0 ? msg : t; if (show !== lastStatus) { $("status").textContent = show; lastStatus = show; } }
 
 // ---------- input ----------
-let holding = false, justPressed = false;
+// The bottom quarter of the screen is the fishing control: hold there to cast, tap for a bite, hold to reel.
+// Above it you tap things (the cat, glints, bottles) and drag sideways to look along the lake.
+// Once a line is out, a still press up there still counts as fishing (a quick tap, or a hold after a moment).
+let holding = false, justPressed = false, drag = null, panX = 0;
+const CAST_ZONE = 0.75;   // share of the screen height above the fishing control
 const stage = $("stage");
-function toWorld(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW + cam.x, y: (e.clientY - r.top) / r.height * VH + cam.y }; }
+function toView(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH }; }
 stage.addEventListener("pointerdown", e => {
   e.preventDefault(); if (anyModalOpen() || phase === "loading") return;
-  const w = toWorld(e);
+  const v = toView(e), w = { x: v.x + cam.x, y: v.y + cam.y };
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  if (v.y >= VH * CAST_ZONE) { holding = true; justPressed = true; return; }
   if (phase !== "fight" && phase !== "charging" && phase !== "landing") {
     if (taps && taps.hit(w.x, w.y)) return;
     if ((cat && cat.hit(w.x, w.y)) || (!cat.present && inCallSpot(w))) { tapCatSpot(); return; }
   }
-  // a new cast only starts from the spot under the fisher, so taps elsewhere never cast by accident
-  if (phase === "idle" && !inCastSpot(w)) return;
-  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-  holding = true; justPressed = true;
+  const fishing = !["idle", "reveal"].includes(phase);
+  drag = { id: e.pointerId, x0: v.x, pan0: panX, moved: false, fishing, pressed: false };
+  if (fishing) drag.timer = setTimeout(() => { if (drag && !drag.moved) { drag.pressed = true; holding = true; justPressed = true; } }, 160);
 });
-const up = () => { holding = false; };
+stage.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return; const v = toView(e), dx = v.x - drag.x0;
+  if (!drag.moved && Math.abs(dx) > 6 && !drag.pressed) drag.moved = true;
+  if (drag.moved) panX = drag.pan0 - dx;
+});
+const up = () => {
+  if (drag) { clearTimeout(drag.timer); if (drag.fishing && !drag.moved && !drag.pressed) justPressed = true; drag = null; }
+  holding = false;
+};
 stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
 stage.addEventListener("contextmenu", e => e.preventDefault());
 window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); if (!anyModalOpen() && !holding) { holding = true; justPressed = true; } } });
@@ -67,18 +80,15 @@ const clouds = [], birds = [], drops = [], ripples = [], bubbles = [], parts = [
 function setPhase(p) { phase = p; pt = 0; }
 function baitMods() { const b = BAIT_TYPES[save.baitSel], m = Object.assign({}, (b && b.mods) || {}), luck = bobber && taps ? taps.luckAt(bobber.x) : null;
   if (luck) { m.rare = (m.rare || 0) + luck.rare; m.speed = (m.speed || 1) * luck.speed; } return m; }
-// the cat's tap spot: the dock right under the angler (and the cat itself)
-// the cast spot: the fisher and the dock & water right under them
-const CAST_SPOT = { x: 290, y: 110, w: 110, h: 190 }, CALL_SPOT = { x: 0, y: 150, w: 175, h: 60 };
+// tapping the empty bank (or the cat itself) calls / pets the cat
+const CALL_SPOT = { x: 0, y: 150, w: 175, h: 60 };
 const inRect = (w, r) => w.x >= r.x && w.x <= r.x + r.w && w.y >= r.y && w.y <= r.y + r.h;
-function inCastSpot(w) { return inRect(w, CAST_SPOT); }
-function inCallSpot(w) { return inRect(w, CALL_SPOT); }   // tapping the empty bank calls the cat
+function inCallSpot(w) { return inRect(w, CALL_SPOT); }
 function tapCatSpot() {
   if (cat.present) cat.onPet();
   else if (save.catches >= 3) { cat.visitT = Math.max(0, cat.visitT - 12); say(cat.s.met ? "You make a soft little kissing sound towards the grass." : "You tap the dock. Nothing yet… but something might be listening.", 3); }
   persist();
 }
-function showCastSpot() { return save.settings.catSpot || save.tut.castHints > 0; }
 function pondCtx(hook) { return { spot: save.spot, weather: save.weather, forceTier: save.settings.tier, baitMod: hook ? baitMods() : null, hook: hook || { x: 0, y: 0 } }; }
 function ensureWorld() { const key = [when.seasonName, save.spot, save.museum.decor.join(",")].join("|"); if (key !== worldKey) { world = buildWorld(when.seasonName, save.spot, save.museum.decor); worldKey = key; } }
 function focus(x, y) { camT.x = x - VW * 0.55; camT.y = y - VH * 0.5; }
@@ -149,7 +159,7 @@ function drawSky(time) {
   if (night > 0.2) { starField.forEach(s => { ctx.globalAlpha = Math.max(0, (night - 0.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.p))); ctx.fillStyle = "#fff8e0"; const y = s.y - cy; ctx.fillRect(s.x, y, 1, 1);
     if (s.b) { ctx.fillRect(s.x - 1, y, 3, 1); ctx.fillRect(s.x, y - 1, 1, 3); } }); ctx.globalAlpha = 1; }
   const isDay = when.hour >= 5.5 && when.hour < 19.5, t = isDay ? (when.hour - 5.5) / 14 : ((when.hour + 24 - 19.5) % 24) / 10;
-  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", 20 + t * (VW - 60), 150 - Math.sin(t * Math.PI) * 330 + SKY_UP * 0.85 - (cy + SKY_UP) * 0.15); ctx.globalAlpha = 1; }
+  if (save.weather !== "rain" && (!isDay || night > 0.05 || true)) { ctx.globalAlpha = isDay ? 0.85 : 1; spr(ctx, ART.sceneImg, isDay ? "sun" : "moon", Math.round(20 + t * (VW - 60) - (cx - IDLE_CAM) * 0.6), Math.round(150 - Math.sin(t * Math.PI) * 330 + SKY_UP * 0.85 - (cy + SKY_UP))); ctx.globalAlpha = 1; }
   if (save.weather === "rain") { ctx.fillStyle = "rgba(70,80,95,0.35)"; ctx.fillRect(0, 0, VW, Math.max(0, SURF - cy)); }
   ctx.fillStyle = "#33404c"; birds.forEach(b => { const u = Math.sin(b.p) > 0 ? -1 : 0, x = Math.round(b.x), y = Math.round(b.y - cy * 0.5);
     ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - 1, y + u, 1, 1); ctx.fillRect(x + 1, y + u, 1, 1); ctx.fillRect(x - 2, y + u * 2, 1, 1); ctx.fillRect(x + 2, y + u * 2, 1, 1); });
@@ -198,14 +208,17 @@ function updateHooked(h, dt, f) {
   if (h.glint) h.glint -= dt;
 }
 function drawShadow(f, alpha) { const x = f.x - cx, y = f.y - cy; if (x < -60 || x > VW + 60 || y < -40 || y > VH + 40) return;
-  drawFish(ctx, fishArt(f), x, y, { scale: f.scale, facing: f.facing, phase: f.phase, amp: f.amp == null ? 0.8 : f.amp, tilt: f.tilt || 0, silhouette: true, alpha }); }
+  if (f.face == null) f.face = f.facing; f.face += (f.facing - f.face) * 0.14;   // turning round: squash through the middle, don't flip
+  const face = Math.sign(f.face || 1) * Math.max(0.12, Math.abs(f.face));
+  drawFish(ctx, fishArt(f), x, y, { scale: f.scale, facing: face, phase: f.phase, amp: f.amp == null ? 0.8 : f.amp, tilt: f.tilt || 0, silhouette: true, alpha }); }
 
 // ---------- main loop ----------
 let last = performance.now(), saveT = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (phase === "loading") return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now; pt += dt; msgT -= dt; const time = now / 1000;
-  const prevSeason = when.season; save.clock += dt; when = clockInfo(save.clock);
+  const prevSeason = when.season, prevHour = Math.floor(save.clock / 60); save.clock += dt; when = clockInfo(save.clock);
+  if (Math.floor(save.clock / 60) !== prevHour) weatherTick();
   if (when.season !== prevSeason) say(["Spring has come to the lake.", "Summer. The water's warm.", "Autumn. The tree's turning.", "Winter. Your breath shows."][when.season], 5);
   saveT += dt; if (saveT > 10) { saveT = 0; persist(); }
   $("clock").textContent = `Day ${when.day} · ${when.seasonName[0].toUpperCase() + when.seasonName.slice(1)} · ${when.label}`;
@@ -218,7 +231,7 @@ function frame(now) {
   cat.update(dt, ["fight", "landing", "reveal"].includes(phase), fight && phase === "fight" ? { resting: fight.state === "rest" && fight.tell !== "gap", timeToTell: fight.t } : null);
 
   switch (phase) {
-    case "idle": camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(save.tut.step === 0 ? "Welcome to Willow Pond! Hold the water under your feet to charge a cast." : "Hold under the fisher to cast"); if (pressed) { setPhase("charging"); power = 0; } break;
+    case "idle": camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(save.tut.step === 0 ? "Welcome to Lily Pond! Hold the bottom of the screen to charge a cast." : "Hold the bottom of the screen to cast"); if (pressed) { setPhase("charging"); power = 0; } break;
     case "charging": { power = 1 - Math.abs(((pt / 1.9) % 2) - 1); const x = castX(power), d = castFrac(x); focus(x, SURF + 40 + Math.max(0, d - 1) * 120);
       setStatus(d < 0.35 ? "Near the dock · common fish" : d < 0.8 ? "Open water · deeper" : d < 1.2 ? "Far out · rarer fish" : "The deep · almost only rare fish"); if (!hold) releaseCast(); break; }
     case "casting": { const t = Math.min(1, pt / (0.5 + (bobber.x1 - bobber.x0) / 700));
@@ -231,7 +244,8 @@ function frame(now) {
       lineTo = bobber; const hook = hookPos(), mods = baitMods(); waitT += dt; focus(bobber.x, Math.max(SURF + 40, hook.y - 20));
       if (!nibbler) { nibbler = pond.tryInterest(dt, hook, mods); if (!nibbler && waitT > 10 / (mods.speed || 1)) nibbler = pond.bringNewcomer(pondCtx(hook)); }
       bobber.dip = 0;
-      if (nibbler && nibbler.state === "approach") { const m = mouthOf(nibbler); if (Math.hypot(m.x - hook.x, m.y - hook.y) < 5) { nibbler.state = "nibble"; nibbler.plan = nibblePlan(nibbler); nibbler.pt = 0; } }
+      if (nibbler && nibbler.state === "approach") { const m = mouthOf(nibbler), dd = Math.hypot(m.x - hook.x, m.y - hook.y); nibbler.appT = (nibbler.appT || 0) + dt;
+        if (dd < 5 || (nibbler.appT > 4 && dd < 30)) { nibbler.state = "nibble"; nibbler.plan = nibblePlan(nibbler); nibbler.pt = 0; } }
       if (nibbler && nibbler.state === "nibble") {
         const plan = nibbler.plan; nibbler.pt += dt; const t = nibbler.pt; plan.times.forEach(t0 => { if (t > t0 && t < t0 + 0.22) bobber.dip = 2; });
         const dunk = t > plan.dunkAt && t < plan.dunkAt + plan.window;
@@ -255,8 +269,9 @@ function frame(now) {
       lineTo = mouthOf(hooked); tension = 0.4; camT.x = IDLE_CAM; camT.y = -SKY_UP; setStatus(""); if (t >= 1) { setPhase("reveal"); openReveal(); } break; }
     case "reveal": camT.x = IDLE_CAM; camT.y = -SKY_UP; break;
   }
+  if (phase === "idle" || phase === "waiting") { const base = camT.x; camT.x = Math.max(0, Math.min(WW - VW, base + panX)); panX = camT.x - base; } else panX = 0;
   camT.x = Math.max(0, Math.min(WW - VW, camT.x)); camT.y = Math.max(-SKY_UP, Math.min(WH - VH, camT.y));
-  cam.x += (camT.x - cam.x) * Math.min(1, dt * 2.4); cam.y += (camT.y - cam.y) * Math.min(1, dt * 2.4);
+  cam.x += (camT.x - cam.x) * Math.min(1, dt * (drag && drag.moved ? 12 : 2.4)); cam.y += (camT.y - cam.y) * Math.min(1, dt * 2.4);
   cx = Math.round(cam.x); cy = Math.round(cam.y);
 
   // ---- draw ----
@@ -278,9 +293,6 @@ function frame(now) {
   drawSurfaceFX(time);
   drawDockFront(ctx, cx, cy, when.seasonName);
   taps.draw(ctx, cx, cy, time);
-  if (showCastSpot() && phase === "idle") {   // a soft ripple ring under the fisher's feet
-    const k = (time * 0.6) % 1, x = 345 - cx, y = SURF + 6 - cy; ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(x, y, 14 + k * 26, 4 + k * 7, 0, 0, 7); ctx.stroke(); }
   const A = SC.layout.angler; spr(ctx, ART.sceneImg, anglerSprite(), A[0] - cx, A[1] - cy);
   cat.draw(ctx, { x: cx, y: cy });
   const tip = rodTip(tension); drawRod(tip);
@@ -292,6 +304,10 @@ function frame(now) {
   const pk = precipKind(); if (pk) { ctx.fillStyle = pk === "snow" ? "rgba(255,255,255,0.9)" : "rgba(215,228,238,0.5)"; drops.forEach(d => ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, pk === "snow" ? 1 : 3)); }
   drawLighting(time);
   if (phase === "charging") drawCharge();
+  if (phase === "idle" && save.tut.castHints > 0) {   // first few casts: show where the fishing control is
+    const y0 = Math.round(VH * CAST_ZONE), a = 0.10 + 0.06 * Math.sin(time * 3), g = ctx.createLinearGradient(0, y0, 0, VH);
+    g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.25, `rgba(255,255,255,${a})`); g.addColorStop(1, `rgba(255,255,255,${a * 1.6})`);
+    ctx.fillStyle = g; ctx.fillRect(0, y0, VW, VH - y0); ctx.fillStyle = `rgba(255,255,255,${0.35 + a})`; ctx.fillRect(VW / 2 - 40, y0 + 4, 80, 1); }
   if (save.settings.hints && phase === "fight") drawHintPip(fight);
   if (save.settings.debug && fight && phase === "fight") drawDebug(fight);
 }
@@ -317,8 +333,7 @@ function hookFish(f) {
 
 // ---------- reveal ----------
 const BUYER = { golden: "Gold… I'll need to sit down.", albino: "An albino! Haven't seen one in years.", melanistic: "Jet black. Collectors go quiet over these.", variant: "Never seen colours like that on one of these.",
-  glow: "It's… glowing. Name your price. Well, here's mine.", antennae: "Feelers on a fish? Strange one. I like it.", redEyes: "Red eyes. Folks pay extra for those.",
-  fangs: "Look at those fangs.", tallDorsal: "That dorsal stands tall. Nice.", stripes: "Good clean stripes.", spots: "Nice spotting on that one.", scar: "Bit scarred up. Knocks the price down." };
+  glow: "It's… glowing. Name your price. Well, here's mine.", stripes: "Good clean stripes.", spots: "Nice spotting on that one.", scar: "Bit scarred up. Knocks the price down." };
 function buyerLine(ind) {
   if (ind.morph !== "normal") return BUYER[ind.morph];
   const best = ind.mods.filter(m => m !== "scar").sort((a, b) => MODIFIERS[b].grade - MODIFIERS[a].grade)[0];
@@ -388,7 +403,6 @@ function refreshBait() { const sel = $("baitSelect"); sel.innerHTML = "";
 $("baitSelect").onchange = e => { save.baitSel = e.target.value; persist(); };
 
 // ---------- journal ----------
-const thumbCache = {};
 function speciesThumb(sp) { return fishThumb({ sp, mods: [], morph: "normal", seed: 1 }, 64, 40); }
 function cloneCanvas(src) { const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); c.className = "px"; return c; }
 let jTab = null, jSel = null;
@@ -432,11 +446,17 @@ function refreshSpots() {
   sel.value = save.spot;
 }
 $("spotSelect").onchange = e => { save.spot = parseInt(e.target.value, 10); persist(); if (!["fight", "landing", "reveal"].includes(phase)) { bobber = null; nibbler = null; setPhase("idle"); } pond.populate(pondCtx()); say(`You walk over to ${BIOMES[save.spot].spot}.`, 3); };
-function refreshWeather() { $("weatherBtn").textContent = save.weather === "rain" ? (when.season === 3 ? "Snow" : "Rain") : "Clear"; }
-$("weatherBtn").onclick = e => { e.preventDefault(); save.weather = save.weather === "rain" ? "clear" : "rain"; persist(); refreshWeather(); };
+// Rain (snow in winter) comes and goes on its own: each in-game hour of clear weather there's a small chance of a shower lasting 1-4 hours.
+const RAIN_CHANCE = 0.06;
+function setWeather(w, hours) { save.weather = w; save.rainUntil = w === "rain" ? save.clock + 60 * hours : 0; persist(); refreshWeather(); }
+function weatherTick() {
+  if (save.weather === "rain") { if (save.clock >= save.rainUntil) { setWeather("clear"); say(when.season === 3 ? "The snow stops." : "The rain eases off.", 2.5); } }
+  else if (rnd() < RAIN_CHANCE) { setWeather("rain", 1 + rnd() * 3); say(when.season === 3 ? "It's starting to snow." : "It's starting to rain. Rarer fish come up in the rain.", 3); }
+}
+function refreshWeather() { $("devRain").textContent = save.weather === "rain" ? "Stop rain" : "Start rain"; }
+$("devRain").onclick = () => { if (save.weather === "rain") setWeather("clear"); else setWeather("rain", 2); };
 $("moreBtn").onclick = () => { $("optHints").checked = save.settings.hints; $("optDebug").checked = save.settings.debug; $("optTier").value = String(save.settings.tier);
-  $("optCatSpot").checked = save.settings.catSpot; $("optFisher").value = save.settings.fisher || "m"; $("optDev").checked = save.settings.dev; $("devSection").classList.toggle("hidden", !save.settings.dev); refreshBait(); refreshSpots(); $("more").classList.remove("hidden"); };
-$("optCatSpot").onchange = e => { save.settings.catSpot = e.target.checked; persist(); };
+  $("optFisher").value = save.settings.fisher || "m"; $("optDev").checked = save.settings.dev; $("devSection").classList.toggle("hidden", !save.settings.dev); refreshBait(); refreshSpots(); $("more").classList.remove("hidden"); };
 $("optFisher").onchange = e => { save.settings.fisher = e.target.value; persist(); };
 function drawPortrait(id, name) { const c = $(id), r = SC.sprites[name]; c.width = r[2] * 2; c.height = r[3] * 2; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(ART.img.characters, r[0], r[1], r[2], r[3], 0, 0, r[2] * 2, r[3] * 2); }
 function askFisher() { drawPortrait("pickMc", "angler"); drawPortrait("pickFc", "angler_f"); $("pickFisher").classList.remove("hidden"); }

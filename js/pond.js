@@ -3,7 +3,7 @@
 // spot where it lives, so far, deep water holds rarer fish. They swim
 // around as shadows; nearby fish may notice the hook, nibble and take it.
 // ============================================================
-const POND_SIZE = 22, POND_X0 = 440, POND_X1 = 1420;
+const POND_SIZE = 22, POND_X0 = 440, POND_X1 = 1435;
 const castFrac = x => (x - 390) / 595;   // 0 near the dock, 1 = a good cast, up to ~1.75 with a maxed rod
 
 function makePondFish(ctx, rnd, x) {
@@ -40,7 +40,9 @@ class Pond {
       f.cool = Math.max(0, f.cool - dt);
       let tx = f.tx, ty = f.ty, speed = 10 + 12 * (1 - Math.min(1, f.scale / 0.62));
       if (f.state === "leave") { tx = SC.world[0] + 30; ty = f.y; }
-      if (f.state === "approach" || f.state === "nibble") { tx = ctx.hook.x - FW * 0.42 * f.scale * (f.x > ctx.hook.x ? -1 : 1); ty = ctx.hook.y; speed *= 1.6; }
+      if (f.state === "approach" || f.state === "nibble") {   // swim so the mouth (not the middle of the fish) meets the hook
+        const m = composeFish(f.ind).anchors.mouth, dir = f.x > ctx.hook.x ? -1 : 1;
+        tx = ctx.hook.x - (m.x - FW / 2) * f.scale * dir; ty = ctx.hook.y - (m.y - FH / 2) * f.scale; speed *= 1.6; }
       if (f.state === "flee") speed *= 3;
       if (f.state === "wander") { f.retarget -= dt; if (f.retarget <= 0 || Math.hypot(tx - f.x, ty - f.y) < 3) this.pickTarget(f); }
       const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, want = Math.min(speed, d * 1.5);
@@ -48,7 +50,7 @@ class Pond {
       f.vx += (dx / d * want - f.vx) * Math.min(1, dt * 2); f.vy += (dy / d * want * vyk - f.vy) * Math.min(1, dt * 2);
       f.x += f.vx * dt; f.y += f.vy * dt;
       const [t, b] = this.waterBand(f.x); f.y = Math.max(t, Math.min(b, f.y));
-      if (f.state === "nibble") f.facing = ctx.hook.x < f.x ? -1 : 1; else if (Math.abs(f.vx) > 1) f.facing = f.vx > 0 ? 1 : -1;
+      if (f.state === "nibble" || f.state === "approach") f.facing = ctx.hook.x < f.x ? -1 : 1; else if (Math.abs(f.vx) > 1) f.facing = f.vx > 0 ? 1 : -1;
       f.phase += dt * (3 + Math.abs(f.vx) * 0.3);
       if (f.state === "flee" && f.cool <= 0) { f.state = "wander"; this.pickTarget(f); }
     }

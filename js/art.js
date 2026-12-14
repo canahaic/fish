@@ -1,13 +1,13 @@
 // ============================================================
 // art.js — loads the art and turns a species sprite into a drawable fish.
-// art/fish_sprites.webp: one hand-drawn sprite per species (faces right), positions in js/species.js (rect)
+// art/fish_sprites_<page>.webp: one hand-drawn sprite per species (faces right), at 2x. Page and position are in js/species.js
 // and art/fish_sprites.json (with names and where each came from on the artist's sheets).
-// Every fish is fitted into a 160 x 80 "fish box" so sizes, hooks and tanks all work in the same units.
+// Every fish is sized against a 160 x 80 "fish box" (same area, centred on it) so sizes, hooks and tanks all work in the same units.
 // Colour morphs and markings are painted over the sprite per individual.
 // ============================================================
 const FW = 160, FH = 80;
 const ART = { ready: false, scene: null, sceneImg: null, img: {} };
-const ART_FILES = ["fish_sprites.webp", "scene.png", "lake_sky.png", "lake_bg.png", "lake_dock.png", "lake_trees.png", "characters.png", "museum_hall.png", "tank_styles.png"];
+const ART_FILES = [...Array.from({ length: typeof FISH_PAGES !== "undefined" ? FISH_PAGES : 1 }, (_, i) => `fish_sprites_${i}.webp`), "scene.png", "lake_sky.png", "lake_bg.png", "lake_dock.png", "lake_trees.png", "characters.png", "museum_hall.png", "tank_styles.png"];
 const ART_JSON = ["scene.json", "lake.json", "characters.json", "museum.json"];
 let SC = null;
 
@@ -30,19 +30,21 @@ function hexRGB(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function mix(a, b, t) { const A = hexRGB(a), B = hexRGB(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
 
 // ---------- species sprite -> fish ----------
-// How each body family swims (u = 0 tail .. 1 head along the sprite):
-//   tail: how far forward the wave reaches · amp: wave height (share of sprite height) · waves: waves along the body · bob: whole-body sway
+// How each body family swims. Along the fish, p = 0 at the nose .. 1 at the tail tip.
+// The body follows a travelling wave: y(p) = amp * h * w(p) * sin(phase - p * freq), with w(p) = base + (1 - base) * p^pow,
+// so the head stays steady and the tail whips. recoil swings the head a little the other way (real fish do this).
+//   freq: how much of a wave fits along the body (radians) · amp: tail swing, as a share of sprite height · bob: whole-body hover
 const SWIM = [
-  { tail: 0.72, amp: 0.055, waves: 1.6, bob: 0.015 },   // torpedo
-  { tail: 0.55, amp: 0.045, waves: 1.2, bob: 0.012 },   // deep
-  { tail: 0.75, amp: 0.05,  waves: 1.6, bob: 0.01 },    // bottom-hugging
-  { tail: 1.0,  amp: 0.09,  waves: 1.9, bob: 0.01, eel: true },   // eel: the wave runs the whole length
-  { tail: 0.6,  amp: 0.05,  waves: 1.5, bob: 0.01 },    // arrow
-  { tail: 0.35, amp: 0.05,  waves: 1.0, bob: 0.025 },   // round: only the tail sculls, the body bobs
-  { tail: 1.0,  amp: 0.05,  waves: 1.0, bob: 0.02, eel: true },   // ray: a slow ripple through the wings
-  { tail: 1.0,  amp: 0.035, waves: 1.3, bob: 0.01, eel: true },   // flatfish: ripples along the fin fringe
-  { tail: 0.3,  amp: 0.04,  waves: 0.8, bob: 0.025 },   // armoured
-  { tail: 0.4,  amp: 0.03,  waves: 0.8, bob: 0.02 },    // giant (mola): slow fin beats
+  { freq: 5.5, amp: 0.085, pow: 2.0, base: 0,    recoil: 0.10, bob: 0.012 },   // torpedo
+  { freq: 4.5, amp: 0.07,  pow: 2.4, base: 0,    recoil: 0.06, bob: 0.010 },   // deep
+  { freq: 5.5, amp: 0.08,  pow: 2.0, base: 0,    recoil: 0.08, bob: 0.008 },   // bottom-hugging
+  { freq: 9.0, amp: 0.16,  pow: 1.0, base: 0.35, recoil: 0,    bob: 0.008 },   // eel: the wave runs the whole length
+  { freq: 5.0, amp: 0.08,  pow: 2.2, base: 0,    recoil: 0.06, bob: 0.008 },   // arrow
+  { freq: 3.5, amp: 0.06,  pow: 3.5, base: 0,    recoil: 0.04, bob: 0.025 },   // round: only the tail sculls, the body bobs
+  { freq: 4.0, amp: 0.06,  pow: 0.6, base: 0.3,  recoil: 0,    bob: 0.02 },    // ray: a slow ripple through the wings
+  { freq: 5.0, amp: 0.05,  pow: 0.8, base: 0.35, recoil: 0,    bob: 0.01 },    // flatfish: ripples along the fin fringe
+  { freq: 3.0, amp: 0.05,  pow: 4.0, base: 0,    recoil: 0.03, bob: 0.025 },   // armoured
+  { freq: 3.0, amp: 0.04,  pow: 1.5, base: 0.1,  recoil: 0,    bob: 0.02 },    // giant (mola): slow fin beats
 ];
 const artCache = new Map();
 function hslRotate(r, g, b, deg) {   // rotate hue, keep lightness
@@ -63,7 +65,7 @@ function composeFish(ind) {
   if (artCache.has(key)) return artCache.get(key);
   const [rx, ry, w, h] = sp.rect;
   const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(ART.img.fish_sprites, rx, ry, w, h, 0, 0, w, h);
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(ART.img["fish_sprites_" + (sp.page || 0)], rx, ry, w, h, 0, 0, w, h);
   const img = g.getImageData(0, 0, w, h), d = img.data, r = mulberry32((ind.seed || 1) + sp.id * 31);
   // per column: where the fish is (for anchors and markings)
   const top = new Int16Array(w).fill(-1), bot = new Int16Array(w).fill(-1);
@@ -88,7 +90,8 @@ function composeFish(ind) {
     for (let k = 0; k < Math.max(5, h * 0.25); k++) { paint(x + Math.round(k * 0.6), y0 + k, [235, 225, 215], 0.8); paint(x + Math.round(k * 0.6) + 1, y0 + k, [120, 90, 90], 0.35); } }
   g.putImageData(img, 0, 0);
   // fit into the fish box; anchors are in box units (0..FW, 0..FH)
-  const k = Math.min(FW / w, FH / h), ox = (FW - w * k) / 2, oy = (FH - h * k) / 2, box = (x, y) => ({ x: ox + x * k, y: oy + y * k });
+  // size: about the same area for every fish (so long eels are long rather than tiny), capped so nothing gets silly
+  const k = Math.min(FW * 1.9 / w, FH * 1.2 / h, Math.sqrt(FW * FH * 0.89 / (w * h))), ox = (FW - w * k) / 2, oy = (FH - h * k) / 2, box = (x, y) => ({ x: ox + x * k, y: oy + y * k });
   let mx = w - 1; while (mx > 0 && top[mx] < 0) mx--;
   const mouth = box(mx, (top[mx] + bot[mx]) / 2), ex = Math.floor(w * 0.86), eye = box(ex, top[ex] + (bot[ex] - top[ex]) * 0.35);
   const hx = Math.floor(w * 0.8), anchors = { mouth, eye, top: box(hx, top[hx]) };
@@ -108,20 +111,24 @@ function silhouetteOf(fish) {
   ctx.drawImage(fish.canvas, 0, 0); ctx.globalCompositeOperation = "source-in"; ctx.fillStyle = "#06182b"; ctx.fillRect(0, 0, fish.w, fish.h);
   return (fish._sil = c);
 }
-// Swimming: the sprite is cut into 2px columns and each column rides a travelling wave (head steady, tail whips;
-// eels and rays ripple all the way along). The waved frame is built at full opacity on a scratch canvas,
-// then drawn once, so semi-transparent shadows never double up where strips overlap (no flicker).
+// Swimming: the sprite is cut into thin columns and each column rides the travelling wave above (fractional
+// offsets, drawn smoothly, so the body bends instead of stepping). The tail also foreshortens a touch as it swings,
+// which reads as the tail turning in depth. The waved frame is built at full opacity on a scratch canvas, then drawn once,
+// so semi-transparent shadows never double up where columns overlap (no flicker).
+// o.facing can be anywhere from -1 to 1: fish turning round squash through the middle instead of flipping.
 const waveBuf = typeof document !== "undefined" ? document.createElement("canvas") : null;
 function drawFish(ctx, fish, x, y, o = {}) {
-  const s = (o.scale || 1) * fish.k, f = o.facing || 1, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
-  const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, w = fish.w, h = fish.h, S = fish.swim, pad = Math.ceil(h * 0.35) + 4;
+  const s = (o.scale || 1) * fish.k, f = o.facing == null ? 1 : o.facing, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
+  const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, w = fish.w, h = fish.h, S = fish.swim, pad = Math.ceil(h * 0.3 + h * S.amp * Math.max(1, amp)) + 4;
   if (waveBuf.width < w + 8 || waveBuf.height < h + pad * 2) { waveBuf.width = Math.max(waveBuf.width, w + 8); waveBuf.height = Math.max(waveBuf.height, h + pad * 2); }
-  const b = waveBuf.getContext("2d"); b.clearRect(0, 0, w + 8, h + pad * 2);
-  const bob = Math.sin(ph * 0.5) * h * S.bob;
-  for (let sx = 0; sx < w; sx += 2) {
-    const u = sx / w, kk = S.eel ? 0.3 + 0.7 * (1 - u) : Math.pow(Math.max(0, (S.tail - u) / S.tail), 1.6);
-    const off = Math.round(Math.sin(ph - u * S.waves * 6.283) * S.amp * h * amp * kk + bob);
-    b.drawImage(src, sx, 0, 2, h, sx + 4, pad + off, 2, h);
+  const b = waveBuf.getContext("2d"); b.clearRect(0, 0, w + 8, h + pad * 2); b.imageSmoothingEnabled = true;
+  const bob = Math.sin(ph * 0.5) * h * S.bob, A0 = S.amp * h * amp, step = w > 200 ? 2 : 1;
+  let shrink = 0;   // how far the tail end has been pulled in by foreshortening
+  for (let sx = w - step; sx >= 0; sx -= step) {      // from the nose (right) back to the tail (left)
+    const p = 1 - sx / w, wt = S.base + (1 - S.base) * Math.pow(p, S.pow), wave = Math.sin(ph - p * S.freq);
+    const off = A0 * (wt * wave - S.recoil * Math.pow(1 - p, 3) * Math.sin(ph)) + bob;
+    shrink += step * 0.06 * wt * wave * wave * Math.min(1.5, amp);
+    b.drawImage(src, sx, 0, step, h, sx + 4 + shrink, pad + off, step + 0.6, h);
   }
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s); if (o.tilt) ctx.rotate(o.tilt);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";   // painted art: smooth scaling

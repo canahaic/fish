@@ -8,7 +8,9 @@ Run after editing anything in art/:   python3 tools/pack_art.py
 import base64, json, os
 root = os.path.join(os.path.dirname(__file__), "..")
 out = {}
-for n in ["fish_sprites.webp", "scene.png", "lake_sky.png", "lake_bg.png", "lake_dock.png", "lake_trees.png", "characters.png", "museum_hall.png", "tank_styles.png"]:
+import glob
+fish_pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, "art", "fish_sprites_*.webp")))
+for n in fish_pages + ["scene.png", "lake_sky.png", "lake_bg.png", "lake_dock.png", "lake_trees.png", "characters.png", "museum_hall.png", "tank_styles.png"]:
     out[n] = ("data:image/webp;base64," if n.endswith(".webp") else "data:image/png;base64,") + base64.b64encode(open(os.path.join(root, "art", n), "rb").read()).decode()
 for n in ["scene.json", "lake.json", "characters.json", "museum.json"]:
     out[n] = json.load(open(os.path.join(root, "art", n)))
