@@ -4,19 +4,8 @@
 // Art: one hand-drawn sprite per species in art/fish_sprites.webp (see js/art.js).
 // ============================================================
 
-// Docks, in unlock order. pal[4] tints the water a little.
-const BIOMES = [
-  { key: "pond",      spot: "Lily Pond",         pal: ["#0f1f18","#1d4231","#2f6e4e","#499c6b","#5d8f5a","#a8e6a3","#ff94b8","#fff6d6"] },
-  { key: "river",     spot: "River Bend",        pal: ["#1c120c","#3b2516","#664023","#946032","#7a8a5a","#ebb165","#ffe08c","#ffffff"] },
-  { key: "lake",      spot: "Big Lake",          pal: ["#0d1b2a","#1b3652","#2e5a82","#4b86b4","#4f86a8","#a8dcf5","#dcf5ff","#ffffff"] },
-  { key: "estuary",   spot: "Tidal Estuary",     pal: ["#11170d","#233019","#3a4f26","#567336","#7f9a6a","#9ec263","#d4e87d","#f7ffd4"] },
-  { key: "pier",      spot: "Harbour Pier",      pal: ["#14213d","#264073","#3d68ad","#5e94e0","#4f7fa6","#bfe0ff","#ffe699","#ffffff"] },
-  { key: "jungle",    spot: "Rainforest River",  pal: ["#1a140a","#3a2c14","#5e4a22","#8a6e36","#8a7a3a","#c9b06a","#ffd166","#fff6d6"] },
-  { key: "lagoon",    spot: "Reef Lagoon",       pal: ["#0b2426","#124a4a","#1d7a74","#2fa89a","#3fc2b0","#8ee6d6","#ffe699","#ffffff"] },
-  { key: "reef",      spot: "Coral Reef",        pal: ["#0a1f33","#123e63","#1c6494","#2b8cc2","#2fa0d0","#8fd3f0","#ff94b8","#ffffff"] },
-  { key: "colddeep",  spot: "Cold Deep",         pal: ["#070b12","#111c2b","#1d314a","#2b4b70","#2e4f6e","#5891c9","#dcf5ff","#ffffff"] },
-  { key: "bluewater", spot: "Blue Water",        pal: ["#050d24","#0b1d4a","#12307a","#1c47a8","#1f56b8","#5e94e0","#bfe0ff","#ffffff"] },
-];
+// Docks: 10 real-world biomes, in unlock order (names, lore and water colour come from tools/fishdata.py via js/species.js).
+const BIOMES = BIOME_INFO.map(b => ({ key: b.key, spot: b.name, water: b.water, tint: b.tint, blurb: b.blurb, rumor: b.rumor, lore: b.lore }));
 
 // Families used by the fight and the journal (indices match js/species.js).
 const TAIL_NAMES = ["Rounded","Square","Forked","Crescent","Shark","Eel","Whip","Fan","Thread","Stiff"];
@@ -38,11 +27,11 @@ function gauss(rnd) { return Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2
 
 // ---------- species table ----------
 // id: 0..319 (save files use it) · code: SP_001.. (matches art/realfish.json and art/fish_sprites.json) · name: real name
-// biome: dock index · tier 0..4 · score 0..27 (rarity/strength) · tail/body/head: family indices · baseLen: typical length in cm
+// biome: home biome / dock index · facts: three real facts · tier 0..4 · score 0..27 (rarity/strength) · tail/body/head: family indices · baseLen: typical length in cm
 const SPECIES = (function build() {
-  const data = (typeof SPECIES_DATA !== "undefined") ? SPECIES_DATA : require("./species.js").SPECIES_DATA;
+  const data = SPECIES_DATA;
   return data.map(d => ({ id: d.id, code: d.code, name: d.name, biome: d.dock, tier: d.tier, score: d.score, tail: d.tail, body: d.body, head: d.head,
-    baseLen: d.len, habitat: d.habitat, page: d.page, rect: d.rect }));
+    baseLen: d.len, habitat: d.habitat, page: d.page, rect: d.rect, facts: d.facts }));
 })();
 const SPECIES_BY_NAME = Object.fromEntries(SPECIES.map(s => [s.name.toLowerCase(), s]));
 const SPECIES_BY_CODE = Object.fromEntries(SPECIES.map(s => [s.code, s]));

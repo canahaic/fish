@@ -55,9 +55,11 @@ function buildWorld(season, spot, decor) {
   const [W, H] = SC.world, SURF = SC.surface, L = SC.layout, base = ART.sceneImg;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
   g.drawImage(ART.img.lake_bg, 0, 0);
-  // each dock's water carries a hint of its own colour family
-  const tint = BIOMES[spot].pal[4]; g.save(); g.globalAlpha = 0.14; g.fillStyle = tint;
-  g.beginPath(); g.moveTo(bankEdgeX(SURF), SURF + 3); for (let x = Math.round(bankEdgeX(SURF)); x <= W; x += 4) g.lineTo(x, Math.max(SURF + 3, bedY(x) - 2)); g.lineTo(W, SURF + 3); g.closePath(); g.fill(); g.restore();
+  // each biome has its own water: pond green, river brown, reef turquoise, ocean blue…
+  const B = BIOMES[spot]; g.save(); g.fillStyle = B.water;
+  g.beginPath(); g.moveTo(bankEdgeX(SURF), SURF + 3); for (let x = Math.round(bankEdgeX(SURF)); x <= W; x += 4) g.lineTo(x, Math.max(SURF + 3, bedY(x) - 2)); g.lineTo(W, SURF + 3); g.closePath();
+  g.globalCompositeOperation = "color"; g.globalAlpha = Math.min(0.85, B.tint * 2.4); g.fill();          // recolour the painted water, keeping its light and shade
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = B.tint * 0.45; g.fill(); g.restore();
   if (season === "winter") snowify(g, W, SURF - 2);
   // seasonal tree
   // museum gifts

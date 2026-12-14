@@ -13,13 +13,13 @@ const castMax = () => Math.min(POND_X1 - 30, 717 + (save.up.rod - 1) * 79);   //
 let WW, WH, SURF, DOCK_END, HAND, TIP0, PX_PER_M;
 
 // ---------- save ----------
-const SAVE_KEY = "quietwaters_proto_v7";   // v7: real fish (old fantasy-fish saves are not carried over)
+const SAVE_KEY = "quietwaters_proto_v8";   // v8: real fish in real biomes, letters (older saves are not carried over)
 function freshSave() {
   return { coins: 0, up: { rod: 1, drag: 1, line: 1, hooks: 1, net: 1 }, fam: { tail: Array(10).fill(0), body: Array(10).fill(0), head: Array(10).fill(0) },
     journal: {}, settings: { hints: true, debug: false, tier: -1, dev: false, fisher: null },
     tut: { step: 0, catCasts: 0, castHints: 5, sawTappable: false, rodTip: false }, spot: DOCK_ORDER[0], weather: "clear", rainUntil: 0, catches: 0, clock: 7 * 60,
     bait: { grub: 0, minnow: 0, beetle: 0 }, baitSel: "worm", cat: { trust: 0, visits: 0, baitAt: 0, met: false },
-    museum: { specimens: {}, reached: [], decor: [] }, progress: freshProgress() };
+    museum: { specimens: {}, reached: [], decor: [] }, progress: freshProgress(), post: freshLetters() };
 }
 let save = freshSave();
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.up) { const f = freshSave(); save = Object.assign(f, s); save.settings = Object.assign(f.settings, s.settings); save.tut = Object.assign(freshSave().tut, s.tut); } } catch (e) {}
@@ -42,6 +42,7 @@ const CAST_ZONE = 0.75;   // share of the screen height above the fishing contro
 const stage = $("stage");
 function toView(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH }; }
 stage.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;   // HUD buttons (letters) handle their own taps
   e.preventDefault(); if (anyModalOpen() || phase === "loading") return;
   const v = toView(e), w = { x: v.x + cam.x, y: v.y + cam.y };
   try { stage.setPointerCapture(e.pointerId); } catch (_) {}
@@ -94,7 +95,7 @@ function ensureWorld() { const key = [when.seasonName, save.spot, save.museum.de
 function focus(x, y) { camT.x = x - VW * 0.55; camT.y = y - VH * 0.5; }
 function anglerSprite() { return save.settings.fisher === "f" ? "angler_f" : "angler"; }
 const fishArt = f => composeFish(f.ind);
-function mouthOf(f) { return anchorWorld(fishArt(f).anchors.mouth, f.x, f.y, f.scale, f.facing); }
+function mouthOf(f) { return anchorWorld(fishArt(f).anchors.mouth, f.x, f.y, f.scale, faceOf(f), f.tilt || 0); }
 
 // ---------- ambient ----------
 function initAmbient() {
@@ -175,7 +176,7 @@ function drawLighting(time) {
     else glow(HAND.x - 10 - cx, HAND.y - cy, 30, "#ffcf87", night * 0.5);
   }
   drift.forEach(d => { if (d.k !== "firefly" || Math.sin(d.p * 3) < 0) return; ctx.fillStyle = "#f6ff9a"; ctx.fillRect(Math.round(d.x - cx), Math.round(d.y - cy), 1, 1); glow(d.x - cx, d.y - cy, 4, "#e8ff70", 0.6); });
-  if (hooked && (phase === "fight" || phase === "landing") && night > 0.15) { const a2 = fishArt(hooked).anchors; if (a2.lure) { const p = anchorWorld(a2.lure, hooked.x, hooked.y, hooked.scale, hooked.facing); glow(p.x - cx, p.y - cy, 8, "#fff3a0", night); } }
+  if (hooked && (phase === "fight" || phase === "landing") && night > 0.15) { const a2 = fishArt(hooked).anchors; if (a2.lure) { const p = anchorWorld(a2.lure, hooked.x, hooked.y, hooked.scale, faceOf(hooked), hooked.tilt || 0); glow(p.x - cx, p.y - cy, 8, "#fff3a0", night); } }
 }
 function drawDrift() { drift.forEach(d => { if (d.k === "firefly") return; ctx.fillStyle = d.k === "petal" ? "#f8b8d0" : d.k === "leaf" ? (d.p % 2 > 1 ? "#e59a3c" : "#c86a26") : "#ffffff"; ctx.fillRect(Math.round(d.x - cx), Math.round(d.y - cy), d.k === "snow" ? 1 : 2, 1); }); }
 
@@ -207,10 +208,17 @@ function updateHooked(h, dt, f) {
   if (f.state === "pull" && rnd() < dt * 6) bubbles.push({ x: h.x - 20 * h.scale, y: h.y, v: rand(12, 24), life: 2 });
   if (h.glint) h.glint -= dt;
 }
-function drawShadow(f, alpha) { const x = f.x - cx, y = f.y - cy; if (x < -60 || x > VW + 60 || y < -40 || y > VH + 40) return;
-  if (f.face == null) f.face = f.facing; f.face += (f.facing - f.face) * 0.14;   // turning round: squash through the middle, don't flip
-  const face = Math.sign(f.face || 1) * Math.max(0.12, Math.abs(f.face));
-  drawFish(ctx, fishArt(f), x, y, { scale: f.scale, facing: face, phase: f.phase, amp: f.amp == null ? 0.8 : f.amp, tilt: f.tilt || 0, silhouette: true, alpha }); }
+// Fish turn round like real fish: they swing through head-on (narrow and a touch taller), bending into the turn,
+// instead of flipping on the spot. turnA: 0 = facing right, PI = facing left.
+function turnStep(f) {
+  const now = performance.now() / 1000, dt = Math.min(0.1, f._tt ? now - f._tt : 0); f._tt = now;
+  const target = f.facing > 0 ? 0 : Math.PI; if (f.turnA == null) f.turnA = target;
+  const d = target - f.turnA; f.turnA += Math.sign(d) * Math.min(Math.abs(d), dt * 3.4);
+}
+function faceOf(f) { if (f.turnA == null) return f.facing; const c = Math.cos(f.turnA); return Math.sign(c || f.facing) * Math.max(0.1, Math.abs(c)); }
+function drawShadow(f, alpha) { const x = f.x - cx, y = f.y - cy; if (x < -80 || x > VW + 80 || y < -40 || y > VH + 40) return;
+  turnStep(f); const side = Math.sin(f.turnA || 0);
+  drawFish(ctx, fishArt(f), x, y, { scale: f.scale, facing: faceOf(f), turn: side, phase: f.phase, amp: (f.amp == null ? 0.8 : f.amp) + side * 0.8, tilt: f.tilt || 0, silhouette: true, alpha: alpha * (1 - side * 0.15) }); }
 
 // ---------- main loop ----------
 let last = performance.now(), saveT = 0;
@@ -284,9 +292,9 @@ function frame(now) {
   pond.fish.forEach(f => { if (f === hooked) return; const [t, b] = pond.waterBand(f.x), k = (f.y - t) / Math.max(1, b - t); drawShadow(f, 0.62 - 0.3 * k); });
   if (hooked && (phase === "fight" || phase === "landing")) { drawShadow(hooked, 0.8);
     const a = fishArt(hooked).anchors;
-    if (a.lure) { const p = anchorWorld(a.lure, hooked.x, hooked.y, hooked.scale, hooked.facing), lit = fight && fight.state === "tell" && fight.tell === "lure", k = lit ? 0.6 + 0.4 * Math.sin(time * 16) : 0.35;
+    if (a.lure) { const p = anchorWorld(a.lure, hooked.x, hooked.y, hooked.scale, faceOf(hooked), hooked.tilt || 0), lit = fight && fight.state === "tell" && fight.tell === "lure", k = lit ? 0.6 + 0.4 * Math.sin(time * 16) : 0.35;
       ctx.globalAlpha = k; ctx.fillStyle = "#fff6b0"; ctx.fillRect(Math.round(p.x - cx) - 1, Math.round(p.y - cy) - 1, 2, 2); if (lit) { ctx.globalAlpha = k * 0.35; ctx.fillRect(Math.round(p.x - cx) - 3, Math.round(p.y - cy) - 3, 6, 6); } ctx.globalAlpha = 1; }
-    if (hooked.glint > 0 && a.eye) { const p = anchorWorld(a.eye, hooked.x, hooked.y, hooked.scale, hooked.facing); ctx.fillStyle = "#fff"; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy) - 1, 1, 3); } }
+    if (hooked.glint > 0 && a.eye) { const p = anchorWorld(a.eye, hooked.x, hooked.y, hooked.scale, faceOf(hooked), hooked.tilt || 0); ctx.fillStyle = "#fff"; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy) - 1, 1, 3); } }
   ctx.fillStyle = "rgba(225,245,255,0.75)"; bubbles.forEach(b => ctx.fillRect(Math.round(b.x - cx), Math.round(b.y - cy), 1, 1));
   if (bobber && phase === "waiting") { const bx = Math.round(bobber.x - cx); ctx.fillStyle = "rgba(230,240,245,0.5)"; for (let y = SURF + 2; y < bobber.hookY; y += 2) ctx.fillRect(bx, y - cy, 1, 1);
     spr(ctx, ART.sceneImg, BAIT_TYPES[save.baitSel].icon, bx - 3, bobber.hookY - 3 - cy); }
@@ -332,13 +340,13 @@ function hookFish(f) {
 }
 
 // ---------- reveal ----------
-const BUYER = { golden: "Gold… I'll need to sit down.", albino: "An albino! Haven't seen one in years.", melanistic: "Jet black. Collectors go quiet over these.", variant: "Never seen colours like that on one of these.",
+const BUYER_LINES = { golden: "Gold… I'll need to sit down.", albino: "An albino! Haven't seen one in years.", melanistic: "Jet black. Collectors go quiet over these.", variant: "Never seen colours like that on one of these.",
   glow: "It's… glowing. Name your price. Well, here's mine.", stripes: "Good clean stripes.", spots: "Nice spotting on that one.", scar: "Bit scarred up. Knocks the price down." };
 function buyerLine(ind) {
-  if (ind.morph !== "normal") return BUYER[ind.morph];
+  if (ind.morph !== "normal") return BUYER_LINES[ind.morph];
   const best = ind.mods.filter(m => m !== "scar").sort((a, b) => MODIFIERS[b].grade - MODIFIERS[a].grade)[0];
-  if (best && MODIFIERS[best].grade >= 1.5) return BUYER[best]; if (ind.sizeF > 1.4) return "Now that's a big one."; if (best) return BUYER[best];
-  if (ind.mods.includes("scar")) return BUYER.scar; if (ind.sizeF < 0.7) return "Bit of a tiddler."; if (!originKnown(ind.sp.id)) return "Not from around here, this one."; if (ind.sp.tier >= 3) return "Never seen this kind before."; return "Fair catch.";
+  if (best && MODIFIERS[best].grade >= 1.5) return BUYER_LINES[best]; if (ind.sizeF > 1.4) return "Now that's a big one."; if (best) return BUYER_LINES[best];
+  if (ind.mods.includes("scar")) return BUYER_LINES.scar; if (ind.sizeF < 0.7) return "Bit of a tiddler."; if (!originKnown(ind.sp.id)) return "Not from around here, this one."; if (ind.sp.tier >= 3) return "Never seen this kind before."; return "Fair catch.";
 }
 let current = null;
 function openReveal() {
@@ -347,34 +355,48 @@ function openReveal() {
   j.seen = (j.seen || 0) | (1 << when.season) | (1 << (4 + when.tod));
   const before = { tail: famOf("tail", sp.tail), body: famOf("body", sp.body), head: famOf("head", sp.head) };
   save.fam.tail[sp.tail]++; save.fam.body[sp.body]++; save.fam.head[sp.head]++; save.catches++;
+  const factsBefore = factsKnown(sp), docksBefore = save.progress.unlocked.length;
   const progressMsgs = afterCatch(ind, save.spot), known = originKnown(sp.id), notes = [];
   if (isNew) notes.push(known ? "New species for your journal." : "A fish you can't place. It's not from these waters.");
+  const factsNow = factsKnown(sp);
+  if (factsNow[0] && !factsBefore[0]) notes.push(`<span class="fact">Did you know? ${sp.facts[0]}</span>`);
+  if (factsNow[2] && !factsBefore[2]) notes.push(`<span class="fact">Field study: ${sp.facts[2]}</span>`);
   if (famOf("tail", sp.tail) > before.tail) notes.push(`You're getting a feel for ${TAIL_NAMES[sp.tail].toLowerCase()} tails.`);
   if (famOf("body", sp.body) > before.body) notes.push(`You understand ${BODY_NAMES[sp.body].toLowerCase()} bodies a little better.`);
   if (famOf("head", sp.head) > before.head) notes.push(`You're learning how ${HEAD_NAMES[sp.head].toLowerCase()} heads behave.`);
   progressMsgs.forEach(m => notes.push(m));
-  if (save.tut.step < 3) { save.tut.step = 3; notes.unshift("Your first fish! Sell it for coins, release it to learn more about it, or donate it to the museum."); }
+  if (save.tut.step < 3) { save.tut.step = 3; notes.unshift("Your first fish! Let it go for now. Releasing a fish teaches you how its kind fights. Somebody around here is bound to want fish soon…"); }
   refreshSpots(); persist(); current = { h, ind };
+  save.progress.unlocked.slice(docksBefore).forEach(b => newDockLetter(b));
+  checkPost();
   const box = $("revealArt"); box.innerHTML = ""; box.appendChild(fishThumb(ind, 256, 160, null, true));
   $("rvName").textContent = displayName(sp);
   const secs = fight ? fight.elapsed : 0;
   $("rvMeta").textContent = `${ind.lengthCm} cm · ${ind.weightKg} kg · from ${displayHome(sp)} · landed in ${secs >= 60 ? Math.floor(secs / 60) + "m " : ""}${Math.round(secs % 60)}s`;
   const traits = []; if (ind.morph !== "normal") traits.push(ind.morph === "variant" ? "unusual colouring" : ind.morph); ind.mods.forEach(m => traits.push(MODIFIERS[m].label));
   $("rvTraits").textContent = `${TAIL_NAMES[sp.tail]} tail · ${BODY_NAMES[sp.body]} body · ${HEAD_NAMES[sp.head]} head` + (traits.length ? `\nNotable: ${traits.join(", ")}` : "");
-  $("rvBuyer").textContent = `Buyer: "${buyerLine(ind)}"`;
+  const bonus = wantedBonus(ind), price = ind.value * bonus;
+  $("rvBuyer").textContent = buyerMet() ? `Barnaby: "${bonus > 1 ? "That's one off my list! Triple pay, as promised!" : buyerLine(ind)}"` : "";
+  $("rvBuyer").classList.toggle("hidden", !buyerMet()); $("sellBtn").classList.toggle("hidden", !buyerMet());
   const st = donationStatus(save.museum, ind);
+  $("rvMuseum").classList.toggle("hidden", !museumOpen()); $("donateBtn").classList.toggle("hidden", !museumOpen());
   $("rvMuseum").textContent = st === "new" ? (known ? "Museum: they'd love one of these." : "Museum: they'd put it in the mystery tanks.") : st === "finer" ? "Museum: finer than the one in their tank." : "Museum: their tank already has a finer one.";
   $("donateBtn").disabled = st === "worse"; $("donateBtn").textContent = st === "worse" ? "Donate (have better)" : "Donate";
   $("rvNotes").innerHTML = notes.map(n => `<div>${n}</div>`).join("");
-  $("sellBtn").textContent = `Sell for ${ind.value}`;
+  $("sellBtn").textContent = `Sell for ${price}${bonus > 1 ? " ★" : ""}`; current.price = price;
   $("feedBtn").classList.toggle("hidden", !(cat.present && !["flee", "walkout", "away", "fetchout"].includes(cat.mode)));
   $("reveal").classList.remove("hidden");
 }
 function closeReveal(action) {
   if (!current) return; const ind = current.ind, sp = ind.sp;
-  if (action === "sell") { save.coins += ind.value; say("Sold.", 2); }
+  if (action === "sell") { save.coins += current.price; markWantedSold(ind); say(current.price > ind.value ? `Barnaby pays ${current.price} coins, beaming.` : "Sold.", 2.5); }
   else if (action === "feed") { cat.onFed(ind); say(cat.companion ? "The cat eats happily beside you." : "The cat takes the fish and eats it, watching you.", 4); }
-  else if (action === "donate") { const r = donate(save.museum, ind); if (r.ok) { say(`Curator: ${curatorNote(ind)}`, 6); r.unlocked.forEach(m => say(m.text, 6)); } }
+  else if (action === "donate") { const fb = factsKnown(sp), r = donate(save.museum, ind);
+    if (r.ok) { say(`Curator: ${curatorNote(ind)}`, 6); const fa = factsKnown(sp);
+      if (fa[1] && !fb[1]) say(`Curator: "${sp.facts[1]}"`, 7);
+      if (fa[2] && !fb[2]) say(`Curator: "${sp.facts[2]}"`, 7);
+      checkLore().forEach(l => say(`The curator writes about ${BIOMES[l.b].spot}: ${l.text}`, 8));
+      r.unlocked.forEach(m => giftLetter(m)); } }
   else { save.fam.tail[sp.tail]++; save.fam.body[sp.body]++; save.fam.head[sp.head]++;
     const f = current.h; f.state = "flee"; f.cool = 8; f.x = DOCK_END + 20; f.y = SURF + 12; f.tx = f.x + 100; f.ty = f.y + 30; f.home = 300; pond.fish.push(f); say("It swims off slowly. You watched how it moved.", 3); }
   if (save.tut.step === 3) { save.tut.step = 4; say("Tackle has upgrades. A better rod casts farther, into deeper water with rarer fish.", 6); }
@@ -419,12 +441,14 @@ function renderJournal() {
   const list = jTab === "mystery" ? mysteries.map(id => SPECIES[id]) : SPECIES.filter(s => s.biome === jTab);
   list.forEach(sp => { const c = document.createElement("div"), e = save.journal[sp.id] && (jTab === "mystery" || originKnown(sp.id)); c.className = "cell" + (e ? " found" : "") + (jSel === sp.id ? " sel" : "");
     if (e) { c.appendChild(cloneCanvas(speciesThumb(sp))); c.onclick = () => { jSel = sp.id; renderJournal(); }; } else c.textContent = "?"; grid.appendChild(c); });
-  if (jSel == null) { d.innerHTML = `<p class='muted'>${jTab === "mystery" ? "Fish you've caught but can't place. Fish more docks and you'll start recognising them." : "Tap a fish you've caught to read about it."}</p>`; return; }
+  if (jSel == null) { d.innerHTML = jTab === "mystery" ? "<p class='muted'>Fish you've caught but can't place. Fish more docks and you'll start recognising them.</p>"
+    : `<h4>${BIOMES[jTab].spot}</h4>${loreHtml(jTab)}<p class='muted'>Tap a fish you've caught to read about it.</p>`; return; }
   const sp = SPECIES[jSel], e = save.journal[sp.id], n = (k, i) => famOf(k, i) >= 1, seasons = SEASON_NAMES.filter((_, i) => e.seen & (1 << i)), tods = TIMES.filter((_, i) => e.seen & (1 << (4 + i)));
   const row = document.createElement("div"); row.className = "row"; row.appendChild(cloneCanvas(speciesThumb(sp)));
   const info = document.createElement("div");
   info.innerHTML = `<h4>${displayName(sp)}</h4><div class="muted">${TAIL_NAMES[sp.tail]} tail · ${BODY_NAMES[sp.body]} body · ${HEAD_NAMES[sp.head]} head · home: ${displayHome(sp)}</div>
     <div class="muted">Caught ${e.n}× · biggest ${e.best} cm${seasons.length ? ` · seen in ${seasons.join(", ")}, at ${tods.join(", ")}` : ""}</div>
+    ${originKnown(sp.id) ? factsHtml(sp) : ""}
     ${n("tail", sp.tail) ? `<div class="note">${PART_NOTES.tail[sp.tail]}</div>` : ""}${n("body", sp.body) ? `<div class="note">${PART_NOTES.body[sp.body]}</div>` : ""}${n("head", sp.head) ? `<div class="note">${PART_NOTES.head[sp.head]}</div>` : ""}`;
   row.appendChild(info); d.appendChild(row);
 }
@@ -432,10 +456,11 @@ function fieldNotesHTML() {
   const sec = (title, kind, names) => { const rows = names.map((nm, i) => famOf(kind, i) >= 1 ? `<div class="note"><b>${nm}:</b> ${PART_NOTES[kind][i]}</div>` : "").join(""); return `<h3>${title}</h3>${rows || "<p class='muted'>Nothing yet.</p>"}`; };
   const nx = nextDock(), docks = `<h3>Docks</h3><div class="note">${nx ? `Find ${nx.need - speciesFound()} more species to open a new dock.` : "Every dock is open."} Fish from docks you haven't worked are mysteries until you've caught ${IDENTIFY_AT} fish at their home dock.</div>`;
   let catNote = ""; if (cat && cat.s.met) catNote = `<h3>The cat</h3><div class="note">${["Watches from the grass. Bolts at the slightest splash.", "Sits by the tree now. Doesn't like it when fish thrash.", "Comes onto the dock. Might let you scratch its ears.", "Stays by your side. Its ears twitch just before a fish pulls. Brings you bait."][cat.stage]}</div>`;
-  return `<h3>Casting</h3><div class="note">The farther you cast, the deeper the water and the rarer the fish. Common fish stay close to the dock.</div>` + docks + sec("Tails", "tail", TAIL_NAMES) + sec("Bodies", "body", BODY_NAMES) + sec("Heads", "head", HEAD_NAMES) + catNote;
+  const lore = save.progress.unlocked.map(b => `<h3>${BIOMES[b].spot}</h3>${loreHtml(b)}`).join("");
+  return `<h3>Casting</h3><div class="note">The farther you cast, the deeper the water and the rarer the fish. Common fish stay close to the dock. Any fish can turn up anywhere, but most stick to their home waters.</div>` + docks + lore + sec("Tails", "tail", TAIL_NAMES) + sec("Bodies", "body", BODY_NAMES) + sec("Heads", "head", HEAD_NAMES) + catNote;
 }
 $("journalBtn").onclick = () => { jTab = save.spot; jSel = null; $("journal").classList.remove("hidden"); renderJournal(); };
-$("museumBtn").onclick = () => openMuseumPlace(); $("mvBack").onclick = () => closeMuseumPlace();
+$("museumBtn").onclick = () => { if (!museumOpen()) { say(save.catches >= 2 ? "The museum's shutters are still down. A sign says: 'Opening soon!'" : "The museum's shutters are down.", 3); return; } openMuseumPlace(); }; $("mvBack").onclick = () => closeMuseumPlace();
 $("tvBack").onclick = () => { $("tankView").classList.add("hidden"); MV.big = null; };
 
 // ---------- docks, weather, settings ----------
@@ -486,7 +511,7 @@ loadArt().then(() => {
   HAND = { x: SC.layout.angler[0] + 47, y: SC.layout.angler[1] + 47 }; TIP0 = { x: HAND.x + 88, y: HAND.y - 118 };
   pond = new Pond(rnd); pond.populate(pondCtx()); taps = new Tappables(rnd, say);
   cat = new Cat(save, rnd, say); cat.offline(Date.now()); persist();
-  initAmbient(); refreshCoins(); refreshWeather(); refreshBait(); refreshSpots(); setPhase("idle");
+  initAmbient(); refreshCoins(); refreshWeather(); refreshBait(); refreshSpots(); initLetters(); setPhase("idle");
   if (!save.settings.fisher) askFisher();
 }).catch(err => { $("status").textContent = "Couldn't load the art: " + err; });
 requestAnimationFrame(frame);

@@ -72,11 +72,13 @@ function renderMuseumPlace() {
   $("mvNext").textContent = nx ? `Next gift for your dock at ${nx.at} donations · gifts also bring more surprises to the lake` : "Every gift has been given. Thank you!";
   const wings = $("mvWings"); wings.innerHTML = "";
   const mysteries = museumTanks("mystery").reduce((s, t) => s + t.recs.length, 0);
-  (mysteries ? ["mystery"] : []).concat(DOCK_ORDER).forEach(w => {
-    const bt = document.createElement("button"), visited = w === "mystery" || save.progress.unlocked.includes(w);
+  // a wing for every biome you've discovered (undiscovered waters stay hidden until a dock opens there)
+  if (MV.wing !== "mystery" && !save.progress.unlocked.includes(MV.wing)) MV.wing = save.progress.unlocked[0];
+  (mysteries ? ["mystery"] : []).concat(DOCK_ORDER.filter(b => save.progress.unlocked.includes(b))).forEach(w => {
+    const bt = document.createElement("button");
     const n = w === "mystery" ? mysteries : Object.values(M.specimens).filter(r => SPECIES[r.id].biome === w && originKnown(r.id)).length;
     bt.className = "wing" + (w === MV.wing ? " on" : "") + (w === "mystery" ? " myst" : "");
-    bt.innerHTML = w === "mystery" ? `Mysteries<small>${n} unplaced</small>` : visited ? `${BIOMES[w].spot}<small>${n} / ${SPECIES.filter(s => s.biome === w).length}</small>` : `Unknown waters<small>${n} / ${SPECIES.filter(s => s.biome === w).length}</small>`;
+    bt.innerHTML = w === "mystery" ? `Mysteries<small>${n} unplaced</small>` : `${BIOMES[w].spot}<small>${n} / ${SPECIES.filter(s => s.biome === w).length}</small>`;
     bt.onclick = () => { MV.wing = w; renderMuseumPlace(); }; wings.appendChild(bt);
   });
   const on = wings.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
@@ -86,17 +88,18 @@ function renderMuseumPlace() {
   hc.onclick = e => { const r = hc.getBoundingClientRect(), x = (e.clientX - r.left) * hc.width / r.width, y = (e.clientY - r.top) * hc.height / r.height;
     const fishHit = (MV.hallHits || []).find(h => Math.hypot(h.x - x, h.y - y) < h.r + 6); if (fishHit) { MV.wig[fishHit.seed] = performance.now() / 1000 + 1.1; return; }
     MV.tanks.forEach((t, i) => { const q = tankRect(i); if (x >= q[0] - 10 && x <= q[2] + 10 && y >= q[1] - 40 && y <= q[3] + 110) openTank(t.tk, i); }); };
+  $("mvLore").innerHTML = MV.wing === "mystery" ? "" : `<b>About ${BIOMES[MV.wing].spot}</b>${loreHtml(MV.wing)}`;
   $("mvTip").textContent = MV.wing === "mystery" ? "Fish you can't place yet. Catch fish at their home dock and you'll start to recognise them." : tanks.length ? "Swipe along the hall · tap a tank to look closer" : "No residents in this wing yet.";
 }
 function openTank(tk, idx) {
   const inds = tk.recs.map(specimenInd); MV.big = { inds, idx };
-  $("tvName").textContent = tk.name; $("tvSub").textContent = `${inds.length} species living together`;
+  $("tvName").textContent = tk.name; $("tvSub").innerHTML = `${inds.length} species living together<div class="tankWhy">${TANK_INFO[tk.body][1]}</div>`;
   const list = $("tvList"); list.innerHTML = "";
   inds.slice().sort((a, b) => b.grade - a.grade).forEach(ind => {
     const traits = []; if (ind.morph !== "normal") traits.push(ind.morph === "variant" ? "rare colouring" : ind.morph); ind.mods.forEach(m => traits.push(MODIFIERS[m].label));
     const row = document.createElement("div"); row.className = "plaqueRow"; row.appendChild(fishThumb(ind, 96, 60));
     const info = document.createElement("div");
-    info.innerHTML = `<b>${displayName(ind.sp)}</b> <span class="stars">${starText(stars(ind.grade))}</span><div class="muted">${ind.lengthCm} cm · from ${displayHome(ind.sp)}${traits.length ? " · " + traits.join(", ") : ""}</div><div class="curator">${curatorNote(ind).replace(/^[★☆]+\s+/, "")}</div>`;
+    info.innerHTML = `<b>${displayName(ind.sp)}</b> <span class="stars">${starText(stars(ind.grade))}</span><div class="muted">${ind.lengthCm} cm · from ${displayHome(ind.sp)}${traits.length ? " · " + traits.join(", ") : ""}</div><div class="curator">${curatorNote(ind).replace(/^[★☆]+\s+/, "")}</div>${originKnown(ind.sp.id) ? factsHtml(ind.sp) : ""}`;
     row.appendChild(info); list.appendChild(row);
   });
   sizeCanvas($("tankCanvas"), BIG_W, BIG_H); $("tankCanvas").onpointerdown = tankTap;

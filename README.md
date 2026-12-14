@@ -9,9 +9,11 @@ A cozy pixel-art fishing game for phones, using your painted lake, characters, 3
 - **Bite:** fish living in the lake notice the hook, swim over and nibble. Tap when the bobber goes under.
 - **Fight:** hold to reel while the fish rests, and let go when it runs. Fish stay shadows until they're landed.
 - **Weather:** rain (snow in winter) comes and goes on its own and brings rarer fish up. Dev tools can start or stop it.
-- **Docks:** you start at Lily Pond. A new dock opens as you find more species (10, 22, 36, …). In order: Lily Pond, River Bend, Big Lake, Tidal Estuary, Harbour Pier, Rainforest River, Reef Lagoon, Coral Reef, Cold Deep, Blue Water. Each real species lives at the dock that matches its habitat.
+- **Biomes & docks:** ten real-world waters, each with its own fish and water colour: Lily Pond, Salmon River, Big River, Mangrove Estuary, Kelp Coast, Amazon Flooded Forest, Monsoon Delta, Coral Reef, Reef Drop-off and Open Ocean (about 27–37 species each). A new dock opens as you find more species (10, 22, 36, …), and the curator writes to tell you about it. Any fish can turn up anywhere, but most stick to their home waters.
 - **Mystery fish:** now and then a fish from another dock's waters bites. You can't place it: it shows as a "Mystery fish" from unknown waters. Catch it at its home dock, or catch 8 fish at that dock, and you'll recognize it.
-- **Museum:** similar species (same body type) share a tank, about 10 per tank in each wing. Mystery fish live in the Mysteries wing until they're identified. Tap a tank to watch it and read every plaque. Donation milestones send cozy gifts for your dock.
+- **Letters:** after your 3rd catch, Barnaby Bucketsworth the fish buyer writes and starts buying your fish; every couple of in-game days he sends a wanted list of three fish he'll pay 3× for. After your 5th catch, Dr. Marigold Finwhistle the curator writes to open the museum. She sends thank-you gifts as donations grow and rumours when new waters open. Re-read letters from the envelope at the top of the screen.
+- **Museum:** opens after a few catches. It can't pay, but every donation teaches you something. Similar species (same body shape) share a tank, and each tank explains why they're grouped. Only waters you've discovered have a wing; mystery fish live in the Mysteries wing until they're identified. Tap a tank to watch it and read every plaque.
+- **Fish facts:** every species has three real facts: one when you first catch it, one when you donate it, and one once the museum has a ★★★ specimen (or you've caught six). Each biome also has four notes that unlock as its museum wing fills up. Find them in the Journal and the museum.
 - **Cat:** tap the cat to pet it, or tap the empty bank to call it when it's away.
 - **Things to tap:** glints, dragonflies, drifting bottles (notes and tips) and leaping fish (a lucky patch of water) pop up now and then. More museum milestones make them more frequent and unlock new kinds.
 - **Tutorial:** short status-line guidance for your first cast, bite, fight and the cat. Replay it from Settings.
@@ -37,6 +39,8 @@ To look a fish up: `findSpecies("Koi Carp")` or `findSpecies("SP_119")` in the b
 | `tools/fish_sprites/` | How the fish sprites were cut from the artist's sheets, upscaled 2x and unfolded (see its README) |
 | `tools/build_species.py` | Builds `js/species.js`: docks from habitats, rarity, fight families |
 | `tools/pack_art.py` | Embeds the art into `js/sheets.js` so the game also opens straight from disk |
+| `js/letters.js` | Letters from the curator and the buyer, the wanted list, fish facts and biome lore |
+| `tools/fishdata.py` | Which biome each species lives in, its three facts, biome lore and tank notes (edit here, then run `tools/build_species.py`) |
 | `js/progress.js` | Dock unlocks and mystery-fish identification |
 | `js/museum.js` / `js/museumview.js` | Donations, appraisals and shared tanks / the museum hall |
 | `js/tappables.js`, `js/fish.js`, `js/fight.js`, `js/pond.js`, `js/cat.js`, `js/time.js`, `js/scene.js`, `js/art.js`, `js/main.js` | Screen spawns, species and odds, fight rules, the living lake, the cat, clock and seasons, world building, fish sprites and swimming, game loop and UI |

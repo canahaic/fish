@@ -92,7 +92,8 @@ function composeFish(ind) {
   // fit into the fish box; anchors are in box units (0..FW, 0..FH)
   // size: about the same area for every fish (so long eels are long rather than tiny), capped so nothing gets silly
   const k = Math.min(FW * 1.9 / w, FH * 1.2 / h, Math.sqrt(FW * FH * 0.89 / (w * h))), ox = (FW - w * k) / 2, oy = (FH - h * k) / 2, box = (x, y) => ({ x: ox + x * k, y: oy + y * k });
-  let mx = w - 1; while (mx > 0 && top[mx] < 0) mx--;
+  // the mouth: the front-most column that is more than a whisker thick (skips barbels and fin tips)
+  let mx = w - 1; while (mx > 0 && (top[mx] < 0 || bot[mx] - top[mx] < Math.max(3, h * 0.05))) mx--;
   const mouth = box(mx, (top[mx] + bot[mx]) / 2), ex = Math.floor(w * 0.86), eye = box(ex, top[ex] + (bot[ex] - top[ex]) * 0.35);
   const hx = Math.floor(w * 0.8), anchors = { mouth, eye, top: box(hx, top[hx]) };
   if (sp.head === 8) anchors.lure = box(Math.floor(w * 0.85), Math.max(0, top[Math.floor(w * 0.85)] - 3));   // anglers & frogfish: the lure
@@ -118,7 +119,7 @@ function silhouetteOf(fish) {
 // o.facing can be anywhere from -1 to 1: fish turning round squash through the middle instead of flipping.
 const waveBuf = typeof document !== "undefined" ? document.createElement("canvas") : null;
 function drawFish(ctx, fish, x, y, o = {}) {
-  const s = (o.scale || 1) * fish.k, f = o.facing == null ? 1 : o.facing, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
+  const s = (o.scale || 1) * fish.k, f = o.facing == null ? 1 : o.facing, turn = o.turn || 0, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
   const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, w = fish.w, h = fish.h, S = fish.swim, pad = Math.ceil(h * 0.3 + h * S.amp * Math.max(1, amp)) + 4;
   if (waveBuf.width < w + 8 || waveBuf.height < h + pad * 2) { waveBuf.width = Math.max(waveBuf.width, w + 8); waveBuf.height = Math.max(waveBuf.height, h + pad * 2); }
   const b = waveBuf.getContext("2d"); b.clearRect(0, 0, w + 8, h + pad * 2); b.imageSmoothingEnabled = true;
@@ -126,17 +127,21 @@ function drawFish(ctx, fish, x, y, o = {}) {
   let shrink = 0;   // how far the tail end has been pulled in by foreshortening
   for (let sx = w - step; sx >= 0; sx -= step) {      // from the nose (right) back to the tail (left)
     const p = 1 - sx / w, wt = S.base + (1 - S.base) * Math.pow(p, S.pow), wave = Math.sin(ph - p * S.freq);
-    const off = A0 * (wt * wave - S.recoil * Math.pow(1 - p, 3) * Math.sin(ph)) + bob;
+    const off = A0 * (wt * wave - S.recoil * Math.pow(1 - p, 3) * Math.sin(ph)) + bob + turn * h * 0.22 * (p - 0.35) * (p - 0.35);   // turning: bend into a C
     shrink += step * 0.06 * wt * wave * wave * Math.min(1.5, amp);
     b.drawImage(src, sx, 0, step, h, sx + 4 + shrink, pad + off, step + 0.6, h);
   }
-  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s); if (o.tilt) ctx.rotate(o.tilt);
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(f * s, s * (1 + turn * 0.14)); if (o.tilt) ctx.rotate(o.tilt);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";   // painted art: smooth scaling
   if (fish.glow && !o.silhouette) { ctx.globalAlpha = A * (0.5 + 0.4 * Math.sin(ph * 0.5)); ctx.drawImage(fish.glow, -w / 2 - 8, -h / 2 - 8); }
   ctx.globalAlpha = A; ctx.drawImage(waveBuf, 0, 0, w + 8, h + pad * 2, -w / 2 - 4, -h / 2 - pad, w + 8, h + pad * 2);
   ctx.imageSmoothingEnabled = sm; ctx.restore();
 }
-function anchorWorld(a, x, y, scale, facing) { return { x: x + (a.x - FW / 2) * scale * facing, y: y + (a.y - FH / 2) * scale }; }
+// a point on the fish (in fish-box units) -> the world, matching how drawFish places, flips and tilts the sprite
+function anchorWorld(a, x, y, scale, facing, tilt) {
+  const ax = a.x - FW / 2, ay = a.y - FH / 2, c = Math.cos(tilt || 0), s = Math.sin(tilt || 0);
+  return { x: x + (ax * c - ay * s) * scale * facing, y: y + (ax * s + ay * c) * scale };
+}
 // fish portraits in the UI are alive: they idle-swim, and wiggle when you tap them
 const LIVE = new Set(); let liveRaf = 0;
 function fishThumb(ind, w = 64, h = 40, bg, wiggleNow) {
