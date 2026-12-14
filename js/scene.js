@@ -87,6 +87,12 @@ function drawTree(ctx, cx, cy, season) {
 }
 // the dock is drawn again in front of the fish so they swim behind its posts
 let dockWinter = null;
+// The dock's front post (the one the fisher sits beside) is drawn again after the fisher, so it stands in front of their legs.
+// Columns 207-221 of lake_dock.png; the plank rows (28-40) are left out so the fisher still sits on the deck.
+const POST = { x0: 207, x1: 222, top: 18, plank0: 28, plank1: 41 };
+function drawDockPost(ctx, cx, cy) { const [x, y] = SC.dockAt, img = (when && when.seasonName === "winter" && dockWinter) || ART.img.lake_dock, w = POST.x1 - POST.x0;
+  ctx.drawImage(img, POST.x0, POST.top, w, POST.plank0 - POST.top, x + POST.x0 - cx, y + POST.top - cy, w, POST.plank0 - POST.top);
+  ctx.drawImage(img, POST.x0, POST.plank1, w, img.height - POST.plank1, x + POST.x0 - cx, y + POST.plank1 - cy, w, img.height - POST.plank1); }
 function drawDockFront(ctx, cx, cy, season) { const [x, y] = SC.dockAt; let img = ART.img.lake_dock;
   if (season === "winter") { if (!dockWinter) { dockWinter = document.createElement("canvas"); dockWinter.width = img.width; dockWinter.height = img.height; const g = dockWinter.getContext("2d"); g.drawImage(img, 0, 0); snowify(g, img.width, 40); } img = dockWinter; }
   ctx.drawImage(img, x - cx, y - cy); }

@@ -51,6 +51,11 @@ S["bait_worm"] = ["........", "..((....", ".())(...", ".(..((..", "......(.", ".
 S["bait_grub"] = ["........", "..[[[...", ".[][][..", ".][][][.", ".[][][].", "..[][]k.", "...[[k..", "........"]
 S["bait_minnow"] = ["........", "........", ">..<<<..", ">><<<<x<", ">.<>><<.", "...<<...", "........", "........"]
 S["bait_beetle"] = ["..k..k..", "...kk...", "..k}}k..", ".k{}}{k.", ".k{{{{k.", ".k{}}{k.", "..k{{k..", "...kk..."]
+S["signpost"] = [                     # the travel sign at the land end of the dock
+    "..kkkkkkkkkkkkkkk...", ".kWWWWWWWWWWWWWWWk..", "kWWwWWWWWWWWWwWWWWk.", "kWwkkkWWkkWWkkkWWWWk", "kWWWWWWWWWWWWWWWWWk.", ".kwwwwwwwwwwwwwwwk..",
+    "..kkkkkkkvwkkkkkk...", ".........kwk........", "..kkkkkkkvwkkkkkk...", ".kWWWWWWWWWWWWWWWk..", "kWWWWwWWWWWWWWwWWWk.", "kWWkkkWWkkkkWWkkWWWk",
+    "kWWWWWWWWWWWWWWWWWk.", ".kwwwwwwwwwwwwwwwk..", "..kkkkkkkvwkkkkkk...", ".........kwk........", ".........kvk........", ".........kwk........",
+    "........kkwkk.......", ".......kvvwvvk......"]
 S["heart"] = [".((.((.", "((()(((", "((((()(", ".(((((.", "..(((..", "...(..."]
 
 
@@ -66,7 +71,7 @@ SKY = [[0, "#0b1430", "#16234a", "#24345e"], [5, "#1a2350", "#3a3f72", "#6a5a86"
        [16.5, "#6fc3f0", "#9ad6f5", "#cfeefa"], [18.5, "#4a5fa8", "#d78aa0", "#ffb070"], [20, "#1e2652", "#3c3a6e", "#6a4f7e"], [21.5, "#0b1430", "#16234a", "#24345e"], [24, "#0b1430", "#16234a", "#24345e"]]
 # The painted lake replaced the old pixel scenery: only these small sprites are still drawn by the game.
 # (The fisher and the cat now come from art/characters.png.)
-KEEP = ["lantern_post", "plant_pot", "chime", "bottle", "sun", "moon", "cloud_a", "cloud_b", "radio", "bait_worm", "bait_grub", "bait_minnow",
+KEEP = ["signpost", "lantern_post", "plant_pot", "chime", "bottle", "sun", "moon", "cloud_a", "cloud_b", "radio", "bait_worm", "bait_grub", "bait_minnow",
         "bait_beetle", "mug", "cat_bed", "heart", "dragonfly1", "dragonfly2", "sparkle", "flag_r", "flag_y", "flag_b", "cushion"]
 
 def build():

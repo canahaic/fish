@@ -38,7 +38,7 @@ const SWIM = [
   { freq: 5.5, amp: 0.085, pow: 2.0, base: 0,    recoil: 0.10, bob: 0.012 },   // torpedo
   { freq: 4.5, amp: 0.07,  pow: 2.4, base: 0,    recoil: 0.06, bob: 0.010 },   // deep
   { freq: 5.5, amp: 0.08,  pow: 2.0, base: 0,    recoil: 0.08, bob: 0.008 },   // bottom-hugging
-  { freq: 9.0, amp: 0.16,  pow: 1.0, base: 0.35, recoil: 0,    bob: 0.008 },   // eel: the wave runs the whole length
+  { freq: 9.0, amp: 0.10,  pow: 1.0, base: 0.35, recoil: 0,    bob: 0.008 },   // eel: the wave runs the whole length
   { freq: 5.0, amp: 0.08,  pow: 2.2, base: 0,    recoil: 0.06, bob: 0.008 },   // arrow
   { freq: 3.5, amp: 0.06,  pow: 3.5, base: 0,    recoil: 0.04, bob: 0.025 },   // round: only the tail sculls, the body bobs
   { freq: 4.0, amp: 0.06,  pow: 0.6, base: 0.3,  recoil: 0,    bob: 0.02 },    // ray: a slow ripple through the wings
@@ -106,11 +106,14 @@ function makeGlow(src, color) {
   g.filter = "blur(4px)"; g.drawImage(src, 8, 8); g.filter = "none"; g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
   return c;
 }
-function silhouetteOf(fish) {
-  if (fish._sil) return fish._sil;
+// Underwater shadow: one flat colour. tone 0 = close to the surface (dark), 1 = deep (fainter, bluer).
+const SIL_TONES = ["#06182b", "#0d2a40", "#163a52", "#204a62"];
+function silhouetteOf(fish, tone) {
+  const i = Math.max(0, Math.min(3, Math.round((tone || 0) * 3))); fish._sil = fish._sil || [];
+  if (fish._sil[i]) return fish._sil[i];
   const c = document.createElement("canvas"); c.width = fish.w; c.height = fish.h; const ctx = c.getContext("2d");
-  ctx.drawImage(fish.canvas, 0, 0); ctx.globalCompositeOperation = "source-in"; ctx.fillStyle = "#06182b"; ctx.fillRect(0, 0, fish.w, fish.h);
-  return (fish._sil = c);
+  ctx.drawImage(fish.canvas, 0, 0); ctx.globalCompositeOperation = "source-in"; ctx.fillStyle = SIL_TONES[i]; ctx.fillRect(0, 0, fish.w, fish.h);
+  return (fish._sil[i] = c);
 }
 // Swimming: the sprite is cut into thin columns and each column rides the travelling wave above (fractional
 // offsets, drawn smoothly, so the body bends instead of stepping). The tail also foreshortens a touch as it swings,
@@ -120,10 +123,11 @@ function silhouetteOf(fish) {
 const waveBuf = typeof document !== "undefined" ? document.createElement("canvas") : null;
 function drawFish(ctx, fish, x, y, o = {}) {
   const s = (o.scale || 1) * fish.k, f = o.facing == null ? 1 : o.facing, turn = o.turn || 0, amp = o.amp == null ? 1 : o.amp, ph = o.phase || 0, A = o.alpha == null ? 1 : o.alpha;
-  const src = o.silhouette ? silhouetteOf(fish) : fish.canvas, w = fish.w, h = fish.h, S = fish.swim, pad = Math.ceil(h * 0.3 + h * S.amp * Math.max(1, amp)) + 4;
+  const src = o.silhouette ? silhouetteOf(fish, o.silTone || 0) : fish.canvas, w = fish.w, h = fish.h, S = fish.swim, pad = Math.ceil(h * 0.3 + h * S.amp * Math.max(1, amp)) + 4;
   if (waveBuf.width < w + 8 || waveBuf.height < h + pad * 2) { waveBuf.width = Math.max(waveBuf.width, w + 8); waveBuf.height = Math.max(waveBuf.height, h + pad * 2); }
   const b = waveBuf.getContext("2d"); b.clearRect(0, 0, w + 8, h + pad * 2); b.imageSmoothingEnabled = true;
-  const bob = Math.sin(ph * 0.5) * h * S.bob, A0 = S.amp * h * amp, step = w > 200 ? 2 : 1;
+  // the swing is capped for every fish (a share of its height, and of its length) so thin, wriggly fish never flail
+  const bob = Math.sin(ph * 0.5) * h * S.bob, A0 = Math.min(S.amp * h * amp, h * 0.13, w * 0.03), step = w > 200 ? 2 : 1;
   let shrink = 0;   // how far the tail end has been pulled in by foreshortening
   for (let sx = w - step; sx >= 0; sx -= step) {      // from the nose (right) back to the tail (left)
     const p = 1 - sx / w, wt = S.base + (1 - S.base) * Math.pow(p, S.pow), wave = Math.sin(ph - p * S.freq);

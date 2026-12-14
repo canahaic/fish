@@ -32,9 +32,12 @@ function buildHall(wing, tanks) {
     if (si > 0) g.drawImage(ART.img.tank_styles, si * cw, s.slot * ch, cw, ch, at[0] + s.dx, at[1], cw, ch);
     // name card on the cabinet
     const T = H.tanks[s.slot], [plx, ply] = T.plaque, name = tk ? tk.name.replace(" tank", "") : "Empty";
-    g.font = "bold 24px Georgia, serif"; g.textAlign = "center"; const w = Math.min(200, g.measureText(name).width + 22);
-    px(g, plx + s.dx - w / 2, ply + 14, w, 34, "#2a1d12"); px(g, plx + s.dx - w / 2 + 3, ply + 17, w - 6, 28, tk ? "#e8c45a" : "#9a8a70");
-    g.fillStyle = "#2a1d12"; g.fillText(name, plx + s.dx, ply + 40, w - 10);
+    // a little wooden plaque with a cream card, lettered in the game's pixel font
+    g.font = "600 22px 'Pixelify Sans', 'Courier New', monospace"; g.textAlign = "center"; const w = Math.min(200, g.measureText(name).width + 26);
+    const x0 = Math.round(plx + s.dx - w / 2), y0 = ply + 12;
+    px(g, x0, y0, w, 36, "#4a2f1c"); px(g, x0 + 2, y0 + 2, w - 4, 32, "#9a6a3e"); px(g, x0 + 5, y0 + 5, w - 10, 26, tk ? "#f6e7c1" : "#cdbf9f");
+    px(g, x0 + 5, y0 + 5, w - 10, 3, tk ? "#fff6dc" : "#ddd0b2"); px(g, x0 + 3, y0 + 3, 3, 3, "#d9b36a"); px(g, x0 + w - 6, y0 + 3, 3, 3, "#d9b36a");
+    g.fillStyle = tk ? "#5a3a22" : "#7a6a52"; g.fillText(name, plx + s.dx, ply + 39, w - 14);
   });
   return c;
 }
@@ -48,7 +51,7 @@ function drawTankFish(g, rect, inds, t, k = 1, hits) {
     const sp = 0.05 + ((ind.seed >> 3) % 7) * 0.01, p = (t * sp + ((ind.seed % 97) / 97) * 2) % 2, dir = p < 1 ? 1 : -1, u = p < 1 ? p : 2 - p, e = (1 - Math.cos(u * Math.PI)) / 2;
     const lane = n === 1 ? 0.5 : 0.12 + 0.76 * ((i + 0.5) / n);
     const wig = Math.max(0, (MV.wig[ind.seed] || 0) - t), fx = x0 + w / 2 - span + e * 2 * span, fy = y0 + h * lane + Math.sin(t * 1.3 + i) * 2;
-    drawFish(g, composeFish(ind), fx, fy, { scale: sc, facing: dir, phase: t * (6 + wig * 16) + i, amp: 0.7 + wig * 2.4, tilt: wig > 0 ? Math.sin(t * 14) * 0.15 * wig : 0 });
+    drawFish(g, composeFish(ind), fx, fy, { scale: sc, facing: dir, phase: t * (2.2 + wig * 10) + i * 1.7, amp: 0.7 + wig * 1.8, tilt: wig > 0 ? Math.sin(t * 14) * 0.15 * wig : 0 });
     if (hits) hits.push({ x: fx, y: fy, r: FW * sc * 0.45, seed: ind.seed });
   });
   g.restore();

@@ -56,6 +56,7 @@ const UPGRADES = [
   { key: "line",  name: "Line",  desc: "More forgiving when you mistime",   base: 20 },
   { key: "hooks", name: "Hooks", desc: "Fish start the fight already tired", base: 30 },
   { key: "net",   name: "Net",   desc: "Land fish before they're fully spent", base: 25 },
+  { key: "float", name: "Depth float", unlock: "Set how far the hook hangs below the bobber", desc: "Lets your hook hang deeper, where shy, rare fish swim", base: 40, max: 5 },
 ];
 const MAX_LEVEL = 10;
 function upgradeCost(key, lvl) { const u = UPGRADES.find(u => u.key === key); return Math.round(u.base * Math.pow(2.15, lvl - 1)); }
@@ -91,17 +92,20 @@ function startFight(ind, upgrades, fam, rnd, startDist) {
 function rr(f, a, b) { return a + (b - a) * f.rnd(); }
 function desperate(f) { return f.S / f.S0 < 0.3; }
 
-function beginRest(f, dur) { f.state = "rest"; f.t = dur != null ? dur : f.tail.rest * f.body.rest * rr(f, 0.7, 1.3) * (desperate(f) ? 0.65 : 1); f.tell = null; }
+// How close the fish is to the dock: 1 far out .. 0 at the dock. Close fish are weaker and give more warning.
+function nearness(f) { return Math.max(0, Math.min(1, f.D / Math.max(4, f.D0))); }
+function beginRest(f, dur) { f.state = "rest"; f.t = dur != null ? dur : f.tail.rest * f.body.rest * rr(f, 0.7, 1.3) * (desperate(f) ? 0.65 : 1) * (1.35 - 0.35 * nearness(f)); f.tell = null; }
 function beginTell(f) {
   const h = f.head, tl = f.tail;
   let tb = tl; if (tl.style === "mimic") tb = TAIL_B[Math.floor(f.rnd() * 9)];
   f.cur = tb;
   const tailLvl = famLevel(f.fam.tail[f.ind.sp.tail]), headLvl = famLevel(f.fam.head[f.ind.sp.head]);
   const tellMult = 1 + 0.12 * tailLvl;
-  let kind = "tail", dur = tb.tell * tellMult * rr(f, 0.85, 1.15);
+  // the yellow phase: the fish shakes its head and thrashes before it runs. Tap to pump it closer.
+  let kind = "tail", dur = (0.9 + tb.tell) * tellMult * rr(f, 0.85, 1.15) * (1.4 - 0.4 * nearness(f));
   if (tb.style === "erratic") dur = rr(f, 0.35, 1.4) * tellMult;
   const r = f.rnd();
-  if (h.lunge && r < h.lunge) { kind = "lunge"; dur = 0.32 * (1 + 0.1 * headLvl); }
+  if (h.lunge && r < h.lunge) { kind = "lunge"; dur = 0.45 * (1 + 0.1 * headLvl); }
   else if (h.lure && r < (h.lunge || 0) + h.lure) { kind = "lure"; dur = 0.9 * (1 + 0.1 * headLvl); }
   else if (h.flare) kind = "flare";
   f.state = "tell"; f.t = dur; f.tell = kind; f.tellDur = dur;
@@ -110,7 +114,8 @@ function beginTell(f) {
 function beginPull(f) {
   const tb = f.cur || f.tail;
   f.state = "pull"; f.t = tb.dur * rr(f, 0.8, 1.2) * (desperate(f) ? 0.8 : 1) * (tb.style === "double" ? 1 : 1);
-  f.pullSpeed = tb.pull * (1 + f.ind.sp.score * 0.03);
+  f.pullSpeed = tb.pull * (1 + f.ind.sp.score * 0.03) * (0.45 + 0.55 * nearness(f));   // close to the dock it has less room and less fight
+  f.t *= 0.6 + 0.4 * nearness(f);
   f.strain = 0;
 }
 function digIn(f) {
@@ -120,11 +125,23 @@ function digIn(f) {
 }
 function leash(f) { return 2 + (f.D0 - 2) * (f.S / f.S0) * 0.85; }
 
-// Advance the fight. holding = player is holding the reel button.
-function stepFight(f, dt, holding) {
+// Advance the fight. holding = player is holding; tapped = a quick tap this frame.
+//   green  (rest): hold to reel.
+//   yellow (tell): the fish thrashes. Tap, tap, tap to pump it closer; holding fights it and strains the line.
+//   red    (pull): it runs. Let go, or the line strains and it digs in.
+function stepFight(f, dt, holding, tapped) {
   f.elapsed += dt; f.t -= dt; const g = f.g;
   switch (f.state) {
-    case "rest": case "tell":
+    case "tell":
+      if (tapped) { f.D = Math.max(leash(f), f.D - g.reelSpeed * 0.42); f.S -= g.reelPower * 0.38; f.tension = Math.max(f.tension, 0.5); f.events.push("pump"); }
+      if (holding) {
+        f.strain = (f.strain || 0) + dt / (g.tensionCap * 1.7);
+        f.tension = Math.max(f.tension, 0.35 + 0.6 * f.strain);
+        if (f.strain >= 1) { digIn(f); break; }
+      } else { f.strain = Math.max(0, (f.strain || 0) - dt * 1.5); f.tension += (0.15 - f.tension) * Math.min(1, dt * 6); }
+      if (f.t <= 0) { f.strain = 0; beginPull(f); }
+      break;
+    case "rest":
       if (holding) {
         f.S -= g.reelPower * dt;
         f.D = Math.max(leash(f), f.D - g.reelSpeed * dt);
@@ -134,8 +151,8 @@ function stepFight(f, dt, holding) {
         f.tension += (0 - f.tension) * Math.min(1, dt * 6);
       }
       if (f.t <= 0) {
-        if (f.state === "rest" && f.tell === "gap") { f.state = "tell"; f.tell = "tail"; f.t = 0.28; f.tellDur = 0.28; f.pending = 0; }
-        else if (f.state === "rest") beginTell(f); else beginPull(f);
+        if (f.tell === "gap") { f.state = "tell"; f.tell = "tail"; f.t = 0.45; f.tellDur = 0.45; f.pending = 0; f.strain = 0; }
+        else { f.strain = 0; beginTell(f); }
       }
       break;
     case "pull":
@@ -167,4 +184,4 @@ function stepFight(f, dt, holding) {
   if (f.state !== "spent" && f.state !== "landed" && f.S <= f.S0 * g.netAt + 1e-6) { f.S = Math.max(0, f.S); f.state = "spent"; f.tension = 0.1; f.events.push("spent"); }
 }
 
-if (typeof module !== "undefined") module.exports = { TAIL_B, BODY_B, HEAD_B, PART_NOTES, UPGRADES, MAX_LEVEL, upgradeCost, gearStats, famLevel, fishStamina, startFight, stepFight };
+if (typeof module !== "undefined") module.exports = { nearness, TAIL_B, BODY_B, HEAD_B, PART_NOTES, UPGRADES, MAX_LEVEL, upgradeCost, gearStats, famLevel, fishStamina, startFight, stepFight };
